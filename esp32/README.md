@@ -19,9 +19,10 @@ No requiere internet ni la red de la escuela; la página está embebida en el ES
 
 - Estado, θ, x, a en grande
 - Gráficas en vivo (10 s): θ, x vs x_ref, a — ~100 muestras/s
-- Botones: **DESHABILITAR**, Homing, x = 0, Habilitar, Calibrar θ, Onda cuadrada, Info
-- Slider de referencia (±150 mm)
-- Ganancias K editables en vivo
+- Botones: **DESHABILITAR**, Homing, x = 0, Habilitar, Swing-up, Calibrar θ, Onda cuadrada, Info
+- Selector de controlador (LQR / Polos / PID) y observador
+- Slider de referencia (±80 mm)
+- Ganancias del controlador activo editables en vivo
 - Grabar y descargar CSV (para MATLAB)
 - Log de mensajes de la placa
 

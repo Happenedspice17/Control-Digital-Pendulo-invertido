@@ -2,59 +2,29 @@
 
 ## Idea clave
 
-- **Motor a pasos (NEMA 17):** fijo en un **extremo del riel**; mueve el carro con la correa. Es el **actuador**.
+- **Motor a pasos (NEMA 17):** fijo en un **extremo del perfil**; mueve el carro con la correa. Es el **actuador**.
 - **Encoder:** montado **sobre el carro**; su eje **es el pivote del péndulo**. Solo **mide** el ángulo θ. No mueve nada.
-- La placa lee θ (encoder) → calcula LQR → mueve el carro (stepper) para mantener el péndulo arriba.
+- La placa lee θ (encoder) → levanta el péndulo (swing-up) → lo mantiene arriba (LQR / polos / PID) moviendo el carro.
 
 ---
 
 ## 1. Mecánica
 
-### Vista frontal (todo el sistema)
+Modelo paramétrico, STL/STEP, tornillería y orden de armado en [`cad/README.md`](../cad/README.md).
 
-```
-                              péndulo (varilla)
-                                   │
-                                   │  θ
-                                   │
-                              ┌────●────┐  ● = eje encoder = pivote
-                              │  CARRO  │
-  [SW-IZQ]                    └─┬─────┬─┘                    [SW-DER]
- ══╪════════════════════════════╧═════╧═══════════════════════╪══ riel
-   │                               ║ clamp                    │
- ┌─┴──┐  ═══════════════════════════╩══════════════════════ ┌─┴──┐
- │NEMA│◄──────────── correa GT2 (lazo cerrado) ───────────► │POLEA│
- │ 17 │  ══════════════════════════════════════════════════ │LOCA │
- └────┘  polea GT2 20T                                      └─────┘
- extremo izq.                                               extremo der.
-```
+![Ensamble](../cad/out/img/iso.png)
+![Carro](../cad/out/img/carro_iso.png)
 
-### Vista lateral del carro (cómo va el encoder)
-
-```
-            varilla del péndulo
-                   ║
-                   ║   (sujeta al eje Ø8 con prisionero/abrazadera)
-   ┌───────────────╫─────────────────┐
-   │   ┌──────┐   ┌┴┐   ┌──────┐     │
-   │   │608ZZ │═══│ │═══│608ZZ │═[acople 8→6]═[ENCODER]   ← encoder atornillado al carro
-   │   └──────┘   └─┘   └──────┘     │         600 P/R
-   │        eje Ø8 mm (pivote)       │
-   │             CARRO               │
-   └──┬───────────────────────────┬──┘
-      │ patines / ruedas del riel │
-   ═══╧═══════════════════════════╧═══ riel
-            ▲ clamp de correa bajo el carro
-```
-
-Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm del encoder** con un cubo/abrazadera. Menos piezas, pero el rodamiento del encoder carga el peso; usar solo si la varilla pesa < 100 g.
+- Perfil 2020 acostado sobre el tablón, al ras del canto frontal; riel MGN12 encima.
+- Correa en un plano vertical **detrás** del perfil; motor en el extremo izquierdo, polea loca con tensor en el derecho (ambos sobresalen del tablón).
+- El encoder va sobre el carro con el eje hacia el frente; el péndulo gira por delante del canto del tablón/mesa y cuelga libre.
+- Tablón sujeto al borde de la mesa con sargentos por los costados o atrás.
 
 ### Reglas de montaje
-1. El eje del péndulo debe ser **perpendicular al riel** (el péndulo oscila en el plano del movimiento).
-2. Encoder y eje **alineados**; el acople flexible absorbe pequeños desalineamientos.
-3. El péndulo debe girar **libre 360°** sin chocar con la correa ni el riel.
-4. Correa tensa, sin juego: el juego entre correa y carro = error en x.
-5. Switches a unos cm antes de los topes físicos.
+1. Eje del encoder **perpendicular al riel**.
+2. El péndulo debe girar **libre 360°** en todo el recorrido (verificado en `cad/check.py`; comprobar a mano antes de energizar).
+3. Correa tensa, sin juego: el juego entre correa y carro = error en x.
+4. Ajustar cada soporte de switch para que dispare unos mm antes del tope.
 
 ---
 

@@ -1,110 +1,260 @@
 {
   ".claude/settings.json": {
-    "mtime": 1793512620.351369,
-    "seen": 1793512642.424448,
+    "mtime": 1794698963.0840476,
+    "seen": 1794704055.1336164,
     "ast_hash": "3b541b9935fcf0831355da956f897645",
     "semantic_hash": ""
   },
   "esp32/src/main.cpp": {
-    "mtime": 1793512545.0490496,
-    "seen": 1793512642.424456,
+    "mtime": 1794698963.085652,
+    "seen": 1794704055.1336424,
     "ast_hash": "c3ba39324ca67b5d5990bd3d17e1ef72",
     "semantic_hash": ""
   },
   "esp32/web/generar.py": {
-    "mtime": 1793512545.0490496,
-    "seen": 1793512642.4244587,
+    "mtime": 1794698963.085652,
+    "seen": 1794704055.133645,
     "ast_hash": "f0519a1f06e8ecd85237fbd86fdce8ef",
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1793512545.0498164,
-    "seen": 1793512642.4244602,
-    "ast_hash": "47b6889627c5e1ec04e5e6d42f3f0ef8",
+    "mtime": 1794703950.2939608,
+    "seen": 1794704055.1336472,
+    "ast_hash": "051c3cda20f0fe0aa9928665feb9186f",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1793512545.0499208,
-    "seen": 1793512642.4244616,
-    "ast_hash": "2de20534819b0f8a056a1da6e815399e",
+    "mtime": 1794703206.6110332,
+    "seen": 1794704055.1336486,
+    "ast_hash": "907d05d4c19c52f2736e1c87bf8a156d",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1793512545.0499208,
-    "seen": 1793512642.424463,
-    "ast_hash": "00ab41f2c412c10c1f0c41654b3fd21e",
-    "semantic_hash": ""
-  },
-  "matlab/diseno_lqr.m": {
-    "mtime": 1793512545.0499208,
-    "seen": 1793512642.4244642,
-    "ast_hash": "6ffe47c51ca6d7a20eba77a63997d916",
+    "mtime": 1794703999.3711014,
+    "seen": 1794704055.13365,
+    "ast_hash": "103bfa11eb9b0817403e170d995ea6ae",
     "semantic_hash": ""
   },
   "matlab/parametros.m": {
-    "mtime": 1793512545.0506442,
-    "seen": 1793512642.4244652,
-    "ast_hash": "14af794fd656147033b46567a8c7de29",
+    "mtime": 1794703950.294299,
+    "seen": 1794704055.1336539,
+    "ast_hash": "46b4fb4c5d133d979fec242d9d427dd4",
     "semantic_hash": ""
   },
   "matlab/telemetria.m": {
-    "mtime": 1793512545.0506442,
-    "seen": 1793512642.4244664,
+    "mtime": 1794698963.086636,
+    "seen": 1794704055.1336553,
     "ast_hash": "ebe461409e1011d3873dbf65624eef52",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
-    "mtime": 1793512620.3505566,
-    "seen": 1793512642.4244676,
+    "mtime": 1794698963.0833967,
+    "seen": 1794704055.1336582,
     "ast_hash": "9b31786b637be3c13978bec4c2330752",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1793512620.3510268,
-    "seen": 1793512642.4244688,
-    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
+    "mtime": 1794698963.085142,
+    "seen": 1794704055.1336682,
+    "ast_hash": "8b7c2c2d001ba0c328ae9f7f34078cbb",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1793512545.044596,
-    "seen": 1793512642.42447,
-    "ast_hash": "b937b1b0837e3a61a60a73d2dfd1c6a5",
+    "mtime": 1794704053.3129132,
+    "seen": 1794704055.1336699,
+    "ast_hash": "a1baaf772895dd277ae71036e28b0d1f",
     "semantic_hash": ""
   },
   "docs/BOM.md": {
-    "mtime": 1793512545.044596,
-    "seen": 1793512642.4244711,
-    "ast_hash": "fb1e57faa044d785fbe25125e48f17d6",
+    "mtime": 1794704053.3124695,
+    "seen": 1794704055.1336744,
+    "ast_hash": "6dfaaf5440b7b324e55cfcc09e9edc9a",
     "semantic_hash": ""
   },
   "docs/BOM_opciones.md": {
-    "mtime": 1793512545.0486262,
-    "seen": 1793512642.424472,
+    "mtime": 1794698963.08548,
+    "seen": 1794704055.1336765,
     "ast_hash": "76aae2701a7f1e2c2b355d58fa2d40ed",
     "semantic_hash": ""
   },
   "docs/CONEXIONES.md": {
-    "mtime": 1793512545.0486262,
-    "seen": 1793512642.4244733,
-    "ast_hash": "015c980416935712fd7e53b966d87aa1",
+    "mtime": 1794704053.3126428,
+    "seen": 1794704055.1336787,
+    "ast_hash": "ece19fffdc5226fb7f9ff18171c0a54f",
     "semantic_hash": ""
   },
   "esp32/README.md": {
-    "mtime": 1793512545.0486262,
-    "seen": 1793512642.4244745,
-    "ast_hash": "5a495e8d4bb77b5aeec2a86f1fa01417",
+    "mtime": 1794704053.3130448,
+    "seen": 1794704055.1336803,
+    "ast_hash": "bae1b77414af851b4214b855948c2809",
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1793512545.049437,
-    "seen": 1793512642.4244754,
-    "ast_hash": "0d3cf18e9d419c2293ccf9cf15cc9fc3",
+    "mtime": 1794704008.3399618,
+    "seen": 1794704055.133682,
+    "ast_hash": "17f1decbece9461708879c22f72d7950",
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1793512545.049437,
-    "seen": 1793512642.4244764,
-    "ast_hash": "180d424feb3835adc5271bfb1cfd725b",
+    "mtime": 1794704053.3128011,
+    "seen": 1794704055.1336834,
+    "ast_hash": "306177564c3bced6e639e5b30bc3b936",
+    "semantic_hash": ""
+  },
+  "cad/assembly.py": {
+    "mtime": 1794701881.6147647,
+    "seen": 1794704055.1336243,
+    "ast_hash": "45d7600904d034b261846abbb140ac82",
+    "semantic_hash": ""
+  },
+  "cad/check.py": {
+    "mtime": 1794703252.5117207,
+    "seen": 1794704055.1336281,
+    "ast_hash": "52bc940c2fc28b3dab5f6f864f4e320b",
+    "semantic_hash": ""
+  },
+  "cad/export.py": {
+    "mtime": 1794702328.4982424,
+    "seen": 1794704055.1336303,
+    "ast_hash": "ddbf26183bd80fa28dc23f649b40f6a5",
+    "semantic_hash": ""
+  },
+  "cad/geo.py": {
+    "mtime": 1794702278.4230363,
+    "seen": 1794704055.133632,
+    "ast_hash": "770f66387decb0b0aec5fe1a91f9796e",
+    "semantic_hash": ""
+  },
+  "cad/hardware.py": {
+    "mtime": 1794701881.6144214,
+    "seen": 1794704055.1336339,
+    "ast_hash": "e44cdf3130046bb9b93a5792c4ed1ae0",
+    "semantic_hash": ""
+  },
+  "cad/params.py": {
+    "mtime": 1794703229.5768595,
+    "seen": 1794704055.1336358,
+    "ast_hash": "d158e5c3f0df400fc9b9740759d1b506",
+    "semantic_hash": ""
+  },
+  "cad/parts.py": {
+    "mtime": 1794703229.577336,
+    "seen": 1794704055.1336374,
+    "ast_hash": "3743fb038b0ff459c0a449ea0f1fbfd8",
+    "semantic_hash": ""
+  },
+  "cad/render.py": {
+    "mtime": 1794702521.1043315,
+    "seen": 1794704055.133639,
+    "ast_hash": "d445d4de9f89d95f05e5a18492673d13",
+    "semantic_hash": ""
+  },
+  "matlab/diseno_control.m": {
+    "mtime": 1794703950.29519,
+    "seen": 1794704055.133652,
+    "ast_hash": "00451c5051584e8bf5978ccfd8322c9d",
+    "semantic_hash": ""
+  },
+  "sim/pendulo.py": {
+    "mtime": 1794703956.2046483,
+    "seen": 1794704055.1336565,
+    "ast_hash": "4ad04dd2e61eaa4dac3a12f0887a1ab2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-audit/SKILL.md": {
+    "mtime": 1794698963.0845215,
+    "seen": 1794704055.1336594,
+    "ast_hash": "4a8ec0358488fe552500e549503771b4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-debt/SKILL.md": {
+    "mtime": 1794698963.0845215,
+    "seen": 1794704055.133661,
+    "ast_hash": "f5ddc8835fd59d3df8eedef0e1228348",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-gain/SKILL.md": {
+    "mtime": 1794698963.0845215,
+    "seen": 1794704055.1336625,
+    "ast_hash": "9f71b76a7b488bc15d89f76afc54e2ac",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-help/SKILL.md": {
+    "mtime": 1794698963.0845215,
+    "seen": 1794704055.1336637,
+    "ast_hash": "d3d4e52b80e65a6972d1c20378356d63",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-review/SKILL.md": {
+    "mtime": 1794698963.0845215,
+    "seen": 1794704055.133665,
+    "ast_hash": "9a06da6e1f26722dd3c34b50489a1c1e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail/SKILL.md": {
+    "mtime": 1794698963.085142,
+    "seen": 1794704055.1336663,
+    "ast_hash": "546be8ebd490e5b8d3b291c33442641a",
+    "semantic_hash": ""
+  },
+  "cad/README.md": {
+    "mtime": 1794704053.3121815,
+    "seen": 1794704055.1336713,
+    "ast_hash": "560b05dde4d70de92a1c0e9c8cc092c1",
+    "semantic_hash": ""
+  },
+  "cad/out/check.txt": {
+    "mtime": 1794703269.3288085,
+    "seen": 1794704055.1336725,
+    "ast_hash": "0389def86e7e9963ab99be0018592c79",
+    "semantic_hash": ""
+  },
+  "cad/out/img/carro_atras.png": {
+    "mtime": 1794703382.8848126,
+    "seen": 1794704055.1336846,
+    "ast_hash": "c117688eebf3f71317a9921bd1a28f2f",
+    "semantic_hash": ""
+  },
+  "cad/out/img/carro_iso.png": {
+    "mtime": 1794703354.8728118,
+    "seen": 1794704055.1336863,
+    "ast_hash": "7ca10b159113d7dd6ae2b9b6d8c32047",
+    "semantic_hash": ""
+  },
+  "cad/out/img/frontal.png": {
+    "mtime": 1794703317.8568103,
+    "seen": 1794704055.1336877,
+    "ast_hash": "50e7719746c20141b514fa96515eb72e",
+    "semantic_hash": ""
+  },
+  "cad/out/img/iso.png": {
+    "mtime": 1794703312.44881,
+    "seen": 1794704055.1336894,
+    "ast_hash": "1328e2d4062e9a85d0e38d1176a8d41b",
+    "semantic_hash": ""
+  },
+  "cad/out/img/lateral.png": {
+    "mtime": 1794703322.8048105,
+    "seen": 1794704055.1336906,
+    "ast_hash": "1aa60a970259db193d5f7b03fcf7ea5e",
+    "semantic_hash": ""
+  },
+  "cad/out/img/piezas_a.png": {
+    "mtime": 1794703385.0888128,
+    "seen": 1794704055.1336918,
+    "ast_hash": "0a09827f78777bf7a4ec75d018fc4897",
+    "semantic_hash": ""
+  },
+  "cad/out/img/piezas_b.png": {
+    "mtime": 1794703387.1408129,
+    "seen": 1794704055.1336935,
+    "ast_hash": "98cfd8f10c73601474042cf9ad95d71c",
+    "semantic_hash": ""
+  },
+  "cad/out/img/superior.png": {
+    "mtime": 1794703321.0088105,
+    "seen": 1794704055.133695,
+    "ast_hash": "63772123ffae2aea6df75c1da2afe75c",
     "semantic_hash": ""
   }
 }

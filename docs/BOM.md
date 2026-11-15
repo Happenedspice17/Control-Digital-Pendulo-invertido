@@ -1,6 +1,6 @@
 # BOM final — Péndulo invertido sobre carro
 
-Configuración elegida: **Creality 4.2.2 + NEMA 17 + encoder 600 PPR + ESP32 (dashboard WiFi)**.
+Configuración elegida: **Creality 4.2.2 + NEMA 17 (Ender 42-34 o LDO Super Speedy) + encoder 600 PPR + MGN12 sobre 2020 + ESP32 (dashboard WiFi)**.
 Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alternativas: [`BOM_opciones.md`](BOM_opciones.md).
 
 ## 1. Electrónica y control
@@ -9,9 +9,9 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 |---|---|---|---|---|---|
 | 1 | Placa Creality 4.2.2 | STM32F103RET6, drivers integrados (1/16) | 1 | ✅ Disponible | — |
 | 2 | Motor a pasos NEMA 17 | 1.8°, ≥ 0.4 N·m | 1 | ✅ Disponible | — |
-| 3 | Fuente 24 V | ≥ 5 A (de la Chiron) | 1 | ✅ Disponible | — |
-| 4 | Finales de carrera | Microswitch, cableado NC a GND | 2 | ✅ Disponible (Chiron) | — |
-| 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm | 1 | 🛒 Comprar | $246 |
+| 3 | Fuente 24 V | ≥ 5 A (la de la Ender 3 V2) | 1 | ✅ Disponible | — |
+| 4 | Finales de carrera | Microswitch tipo KW11, cableado NC a GND | 2 | ✅ Disponible (confirmar) | — |
+| 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm | 1 | ✅ Disponible | — |
 | 6 | ESP32 DevKit V1 | WROOM-32, 38 pines | 1 | ✅ Disponible | — |
 | 7 | Convertidor buck | LM2596, 24 V → 5 V (alimenta ESP32) | 1 | 🛒 Comprar | $50 |
 | 8 | Tarjeta microSD | ≤ 32 GB, FAT32 (flashear la Creality) | 1 | 🛒 Si no hay | $100 |
@@ -21,17 +21,17 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 | # | Componente | Especificación | Cant. | Estado | Precio aprox. |
 |---|---|---|---|---|---|
-| 10 | Riel | Perfil de aluminio (Chiron) | 1 | ✅ Disponible | — |
-| 11 | Correa Gates | GT2 6 mm, lazo cerrado | 1 | ✅ Disponible | — |
-| 12 | Polea motriz GT2 | 20 dientes, bore 5 mm | 1 | ✅ Disponible (Chiron) | — |
-| 13 | Polea loca | GT2 o lisa, con 608ZZ | 1 | ✅ Disponible (Chiron / 608ZZ) | — |
-| 14 | Rodamientos 608ZZ | 8×22×7 mm (pivote del péndulo) | 2 | ✅ Disponible | — |
-| 15 | Eje del pivote | Acero plata Ø 8 mm × 60 mm | 1 | 🛒 Comprar | $60 |
-| 16 | Acople flexible | 6 mm ↔ 8 mm (encoder ↔ eje) | 1 | 🛒 Comprar | $60 |
-| 17 | Varilla del péndulo | Aluminio Ø 6–8 mm × 400 mm | 1 | 🛒 Comprar | $100 |
-| 18 | Piezas impresas | Carro, soporte encoder, cubo del péndulo, soporte motor, tensor, clamps de correa (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |
-| 19 | Tornillería | M2–M5, tuercas, resortes | kit | ✅ Disponible | — |
-| 20 | Topes de goma | Extremos del riel | 2 | 🛒 Comprar | $30 |
+| 10 | Perfil 2020 V-slot | Travesaño X de la Ender 3 V2, desmontado (~330 mm) | 1 | ✅ Disponible | — |
+| 11 | Riel lineal + patín | MGN12 300 mm + MGN12H, sobre la cara superior del 2020 | 1 | ✅ Disponible | — |
+| 12 | Tuercas T M3 (2020) | 6 riel + 12 ranura trasera | 18 | ✅ Disponible (contar) | — |
+| 13 | Correa GT2 6 mm | Abierta, ≈ 630 mm (la del eje X de la Ender) | 1 | ✅ Disponible | — |
+| 14 | Polea motriz GT2 20T | Bore 5 mm (la del motor X; el LDO necesita una suelta) | 1 | ✅ / 🛒 $40 | — |
+| 15 | Polea loca GT2 20T | La del tensor X de la Ender, sobre perno M5×35 | 1 | ✅ Disponible | — |
+| 16 | Varilla del péndulo | Aluminio o carbono Ø6 × 300 mm, **directa al eje del encoder** | 1 | 🛒 Comprar | $60 |
+| 17 | Piezas impresas | `cad/out/stl/`: carro, pinza_bandera, cubo, soporte_motor, soporte_loca, fc_izq, fc_der, 2× escuadra (PETG, ~80 g) | 1 juego | ✅ Imprimir | — |
+| 18 | Tablón de madera | 300 × 100 mm, al borde de la mesa | 1 | ✅ Disponible | — |
+| 19 | Sargentos / prensas C | Sujetan el tablón a la mesa (por los costados o atrás) | 2 | ✅ / 🛒 $120 | — |
+| 20 | Tornillería | M3×6/8/10/20, tuercas M3, M5×35 + tuerca, M2×8, pijas Ø3.5×16 (detalle en [`cad/README.md`](../cad/README.md)) | kit | ✅ / 🛒 $80 | — |
 
 ## 3. Cableado y seguridad
 
@@ -46,12 +46,7 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 ## 4. Resumen de compra
 
-| Concepto | Precio aprox. |
-|---|---|
-| Indispensable (5, 7, 15, 16, 17, 20, 21, 23, 24) | **≈ $720** |
-| Si no hay microSD / interruptor / cable / termofil (8, 22, 25, 26) | + $220 |
-| ST-Link (opcional) | + $150 |
-| **Total máximo** | **≈ $1,090 MXN** |
+Indispensable: varilla (16), buck (7), paro de emergencia (21), conectores y Dupont (23, 24) ≈ **$280 MXN**. El resto depende de lo que falte en casa (microSD, sargentos, tornillería, polea suelta para el LDO).
 
 ## 5. Herramientas
 
@@ -59,7 +54,8 @@ Multímetro, cautín y estaño, desarmadores, llaves Allen, calibrador, impresor
 
 ## 6. Notas
 
-- **Encoder:** verificar al recibirlo que la salida es colector abierto (A sin 5 V fijos con el encoder alimentado). Conexión en [`CONEXIONES.md`](CONEXIONES.md).
-- **Pivote:** eje Ø8 en 2×608ZZ en el carro, varilla sujeta al eje, encoder acoplado con el acople flexible (el encoder no carga peso).
-- **Masa del carro:** mientras más ligero, más aceleración disponible del NEMA 17.
-- Medir el péndulo final (masa y largo) y actualizar `matlab/parametros.m`.
+- **Encoder:** verificar que la salida es colector abierto (A sin 5 V fijos con el encoder alimentado). Conexión en [`CONEXIONES.md`](CONEXIONES.md).
+- **Pivote:** la varilla va directa al eje Ø6 del encoder con el `cubo` impreso (sin baleros ni acople): mínima fricción y sin juego torsional. Mantener el péndulo < 100 g.
+- **Motor:** el soporte sirve para ambos NEMA 17. La placa 4.2.2 entrega ~1 A por fase, así que el LDO Super Speedy (2.8 A) no rinde más que el de la Ender en esta placa.
+- **Recorrido:** ±95 mm entre switches; el firmware usa ±90 mm (`X_SUAVE`).
+- Medir la varilla final (masa y largo) y actualizar `matlab/parametros.m`.

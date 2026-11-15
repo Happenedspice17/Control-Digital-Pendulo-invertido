@@ -1,0 +1,43 @@
+1) estaticos entre si...
+   xc=-101.00 ok (3s)
+   xc= -95.50 ok (4s)
+   xc= -75.00 ok (5s)
+   xc= -50.00 ok (5s)
+   xc= -25.00 ok (6s)
+   xc=   0.00 ok (8s)
+   xc=  25.00 ok (8s)
+   xc=  50.00 ok (10s)
+   xc=  75.00 ok (11s)
+   xc=  95.50 ok (12s)
+   xc= 101.00 ok (13s)
+
+2) Recorrido
+   bandera-tope (carro en tope): 0.00 mm (0 = contacto)
+   bandera-switch en el tope: 0.50 mm ; en el disparo: 6.00 mm (palanca 6.0)
+   Recorrido util entre switches : 191.0 mm  (x = -95.5 .. 95.5)
+   Recorrido entre topes         : 202.0 mm  (x = -101.0 .. 101.0)
+   Largo de correa abierta (linea de paso, loca al centro): 628 mm (314 dientes); con loca +-5 mm: 618..638
+   Sobrerrecorrido tras el switch: 5.5 mm por lado
+   Margen patin-riel en el tope  : 26.3 mm por lado
+
+3) Holgura minima del pendulo (distancia, 360 grados, xc = topes y centro)
+   minimo = 2.00 mm entre 'cubo' y 'encoder' (xc=-101.0, theta=0)
+   cubo    : 2.00 mm contra 'encoder' (xc=-101.0, theta=0)
+   varilla : 5.02 mm contra 'encoder' (xc=-101.0, theta=0)
+   plano del pendulo: cubo y=20.6..32.6, varilla y=23.6..29.6 ; canto del tablon/mesa y=10.0
+
+4) Masas estimadas (PETG 1.27 g/cm3, 30% relleno + piel 1.2 mm)
+   carro impreso (carro+pinza/bandera): 26.1 g
+   CARRO COMPLETO (impreso+encoder 130+patin 34+tornillos 7.8): 197.9 g
+   CUBO (impreso + tornillos): 11.1 g   |   varilla Ø6x300 Al: 22.6 g
+   carro          x1:   22.1 g c/u
+   pinza_bandera  x1:    4.0 g c/u
+   cubo           x1:    7.8 g c/u
+   soporte_motor  x1:   18.3 g c/u
+   soporte_loca   x1:   16.5 g c/u
+   fc_der         x1:    3.5 g c/u
+   fc_izq         x1:    3.5 g c/u
+   escuadra       x2:    3.7 g c/u
+
+5) Interferencias (> 0.5 mm3)
+   ninguna. OK  (11 posiciones x 24 angulos, 15s)

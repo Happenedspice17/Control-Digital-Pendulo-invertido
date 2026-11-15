@@ -1,10 +1,11 @@
 # Firmware — Creality 4.2.2 (STM32F103RET6)
 
-Control LQR discreto (500 Hz) del péndulo invertido sobre carro con motor a pasos.
+Control digital (500 Hz) del péndulo invertido sobre carro con motor a pasos: swing-up automático desde abajo y tres controladores de balance conmutables (LQR, colocación de polos, PID en cascada), con o sin observador de Luenberger.
 Entrada de control = **aceleración del carro**; el firmware la integra a velocidad → frecuencia de pasos.
 
 ```
-matlab/parametros.m ──► matlab/diseno_lqr.m ──► firmware/include/gains.h ──► placa
+matlab/parametros.m ──► matlab/diseno_control.m ──► firmware/include/gains.h ──► placa
+                         sim/pendulo.py  (réplica en Python: valida gains.h y config.h sin hardware)
 ```
 
 ## Cableado
@@ -55,19 +56,24 @@ Monitor serie: `pio device monitor`.
 | `e` | Habilitar motor → estado LISTO |
 | `d` | Deshabilitar motor (se pierde x = 0: repetir `h` o `z`) |
 | `c` | Recalibrar encoder (péndulo colgando = abajo) |
+| `s` | Swing-up automático on/off (desde LISTO, péndulo colgando); si se cae, reintenta |
+| `m0` / `m1` / `m2` | Controlador de balance: LQR / polos / PID |
+| `o1` / `o0` | Observador de Luenberger para θ, ω (en lugar de derivada filtrada) |
 | `w` | Onda cuadrada ±`REF_AMP` (como la demo de MathWorks) |
 | `r0.05` | Referencia fija de posición en m |
 | `t` / `t1` / `t0` | Telemetría CSV `t_ms,x,v,theta,omega,a,x_ref,estado` (por puerto) |
-| `k-13.8,-11.0,-49.7,-8.0` | Ganancias LQR en vivo (responde `#K=...`) |
+| `k-19.6,-13.0,-49.6,-7.0` | Ganancias del controlador activo en vivo (PID: `Kp,Ki,Kd,kpx,kdx`); responde `#M=...` y `#K=...` |
 | `i` | Estado, ángulo, switches y ganancias |
 
 ## Máquina de estados
 
 ```
-INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
-   ▲  ▲           ▲                            │
-   │  └──h──HOMING┘◄──────|θ|>30° o |x|>X_SUAVE┘
-   └──d── (cualquiera)     final de carrera ──► FALLA (motor off)
+INACTIVO ──e──► LISTO ──s──► SWING ──captura──► BALANCE
+   ▲  ▲           │ ▲          (bombeo)            │
+   │  └─h─HOMING──┘ └──|θ|<5° 300 ms (a mano)──────┤
+   │              ▲                                │
+   │              └────|θ|>30° o |x|>X_SUAVE───────┘  (con swing-up activo vuelve a SWING)
+   └──d── (cualquiera)        final de carrera ──► FALLA (motor off)
 ```
 
 ## Puesta en marcha
@@ -77,12 +83,14 @@ INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
 3. **Prueba de encoder:** dar 10 vueltas rápidas y dejarlo colgar; `i` debe mostrar |θ| ≈ 180° (±1°). Si deriva → ver filtro RC.
 4. Ajustar Vref del driver X (~0.9–1.0 V para TMC2208 ≈ 1.1 A).
 5. `h` (homing). Verificar que se mueva hacia el switch izquierdo; si no, cambiar `MOTOR_SIGNO`. Ajustar `X_SWITCH_IZQ` = distancia real centro→switch.
-6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE.
+6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE. Probar primero así.
+6b. Con el péndulo colgando y quieto: `e`, `s` → se levanta solo (5–12 s en simulación) y queda en BALANCE. Tener la mano en el paro de emergencia la primera vez.
 7. `w` para seguir la onda cuadrada; `t` y `matlab/telemetria.m` para registrar.
 
 ## Sintonización
 
-- Medir `m_var`, `L_var`, `m_tip`, `L_tip` → `matlab/parametros.m` → `diseno_lqr.m` (regenera `gains.h`).
+- Medir `m_var`, `L_var`, `m_tip`, `L_tip` → `matlab/parametros.m` → `diseno_control.m` (regenera `gains.h`); luego `python sim/pendulo.py` debe terminar en `OK`.
+- Swing-up no llega arriba → subir `V_SW` (más recorrido) o `E_RAMPA`. Llega con demasiada velocidad y no captura → bajar `K_SW`. Se sale del recorrido → bajar `V_SW` o subir `KX_SW`.
 - Oscila rápido / vibra → subir `N_VEL` o `TAU_W`, o bajar `Q(4,4)`.
 - Se va lejos del centro → subir `Q(1,1)`.
 - Pierde pasos → bajar `A_MAX`, subir Vref o usar 24 V.
