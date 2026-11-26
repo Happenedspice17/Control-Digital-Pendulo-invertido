@@ -80,17 +80,17 @@ module soporte_u() {
 
 module base_clamp() {
     difference() {
-        caja(-16, 16, -21, y0, -48, zb-0.75);
+        caja(-16, 16, -19.5, y0, -48, zb-0.75);
         for (x=[-11:2:11]) caja(x-0.6, x+0.6, yb-3.5, yb+3.5, zb-1.6, zb);   // dientes GT2
-        for (x=[-8,8], y=[-17.5,-2.5]) translate([x,y,-49]) cylinder(d=2.8, h=12);
+        for (x=[-8,8], y=[-16.3,-2.5]) translate([x,y,-49]) cylinder(d=2.8, h=12);
         for (x=[-13,13]) cil_y(2.8, -10, y0+1, x, -43.4);
     }
 }
 
 module clamp_correa() {   // z=0 apoya sobre el lomo de la correa
     difference() {
-        caja(-12, 12, -21, 1, 0, 4);
-        for (x=[-8,8], y=[-17.5,-2.5]) translate([x,y,-1]) cylinder(d=3.4, h=6);
+        caja(-12, 12, -19.5, 1, 0, 4);
+        for (x=[-8,8], y=[-16.3,-2.5]) translate([x,y,-1]) cylinder(d=3.4, h=6);
     }
 }
 
