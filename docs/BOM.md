@@ -21,7 +21,7 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 | # | Componente | Especificación | Cant. | Estado | Precio aprox. |
 |---|---|---|---|---|---|
-| 10 | Riel | Perfil 2020 V-slot + 4 ruedas V Ø24 M5 (Chiron); separación entre poleas ≥ 540 mm | 1 | ✅ Disponible | — |
+| 10 | Riel | Perfil 2020 V-slot + 4 ruedas V Ø24 M5 (Chiron); separación entre poleas ≥ 550 mm | 1 | ✅ Disponible | — |
 | 11 | Correa Gates | GT2 6 mm, lazo cerrado | 1 | ✅ Disponible | — |
 | 12 | Polea motriz GT2 | 20 dientes, bore 5 mm | 1 | ✅ Disponible (Chiron) | — |
 | 13 | Polea loca / encoder x | **GT2 20T dentada, bore 8 mm** (lisa no sirve: el encoder resbalaría) | 1 | 🛒 Comprar | $60 |

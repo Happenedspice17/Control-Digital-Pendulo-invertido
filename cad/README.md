@@ -24,8 +24,8 @@ PETG, 4 perímetros, 40 % de relleno.
 
 ## Revisado en el modelo
 
-- Choques: el carro centrado contra el perfil, las ruedas, los soportes, el motor, las poleas, la correa, los encoders, los acoples, y la varilla girando 360°. Los únicos contactos son las caras de montaje.
-- Recorrido: el clamp de la correa toca la polea a 20 mm de su centro. Con `X_SWITCH_IZQ = -0.25` hacen falta **≥ 540 mm entre centros de poleas**.
+- Choques: el carro centrado y en ±256 mm contra el perfil, las ruedas, los soportes, el motor, las poleas, la correa, los encoders, los acoples, y la varilla girando 360°. Los únicos contactos son las caras de montaje.
+- Recorrido: la base del clamp toca la polea a 24 mm de su centro (en ±257 ya choca). Con `X_SWITCH_IZQ = -0.25` hacen falta **≥ 550 mm entre centros de poleas**.
 - Encoder E38S6: escalón Ø20×5 en un hueco de Ø21; ranuras que cubren sus dos patrones de M3 (Ø28 y Ø30); eje 6×13 con 13 mm dentro del acople. Hay que confirmar las medidas con calibrador al recibirlo.
 - El péndulo cuelga 400 mm bajo el riel: el riel tiene que ir elevado al menos ~420 mm sobre la mesa.
 
