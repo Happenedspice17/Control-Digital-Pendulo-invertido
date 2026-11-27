@@ -159,6 +159,41 @@ module hw_correa(x1, x2) {
 }
 module hw_varilla(c, ang) translate([c, y0+23+12, zp]) rotate([0,ang,0]) translate([0,0,8]) cylinder(d=d_var, h=400);
 
+// Tornillo Allen a lo largo de y: cabeza apoyada en ya, cuerpo hacia s (+1/-1)
+module tor_y(m, L, x, ya, z, s) {
+    cil_y(m*1.6, min(ya, ya-s*m), max(ya, ya-s*m), x, z);
+    cil_y(m, min(ya, ya+s*L), max(ya, ya+s*L), x, z);
+}
+module tuerca_y(m, x, y1, z) translate([x, y1, z]) rotate([-90,0,0]) cylinder(d=m*2/cos(30)*0.8, h=m*0.8, $fn=6);
+module enc_tornillos(yw, z, x=0) for (a=[90,210,330]) tor_y(3, 8, x+15*cos(a), yw, z+15*sin(a), -1);
+
+module hw_tornillos_carro() {
+    for (x=[-30,30], z=[-zr,zr]) {
+        tor_y(5, 30, x, y0+t, z, -1);                                   // M5x30 ruedas
+        difference() { cil_y(8, yb+a_rueda/2, y0, x, z); cil_y(5.2, yb, y0+1, x, z); }  // separador
+        tuerca_y(5, x, yb-a_rueda/2-4, z);
+    }
+    for (p=u_tor) tor_y(3, 16, p[0], y0+t, zp+p[1], -1);              // U al carro
+    enc_tornillos(y0-Lu+4, zp);                                          // encoder a la U
+    for (x=[-13,13]) tor_y(3, 16, x, y0+t, -43.4, -1);                  // base del clamp
+    for (x=[-8,8], y=[-16.3,-2.5]) translate([x, y, zb+0.63+4]) {       // clamp M3x12
+        cylinder(d=5, h=3); translate([0,0,-12]) cylinder(d=3, h=12);
+    }
+}
+module hw_tornillos_cubo() {   // relativo al pivote
+    for (z=[-8,30]) translate([0, y0+23+12, z]) {
+        translate([-14,0,0]) rotate([0,90,0]) cylinder(d=5, h=3);
+        translate([-11,0,0]) rotate([0,90,0]) cylinder(d=3, h=20);
+        translate([8,0,0]) rotate([0,90,0]) cylinder(d=5.5/cos(30), h=2.4, $fn=6);
+    }
+}
+module hw_tornillos_fijo() {
+    for (dx=[-15.5,15.5], dz=[-15.5,15.5]) tor_y(3, 10, xm+dx, yp, zpol+dz, -1);   // motor
+    for (x=[xm+14, xm+34, xe-14, xe-34]) tor_y(5, 10, x, yp-t, 0, 1);              // a tuerca T
+    for (p=u_tor) tor_y(3, 25, xe+p[0], yp-9, zpol+p[1], -1);                       // U x (M3x25)
+    enc_tornillos(yp-22-Lu+4, zpol, xe);
+}
+
 // ---------- Ensamble ----------
 xm = -280; xe = 280;                     // centros de poleas
 module movil(c) {

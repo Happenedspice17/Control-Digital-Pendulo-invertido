@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "docs/BOM.md": {
-    "mtime": 1795724731.6056712,
-    "seen": 1795724783.0885463,
-    "ast_hash": "b2bb1cb414fc094a7fcb17d6189a8cab",
+    "mtime": 1795727932.661831,
+    "seen": 1795804446.025759,
+    "ast_hash": "3c6bf8c4c1719e3665fc5ac2c69b6b38",
     "semantic_hash": ""
   },
   "docs/BOM_opciones.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "cad/README.md": {
-    "mtime": 1795724755.9745412,
-    "seen": 1795724783.0885448,
-    "ast_hash": "fb2c4db0b5b87a298f5eb28046f19ccc",
+    "mtime": 1795727932.6563966,
+    "seen": 1795804446.0257554,
+    "ast_hash": "d30d31cc83467ffbcd76ab3f9d6e2a37",
     "semantic_hash": ""
   }
 }
