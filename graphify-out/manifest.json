@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795722593.7945604,
-    "seen": 1795724783.0885231,
-    "ast_hash": "47b6889627c5e1ec04e5e6d42f3f0ef8",
+    "mtime": 1795808899.445822,
+    "seen": 1795808929.0258837,
+    "ast_hash": "5509bba11b62848c4a9e1f9bf45299ad",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795722593.7946012,
-    "seen": 1795724783.0885265,
-    "ast_hash": "00ab41f2c412c10c1f0c41654b3fd21e",
+    "mtime": 1795808899.4466097,
+    "seen": 1795808929.0258863,
+    "ast_hash": "f483beefbd0dc2956cf4fe130a218308",
     "semantic_hash": ""
   },
   "matlab/diseno_lqr.m": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "docs/CONEXIONES.md": {
-    "mtime": 1795722593.7941556,
-    "seen": 1795724783.0885491,
-    "ast_hash": "015c980416935712fd7e53b966d87aa1",
+    "mtime": 1795808911.4326098,
+    "seen": 1795808929.0259526,
+    "ast_hash": "271171e5af755d288130ff4f45461759",
     "semantic_hash": ""
   },
   "esp32/README.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1795722593.7944283,
-    "seen": 1795724783.088553,
-    "ast_hash": "180d424feb3835adc5271bfb1cfd725b",
+    "mtime": 1795808917.6556177,
+    "seen": 1795808929.0259573,
+    "ast_hash": "002b9965240bc83dcb383f3aeeb48c6a",
     "semantic_hash": ""
   },
   ".claude/skills/ponytail-audit/SKILL.md": {

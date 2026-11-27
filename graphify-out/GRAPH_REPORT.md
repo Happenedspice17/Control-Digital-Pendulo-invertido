@@ -1,17 +1,17 @@
-# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-26)
+# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-27)
 
 ## Corpus Check
-- 24 files · ~12,027 words
+- 24 files · ~12,428 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: .stl 7, (none) 3, .ini 2)
 
 ## Summary
-- 149 nodes · 178 edges · 20 communities (15 shown, 5 thin omitted)
+- 152 nodes · 183 edges · 20 communities (15 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `684950a5`
+- Built from commit: `a579a1b0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -38,15 +38,15 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `comando()` - 13 edges
-2. `BOM — Opciones evaluadas (referencia)` - 11 edges
-3. `control()` - 10 edges
+2. `control()` - 11 edges
+3. `BOM — Opciones evaluadas (referencia)` - 11 edges
 4. `Ponytail Help` - 8 edges
-5. `BOM final — Péndulo invertido sobre carro` - 7 edges
-6. `Estado` - 7 edges
-7. `Puerto` - 7 edges
-8. `Firmware — Creality 4.2.2 (STM32F103RET6)` - 7 edges
+5. `Estado` - 7 edges
+6. `Puerto` - 7 edges
+7. `Firmware — Creality 4.2.2 (STM32F103RET6)` - 7 edges
+8. `BOM final — Péndulo invertido sobre carro` - 7 edges
 9. `ESP32 — Dashboard WiFi` - 7 edges
-10. `cambiar()` - 5 edges
+10. `info()` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `cambiar()` --references--> `Estado`  [EXTRACTED]
@@ -54,7 +54,7 @@
 - `comando()` --references--> `Puerto`  [EXTRACTED]
   firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
 - `control()` --calls--> `telemetria()`  [EXTRACTED]
-  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 0 → community 10_
+  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 10 → community 0_
 
 ## Import Cycles
 - None detected.
@@ -62,8 +62,8 @@
 ## Communities (20 total, 5 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
-Cohesion: 0.18
-Nodes (19): ayuda(), cambiar(), comando(), control(), encCero(), encInit(), encLeer(), envolver() (+11 more)
+Cohesion: 0.16
+Nodes (21): ayuda(), cambiar(), comando(), control(), encCero(), encInit(), encLeer(), encXInit() (+13 more)
 
 ### Community 1 - "BOM — Opciones evaluadas (referencia)"
 Cohesion: 0.14
@@ -122,20 +122,20 @@ Cohesion: 0.50
 Nodes (3): Boundaries, Output, Scan
 
 ## Knowledge Gaps
-- **9 isolated node(s):** `BALANCE`, `FALLA`, `HOMING`, `INACTIVO`, `LISTO` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 95 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **9 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+4 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 97 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `BOM — Opciones evaluadas (referencia)` connect `BOM — Opciones evaluadas (referencia)` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
-- **What connects `BALANCE`, `FALLA`, `HOMING` to the rest of the system?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `BOM — Opciones evaluadas (referencia)` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `Conexiones — Mecánicas y Eléctricas` connect `Conexiones — Mecánicas y Eléctricas` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Why does `Firmware — Creality 4.2.2 (STM32F103RET6)` connect `Firmware — Creality 4.2.2 (STM32F103RET6)` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._

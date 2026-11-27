@@ -34,6 +34,7 @@ HardwareTimer *tStep, *tCtl;
 
 volatile int32_t sps = 0;
 volatile int32_t posPasos = 0;
+volatile int32_t encX = 0;
 volatile bool tickCtl = false;
 
 static const float TS = 1.0f / CTL_HZ;
@@ -112,6 +113,25 @@ int32_t encLeer() {
   return ENC_SIGNO * encTot;
 }
 
+// Cuadratura x4 por software (no quedan timers libres con pines accesibles)
+static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+static uint8_t abX = 0;
+
+void isrEncX() {
+  abX = ((abX << 2) | (digitalReadFast(PN_ENCX_A) << 1) | digitalReadFast(PN_ENCX_B)) & 0xF;
+  encX += QUAD[abX];
+}
+
+void encXInit() {
+  pinMode(PIN_ENCX_A, INPUT_PULLUP);
+  pinMode(PIN_ENCX_B, INPUT_PULLUP);
+  abX = (digitalReadFast(PN_ENCX_A) << 1) | digitalReadFast(PN_ENCX_B);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_A), isrEncX, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_B), isrEncX, CHANGE);
+}
+
+float xEnc() { return ENCX_SIGNO * encX / (float)ENCX_M; }
+
 void encCero() {
   encLeer();
   encTot = 0;
@@ -132,6 +152,7 @@ void motor(bool on) { digitalWrite(PIN_EN, on ? LOW : HIGH); }
 void fijarPos(float xm) {
   noInterrupts();
   posPasos = (int32_t)lroundf(xm * PASOS_M);
+  encX = ENCX_SIGNO * (int32_t)lroundf(xm * ENCX_M);
   interrupts();
 }
 
@@ -170,7 +191,12 @@ void control() {
   int32_t cViejo = hist[(hIdx + 1) % (N_VEL + 1)];
   float wRaw = (c - cViejo) * (TWO_PI / ENC_CPR) / (N_VEL * TS);
   w += (TS / (TS + TAU_W)) * (wRaw - w);
-  x = posPasos / PASOS_M;
+  float xp = posPasos / PASOS_M;
+  x = USAR_ENC_X ? xEnc() : xp;
+  if (USAR_ENC_X && conCero && est != FALLA && fabsf(x - xp) > X_DESVIO) {
+    ser.println("# encoder x y pasos no coinciden (pasos perdidos o correa floja)");
+    cambiar(FALLA);
+  }
 
   bool li = limIzq(), ld = limDer();
   if (est != INACTIVO && est != FALLA && est != HOMING && (li || ld)) {
@@ -258,6 +284,8 @@ bool leerK(char *q) {
 void info() {
   ser.print("# est="); ser.print(NOMBRE[est]);
   ser.print(" x="); ser.print(x, 4);
+  ser.print(" x_pasos="); ser.print(posPasos / PASOS_M, 4);
+  ser.print(" x_enc="); ser.print(xEnc(), 4);
   ser.print(" th[deg]="); ser.print(th * RAD_TO_DEG, 2);
   ser.print(" limI="); ser.print(limIzq());
   ser.print(" limD="); ser.print(limDer());
@@ -318,6 +346,7 @@ void setup() {
   esp.begin(BAUD_ESP);
   encInit();
   encCero();
+  encXInit();
 
   tStep = new HardwareTimer(TIM2);
   tStep->setOverflow(STEP_TICK_HZ, HERTZ_FORMAT);

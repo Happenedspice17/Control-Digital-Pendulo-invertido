@@ -77,6 +77,7 @@ INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
 3. **Prueba de encoder:** dar 10 vueltas rápidas y dejarlo colgar; `i` debe mostrar |θ| ≈ 180° (±1°). Si deriva → ver filtro RC.
 4. Ajustar Vref del driver X (~0.9–1.0 V para TMC2208 ≈ 1.1 A).
 5. `h` (homing). Verificar que se mueva hacia el switch izquierdo; si no, cambiar `MOTOR_SIGNO`. Ajustar `X_SWITCH_IZQ` = distancia real centro→switch.
+   **Encoder x:** tras el homing, `i` debe mostrar `x_enc` ≈ `x_pasos`. Si van en sentido contrario → cambiar `ENCX_SIGNO`. Si al moverse salta a FALLA por "no coinciden" → correa floja, pasos perdidos o cuentas perdidas en PA4/PB0 (mismo caso que el filtro RC). `USAR_ENC_X 0` vuelve a x por pasos.
 6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE.
 7. `w` para seguir la onda cuadrada; `t` y `matlab/telemetria.m` para registrar.
 

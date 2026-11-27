@@ -84,6 +84,11 @@ Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm de
                             │                                          │
   SW der (NC) ── 2 hilos ───╡ BLTouch  IN + GND              (PB1)     │
                             │                                          │
+  ENCODER X blanco A ───────╡ Filamento señal               (PA4)     │
+            verde  B ───────╡ BLTouch  servo                (PB0)     │
+            rojo  Vcc ──────╡ Filamento 5V                            │
+            negro GND ──────╡ Filamento GND                           │
+                            │                                          │
   PC / MATLAB ◄── USB ──────╡ micro-USB                                │
                             └──────────────────────────────────────────┘
        No usar: HOTEND, CAMA, termistores, pantalla.
@@ -99,6 +104,11 @@ Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm de
 | Encoder | Blanco (A) | Y-STOP señal | PA6 |
 | Encoder | Verde (B) | Z-STOP señal | PA7 |
 | Encoder | Malla | GND placa | — |
+| Encoder x | Rojo (Vcc) | Filamento 5V | — |
+| Encoder x | Negro (GND) | Filamento GND | — |
+| Encoder x | Blanco (A) | Filamento señal | PA4 |
+| Encoder x | Verde (B) | BLTouch servo | PB0 |
+| Encoder x | Malla | GND placa | — |
 | Switch izq. | NC + COM | X-STOP señal + GND | PA5 |
 | Switch der. | NC + COM | BLTouch IN + GND | PB1 |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
@@ -106,6 +116,7 @@ Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm de
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
 2. Señal Y-STOP / Z-STOP sin nada conectado ≈ 3.3 V.
+   Encoder x: PB0 **no tolera 5 V**; repetir la prueba 1 con este encoder antes de conectarlo.
 3. Motor: medir continuidad para identificar pares de bobina (≈ 1–3 Ω).
 4. Polaridad de 24 V en la placa.
 
