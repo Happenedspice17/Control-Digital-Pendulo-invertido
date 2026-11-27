@@ -4,7 +4,7 @@ Fuente paramétrica: [`pendulo.scad`](pendulo.scad) (OpenSCAD). STL listos en [`
 
 | STL | Cant. | Tornillería |
 |---|---|---|
-| `carro` | 1 | 4× M5 + separador 6 mm + arandela (ruedas); 2× 608ZZ a presión |
+| `carro` | 1 | 4× M5×30 cabeza botón (ISO 7380) desde atrás de la rueda + separador 6 mm + arandela + tuerca al frente; 2× 608ZZ a presión |
 | `soporte_u` | 2 | 4× M3×16 al carro / 4× M3×25 al soporte x; 3× M3×8 al encoder |
 | `base_clamp` | 1 | 2× M3×16 desde la cara frontal del carro |
 | `clamp_correa` | 1 | 4× M3×12 |

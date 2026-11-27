@@ -99,9 +99,9 @@ module cubo() {   // origen = eje del péndulo; y local 0..24
         caja(-11, 11, 0, 24, -13, 44);
         cil_y(8+holg, -1, 25);
         caja(-0.6, 0.6, -1, 25, -14, 0);
-        for (z=[-8,30]) {
-            translate([-12, 12, z]) rotate([0,90,0]) cylinder(d=3.4, h=24);
-            translate([8, 12, z]) rotate([0,90,0]) cylinder(d=6.6, h=4, $fn=6);
+        for (p=[[12,-8],[20,30]]) {        // [y, z]: eje y varilla
+            translate([-12, p[0], p[1]]) rotate([0,90,0]) cylinder(d=3.4, h=24);
+            translate([8, p[0], p[1]]) rotate([0,90,0]) cylinder(d=6.6, h=4, $fn=6);
         }
         translate([0, 12, 8]) cylinder(d=d_var+holg, h=40);
         caja(-0.6, 0.6, 12, 25, 14, 45);
@@ -160,8 +160,9 @@ module hw_correa(x1, x2) {
 module hw_varilla(c, ang) translate([c, y0+23+12, zp]) rotate([0,ang,0]) translate([0,0,8]) cylinder(d=d_var, h=400);
 
 // Tornillo Allen a lo largo de y: cabeza apoyada en ya, cuerpo hacia s (+1/-1)
-module tor_y(m, L, x, ya, z, s) {
-    cil_y(m*1.6, min(ya, ya-s*m), max(ya, ya-s*m), x, z);
+module tor_y(m, L, x, ya, z, s, hh=0) {
+    h = hh>0 ? hh : m;
+    cil_y(m*1.6, min(ya, ya-s*h), max(ya, ya-s*h), x, z);
     cil_y(m, min(ya, ya+s*L), max(ya, ya+s*L), x, z);
 }
 module tuerca_y(m, x, y1, z) translate([x, y1, z]) rotate([-90,0,0]) cylinder(d=m*2/cos(30)*0.8, h=m*0.8, $fn=6);
@@ -169,9 +170,9 @@ module enc_tornillos(yw, z, x=0) for (a=[90,210,330]) tor_y(3, 8, x+15*cos(a), y
 
 module hw_tornillos_carro() {
     for (x=[-30,30], z=[-zr,zr]) {
-        tor_y(5, 30, x, y0+t, z, -1);                                   // M5x30 ruedas
+        tor_y(5, 30, x, yb-a_rueda/2, z, 1, 2.75);                      // M5x30 cabeza botón desde atrás
         difference() { cil_y(8, yb+a_rueda/2, y0, x, z); cil_y(5.2, yb, y0+1, x, z); }  // separador
-        tuerca_y(5, x, yb-a_rueda/2-4, z);
+        tuerca_y(5, x, y0+t, z);
     }
     for (p=u_tor) tor_y(3, 16, p[0], y0+t, zp+p[1], -1);              // U al carro
     enc_tornillos(y0-Lu+4, zp);                                          // encoder a la U
@@ -181,7 +182,7 @@ module hw_tornillos_carro() {
     }
 }
 module hw_tornillos_cubo() {   // relativo al pivote
-    for (z=[-8,30]) translate([0, y0+23+12, z]) {
+    for (p=[[12,-8],[20,30]]) translate([0, y0+23+p[0], p[1]]) {
         translate([-14,0,0]) rotate([0,90,0]) cylinder(d=5, h=3);
         translate([-11,0,0]) rotate([0,90,0]) cylinder(d=3, h=20);
         translate([8,0,0]) rotate([0,90,0]) cylinder(d=5.5/cos(30), h=2.4, $fn=6);
