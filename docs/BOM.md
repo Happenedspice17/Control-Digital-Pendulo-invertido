@@ -26,7 +26,7 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 | 12 | Polea motriz GT2 | 20 dientes, bore 5 mm | 1 | ✅ Disponible (Chiron) | — |
 | 13 | Polea loca / encoder x | **GT2 20T dentada, bore 8 mm** (lisa no sirve: el encoder resbalaría) | 1 | 🛒 Comprar | $60 |
 | 14 | Rodamientos 608ZZ | 8×22×7 mm (2 pivote + 2 polea loca) | 4 | ✅ Disponible | — |
-| 15 | Ejes | Acero plata Ø 8 mm × 60 mm (pivote) y × 55 mm (polea loca) | 2 | 🛒 Comprar | $120 |
+| 15 | Ejes | Acero plata Ø 8 mm × 60 mm (pivote) y × 55 mm (polea loca). Alternativa: 2× tornillo M8×70 cuerda parcial (DIN 931), sin cabeza, cortados a 60 y 55 | 2 | 🛒 Comprar | $120 |
 | 16 | Acople flexible | 6 mm ↔ 8 mm, Ø19 × 25 mm (encoder ↔ eje) | 2 | 🛒 Comprar | $120 |
 | 17 | Varilla del péndulo | Aluminio Ø 6–8 mm × 400 mm | 1 | 🛒 Comprar | $100 |
 | 18 | Piezas impresas | [`cad/`](../cad/README.md): carro, 2 soportes U de encoder, cubo, soporte motor, soporte encoder x/tensor, base y clamp de correa (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |

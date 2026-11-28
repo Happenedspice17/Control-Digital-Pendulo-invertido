@@ -45,6 +45,7 @@ Orientación usada en todo el manual:
 | Rodamientos 608ZZ | 4 | 2 en el carro y 2 en el soporte x |
 | Eje liso Ø8 × 60 mm | 1 | Pivote del péndulo |
 | Eje liso Ø8 × 55 mm | 1 | Polea loca. Liso, **no** husillo |
+| *(alternativa a los dos ejes)* | 2 | Tornillo M8 × 70 cuerda parcial (DIN 931), cabeza cortada; ver nota abajo |
 | Acople flexible 6 ↔ 8 mm, Ø19 × 25 | 2 | De preferencia helicoidal |
 | Encoder E38S6G5-600B-G24N | 2 | |
 | Polea GT2 20T, barreno 5 mm | 1 | En el motor (Chiron) |
@@ -52,6 +53,8 @@ Orientación usada en todo el manual:
 | Correa GT2 6 mm cerrada | 1 | Ver su largo en el paso 9 |
 | Motor LDO 42STH48 | 1 | |
 | Varilla Ø8 × 400 mm | 1 | Aluminio o husillo Z del Chiron |
+
+> **Ejes con tornillo M8.** Corta la cabeza de un M8 × 70 de cuerda parcial: quedan 48 mm lisos y 22 mm de rosca. Córtalo a 60 mm (pivote) o 55 mm (polea loca). La parte **lisa** va en los rodamientos, el cubo y la polea; la **rosca** queda dentro del acople. Mide el cuerpo liso con calibrador: debe dar ≥ 7.95 mm. Los tornillos de rosca rolada traen el cuerpo adelgazado (~7.2 mm) y no sirven.
 
 ### Tornillería
 
