@@ -102,14 +102,16 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Encoder | Blanco (A) | Y-STOP señal | PA6 |
 | Encoder | Verde (B) | Z-STOP señal | PA7 |
 | Encoder | Malla | GND placa | — |
-| Encoder x | Rojo (Vcc) | Filamento 5V | — |
-| Encoder x | Negro (GND) | Filamento GND | — |
-| Encoder x | Blanco (A) | Filamento señal | PA4 |
+| Encoder x | Rojo (Vcc) | VGS V (3 pines junto a X-) | — |
+| Encoder x | Negro (GND) | VGS G | — |
+| Encoder x | Blanco (A) | VGS S | PA4 |
 | Encoder x | Verde (B) | BLTouch servo | PB0 |
 | Encoder x | Malla | GND placa | — |
 | Switch izq. | NC + COM | X-STOP señal + GND | PA5 |
 | Switch der. | NC + COM | BLTouch IN + GND | PB1 |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
+
+El conector `BL_T` (G V IN G OUT) lo comparten 3 dispositivos: V → encoder θ, IN + G → switch der., OUT → encoder x B, G → malla del encoder x. Arma una sola carcasa JST-XH de 5 pines con esos hilos.
 
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
@@ -134,9 +136,9 @@ Se conecta al **conector de la pantalla** de la placa (USART3). La pantalla de l
 
 | ESP32 DevKit | Placa 4.2.2 (conector pantalla) | Nota |
 |---|---|---|
-| GPIO16 (RX2) | TX — PB10 | Cruzado: TX → RX |
-| GPIO17 (TX2) | RX — PB11 | |
-| GND | GND | Obligatorio, tierra común |
+| GPIO16 (RX2) | EXP1 pin 3 — TX PB10 | Cruzado: TX → RX |
+| GPIO17 (TX2) | EXP1 pin 4 — RX PB11 | |
+| GND | EXP1 pin 9 | Obligatorio, tierra común |
 | VIN | — | 5 V del buck, **no** del conector de la placa |
 
 - Ambos trabajan a 3.3 V: conexión directa, sin adaptador de nivel.
