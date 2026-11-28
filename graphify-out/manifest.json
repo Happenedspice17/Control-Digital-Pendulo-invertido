@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "cad/README.md": {
-    "mtime": 1795890931.9592655,
-    "seen": 1795890965.8105729,
-    "ast_hash": "5dc1faddc23e8dded6a68aa92531fbc8",
+    "mtime": 1795907120.193374,
+    "seen": 1795907122.7280674,
+    "ast_hash": "feac38f424bd12388eb34b9ab179a6f6",
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
-    "mtime": 1795896687.2386875,
-    "seen": 1795896731.9424865,
-    "ast_hash": "d32c39b177ecc427a40dda253715e7bc",
+    "mtime": 1795907120.192945,
+    "seen": 1795907122.7280755,
+    "ast_hash": "027d5f93caa3ca42c51a2cc3005999e5",
     "semantic_hash": ""
   },
   "docs/img/ensamble/paso01.png": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1795896716.5999808,
-    "seen": 1795896731.9424832,
-    "ast_hash": "1b7c0f466b188d1997de56a2bde3c88b",
+    "mtime": 1795907120.19373,
+    "seen": 1795907122.7280724,
+    "ast_hash": "b332cb952f31a4540832b9017e26d18b",
     "semantic_hash": ""
   }
 }
