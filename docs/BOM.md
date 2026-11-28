@@ -24,12 +24,9 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 | 10 | Riel | Perfil 2020 V-slot + 4 ruedas V Ø24 M5 (Chiron); separación entre poleas ≥ 550 mm | 1 | ✅ Disponible | — |
 | 11 | Correa Gates | GT2 6 mm, lazo cerrado | 1 | ✅ Disponible | — |
 | 12 | Polea motriz GT2 | 20 dientes, bore 5 mm | 1 | ✅ Disponible (Chiron) | — |
-| 13 | Polea loca / encoder x | **GT2 20T dentada, bore 8 mm** (lisa no sirve: el encoder resbalaría) | 1 | 🛒 Comprar | $60 |
-| 14 | Rodamientos 608ZZ | 8×22×7 mm (2 pivote + 2 polea loca) | 4 | ✅ Disponible | — |
-| 15 | Ejes | Acero plata Ø 8 mm × 60 mm (pivote) y × 55 mm (polea loca). Alternativa: 2× tornillo M8×70 cuerda parcial (DIN 931), sin cabeza, cortados a 60 y 55 | 2 | 🛒 Comprar | $120 |
-| 16 | Acople flexible | 6 mm ↔ 8 mm, Ø19 × 25 mm (encoder ↔ eje) | 2 | 🛒 Comprar | $120 |
-| 17 | Varilla del péndulo | Aluminio Ø 6–8 mm × 400 mm | 1 | 🛒 Comprar | $100 |
-| 18 | Piezas impresas | [`cad/`](../cad/README.md): carro, 2 soportes U de encoder, cubo, soporte motor, soporte encoder x/tensor, base y clamp de correa (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |
+| 13 | Polea del encoder x | GT2 20T del motor Y del Chiron con barreno agrandado a 6 mm, o `polea_gt2` impresa. Va en el eje del encoder x, que es la polea loca | 1 | ✅ Chiron / imprimir | — |
+| 17 | Varilla del péndulo | Ø 8 mm × 400 mm (aluminio o husillo Z del Chiron), sujeta al eje del encoder | 1 | 🛒 Comprar | $100 |
+| 18 | Piezas impresas | [`cad/`](../cad/README.md): carro, cubo, soporte motor, soporte encoder x/tensor, base y clamp de correa, polea GT2 (opcional) (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |
 | 19 | Tornillería | M2–M5, tuercas, resortes | kit | ✅ Disponible | — |
 | 20 | Topes de goma | Extremos del riel | 2 | 🛒 Comprar | $30 |
 
@@ -60,6 +57,6 @@ Multímetro, cautín y estaño, desarmadores, llaves Allen, calibrador, impresor
 ## 6. Notas
 
 - **Encoder:** verificar al recibirlo que la salida es colector abierto (A sin 5 V fijos con el encoder alimentado). Conexión en [`CONEXIONES.md`](CONEXIONES.md).
-- **Pivote:** eje Ø8 en 2×608ZZ en el carro, varilla sujeta al eje, encoder acoplado con el acople flexible (el encoder no carga peso).
+- **Pivote:** la varilla va sujeta directo al eje de 6 mm del encoder con el cubo impreso; el rodamiento del encoder carga el péndulo (≤ 150 g está bien).
 - **Masa del carro:** mientras más ligero, más aceleración disponible del NEMA 17.
-- Medir el péndulo final (masa y largo) y actualizar `matlab/parametros.m`.
+- Medir el péndulo final (masa y largo) y actualizar `python/parametros.py`.

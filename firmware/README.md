@@ -4,7 +4,7 @@ Control LQR discreto (500 Hz) del péndulo invertido sobre carro con motor a pas
 Entrada de control = **aceleración del carro**; el firmware la integra a velocidad → frecuencia de pasos.
 
 ```
-matlab/parametros.m ──► matlab/diseno_lqr.m ──► firmware/include/gains.h ──► placa
+python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/gains.h ──► placa
 ```
 
 ## Cableado
@@ -79,11 +79,11 @@ INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
 5. `h` (homing). Verificar que se mueva hacia el switch izquierdo; si no, cambiar `MOTOR_SIGNO`. Ajustar `X_SWITCH_IZQ` = distancia real centro→switch.
    **Encoder x:** tras el homing, `i` debe mostrar `x_enc` ≈ `x_pasos`. Si van en sentido contrario → cambiar `ENCX_SIGNO`. Si al moverse salta a FALLA por "no coinciden" → correa floja, pasos perdidos o cuentas perdidas en PA4/PB0 (mismo caso que el filtro RC). `USAR_ENC_X 0` vuelve a x por pasos.
 6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE.
-7. `w` para seguir la onda cuadrada; `t` y `matlab/telemetria.m` para registrar.
+7. `w` para seguir la onda cuadrada; `t` y `python/telemetria.py` para registrar.
 
 ## Sintonización
 
-- Medir `m_var`, `L_var`, `m_tip`, `L_tip` → `matlab/parametros.m` → `diseno_lqr.m` (regenera `gains.h`).
+- Medir `m_var`, `L_var`, `m_tip`, `L_tip` → `python/parametros.py` → `python diseno_lqr.py` (regenera `gains.h`).
 - Oscila rápido / vibra → subir `N_VEL` o `TAU_W`, o bajar `Q(4,4)`.
 - Se va lejos del centro → subir `Q(1,1)`.
 - Pierde pasos → bajar `A_MAX`, subir Vref o usar 24 V.

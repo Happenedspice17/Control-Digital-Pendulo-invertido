@@ -1,17 +1,17 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-28)
 
 ## Corpus Check
-- 25 files · ~15,862 words
+- 25 files · ~15,208 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: .stl 7, (none) 3, .ini 2)
 
 ## Summary
-- 177 nodes · 209 edges · 20 communities (16 shown, 4 thin omitted)
+- 195 nodes · 227 edges · 20 communities (15 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1e424062`
+- Built from commit: `0fb1fa21`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,7 +23,6 @@
 - Firmware — Creality 4.2.2 (STM32F103RET6)
 - BOM_opciones.md
 - BOM final — Péndulo invertido sobre carro
-- ESP32 — Dashboard WiFi
 - Estado
 - Puerto
 - Manual de ensamble
@@ -37,16 +36,16 @@
 - ponytail-debt/SKILL.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Manual de ensamble` - 17 edges
+1. `Manual de ensamble` - 15 edges
 2. `comando()` - 13 edges
 3. `control()` - 11 edges
 4. `BOM — Opciones evaluadas (referencia)` - 11 edges
 5. `Ponytail Help` - 8 edges
-6. `Puerto` - 7 edges
-7. `Estado` - 7 edges
+6. `BOM final — Péndulo invertido sobre carro` - 7 edges
+7. `ESP32 — Dashboard WiFi` - 7 edges
 8. `Firmware — Creality 4.2.2 (STM32F103RET6)` - 7 edges
-9. `BOM final — Péndulo invertido sobre carro` - 7 edges
-10. `ESP32 — Dashboard WiFi` - 7 edges
+9. `Puerto` - 7 edges
+10. `Estado` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `comando()` --references--> `Puerto`  [EXTRACTED]
@@ -57,7 +56,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (20 total, 4 thin omitted)
+## Communities (20 total, 5 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
 Cohesion: 0.13
@@ -76,16 +75,12 @@ Cohesion: 0.25
 Nodes (8): Cableado, Comandos serie, Compilar y cargar, Filtro RC de los conectores de final de carrera, Firmware — Creality 4.2.2 (STM32F103RET6), Máquina de estados, Puesta en marcha, Sintonización
 
 ### Community 5 - "BOM_opciones.md"
-Cohesion: 0.23
-Nodes (5): Ajustar si no coincide, Cómo va, Piezas impresas, Revisado en el modelo, Control-Digital-Pendulo-invertido
+Cohesion: 0.13
+Nodes (12): Ajustar si no coincide, Cómo va, Piezas impresas, Revisado en el modelo, Compilar y cargar, Configuración (`src/main.cpp`), Dashboard, ESP32 — Dashboard WiFi (+4 more)
 
 ### Community 6 - "BOM final — Péndulo invertido sobre carro"
 Cohesion: 0.29
 Nodes (7): 1. Electrónica y control, 2. Mecánica, 3. Cableado y seguridad, 4. Resumen de compra, 5. Herramientas, 6. Notas, BOM final — Péndulo invertido sobre carro
-
-### Community 7 - "ESP32 — Dashboard WiFi"
-Cohesion: 0.29
-Nodes (7): Compilar y cargar, Configuración (`src/main.cpp`), Dashboard, ESP32 — Dashboard WiFi, Latencia, Protocolo, Uso
 
 ### Community 8 - "Estado"
 Cohesion: 0.33
@@ -96,8 +91,8 @@ Cohesion: 0.33
 Nodes (5): Puerto, buf, div, n, telem
 
 ### Community 10 - "Manual de ensamble"
-Cohesion: 0.08
-Nodes (24): 0. Antes de empezar, 10. Montaje en el perfil, 11. Varilla del péndulo, 12. Riel elevado y finales de carrera, 13. Cableado, 14. Revisión final antes de energizar, 15. Medidas para el control, 1. Rodamientos del carro (+16 more)
+Cohesion: 0.09
+Nodes (22): 0. Antes de empezar, 10. Riel elevado y finales de carrera, 11. Cableado, 12. Revisión final antes de energizar, 13. Medidas para el control, 1. Encoder θ en el carro, 2. Ruedas del carro, 3. Base del clamp (+14 more)
 
 ### Community 14 - "Ponytail Help"
 Cohesion: 0.22
@@ -125,23 +120,23 @@ Nodes (3): Boundaries, Output, Scan
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `BALANCE`, `FALLA`, `HOMING`, `INACTIVO`, `LISTO` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 118 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 130 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Manual de ensamble` connect `Manual de ensamble` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Why does `BOM — Opciones evaluadas (referencia)` connect `BOM — Opciones evaluadas (referencia)` to `BOM_opciones.md`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **What connects `BALANCE`, `FALLA`, `HOMING` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
   _Cohesion score 0.1310483870967742 - nodes in this community are weakly interconnected._
-- **Why does `BOM — Opciones evaluadas (referencia)` connect `BOM — Opciones evaluadas (referencia)` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `Conexiones — Mecánicas y Eléctricas` connect `Conexiones — Mecánicas y Eléctricas` to `BOM_opciones.md`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `BOM — Opciones evaluadas (referencia)` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
-- **Why does `Conexiones — Mecánicas y Eléctricas` connect `Conexiones — Mecánicas y Eléctricas` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
-- **Should `Manual de ensamble` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `Firmware — Creality 4.2.2 (STM32F103RET6)` connect `Firmware — Creality 4.2.2 (STM32F103RET6)` to `BOM_opciones.md`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Should `BOM_opciones.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.13450292397660818 - nodes in this community are weakly interconnected._

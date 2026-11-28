@@ -32,28 +32,26 @@
 ### Vista lateral del carro (cómo va el encoder)
 
 ```
-            varilla del péndulo
-                   ║
-                   ║   (sujeta al eje Ø8 con prisionero/abrazadera)
-   ┌───────────────╫─────────────────┐
-   │   ┌──────┐   ┌┴┐   ┌──────┐     │
-   │   │608ZZ │═══│ │═══│608ZZ │═[acople 8→6]═[ENCODER]   ← encoder atornillado al carro
-   │   └──────┘   └─┘   └──────┘     │         600 P/R
-   │        eje Ø8 mm (pivote)       │
-   │             CARRO               │
-   └──┬───────────────────────────┬──┘
-      │ patines / ruedas del riel │
-   ═══╧═══════════════════════════╧═══ riel
-            ▲ clamp de correa bajo el carro
+        atrás (perfil)                 frente
+                    ┌──────────┐ ┌─┐
+       [ENCODER θ]──┤  CARRO   ├─┤C├══ varilla (sube y baja por delante del eje)
+        cuerpo atrás│  placa   │ │U│
+        del carro   │          │ │B│   C/U/B = cubo impreso, abraza el eje Ø6
+                    │          │ └─┘           del encoder y la varilla
+     ruedas V ──────┤          │
+   ═══ perfil 2020 ═╧══════════╧═══
+        correa y clamp bajo el perfil
 ```
 
-Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm del encoder** con un cubo/abrazadera. Menos piezas, pero el rodamiento del encoder carga el peso; usar solo si la varilla pesa < 100 g.
+Sin ejes, rodamientos ni acoples: el encoder θ se atornilla por su cara al carro y la varilla va sujeta a su eje con el cubo. El rodamiento del encoder carga el péndulo (bien hasta ~150 g, incluye la varilla de husillo Z).
+
+El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, polea GT2 20T en su eje de 6 mm.
 
 ### Reglas de montaje
 1. El eje del péndulo debe ser **perpendicular al riel** (el péndulo oscila en el plano del movimiento).
-2. Encoder y eje **alineados**; el acople flexible absorbe pequeños desalineamientos.
+2. Varilla **perpendicular** al eje del encoder.
 3. El péndulo debe girar **libre 360°** sin chocar con la correa ni el riel.
-4. Correa tensa, sin juego: el juego entre correa y carro = error en x.
+4. Correa tensa, sin juego, pero sin exagerar: la tensión la carga el rodamiento del encoder x.
 5. Switches a unos cm antes de los topes físicos.
 
 ---
@@ -89,7 +87,7 @@ Alternativa simple (péndulo ligero): varilla sujeta **directo al eje de 6 mm de
             rojo  Vcc ──────╡ Filamento 5V                            │
             negro GND ──────╡ Filamento GND                           │
                             │                                          │
-  PC / MATLAB ◄── USB ──────╡ micro-USB                                │
+  PC / Python ◄── USB ──────╡ micro-USB                                │
                             └──────────────────────────────────────────┘
        No usar: HOTEND, CAMA, termistores, pantalla.
 ```

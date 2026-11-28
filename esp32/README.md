@@ -22,7 +22,7 @@ No requiere internet ni la red de la escuela; la página está embebida en el ES
 - Botones: **DESHABILITAR**, Homing, x = 0, Habilitar, Calibrar θ, Onda cuadrada, Info
 - Slider de referencia (±150 mm)
 - Ganancias K editables en vivo
-- Grabar y descargar CSV (para MATLAB)
+- Grabar y descargar CSV (para Python)
 - Log de mensajes de la placa
 
 > El paro de emergencia **físico** sigue siendo obligatorio. El WiFi puede cortarse.

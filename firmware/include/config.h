@@ -38,14 +38,15 @@
 #define ENC_CPR       (4 * ENC_PPR)
 #define ENC_SIGNO     1          // invertir si theta crece al inclinar hacia -x
 
-// ---- Encoder x (polea loca, GT2 20T) ----
+// ---- Encoder x (es la polea loca: GT2 en su eje) ----
 #define USAR_ENC_X    1          // 0 = x por pasos del motor
 #define PIN_ENCX_A    PA4        // conector filamento (runout)
 #define PIN_ENCX_B    PB0        // BLTouch servo (no tolera 5 V)
 #define PN_ENCX_A     PA_4
 #define PN_ENCX_B     PB_0
 #define ENCX_SIGNO    1          // invertir si x del encoder va contra x por pasos
-#define ENCX_M        (4 * ENC_PPR / (DIENTES * PASO_CORREA))   // 60000 cuentas/m
+#define ENCX_DIENTES  20         // dientes de la polea en el encoder x
+#define ENCX_M        (4 * ENC_PPR / (ENCX_DIENTES * PASO_CORREA))   // 60000 cuentas/m
 #define X_DESVIO      0.005f     // m, encoder vs pasos -> pasos perdidos
 
 // ---- Control ----
