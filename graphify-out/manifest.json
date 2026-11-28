@@ -148,5 +148,71 @@
     "seen": 1795805234.323618,
     "ast_hash": "984b57ce2a760db45d83e7da002ac3f8",
     "semantic_hash": ""
+  },
+  "docs/ENSAMBLE.md": {
+    "mtime": 1795887745.421862,
+    "seen": 1795887792.3834236,
+    "ast_hash": "c9826edfe73a55cce4614b6259819b1b",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso01.png": {
+    "mtime": 1795887656.4386287,
+    "seen": 1795887792.3834338,
+    "ast_hash": "ebad6f43de2842ae1a49490d61a4f795",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso02.png": {
+    "mtime": 1795887656.5386286,
+    "seen": 1795887792.383436,
+    "ast_hash": "ea83761a44e0eee47ee83eeb6fea56c0",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso03.png": {
+    "mtime": 1795887656.6386287,
+    "seen": 1795887792.383438,
+    "ast_hash": "9642aaeb076d0314b2e55f5d72721fac",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso04.png": {
+    "mtime": 1795887656.7306287,
+    "seen": 1795887792.3834405,
+    "ast_hash": "b94e90997680068885bc4fe6eab4c98b",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso05.png": {
+    "mtime": 1795887656.8346286,
+    "seen": 1795887792.3834424,
+    "ast_hash": "2cc4c3087d3759e3979a43a017014717",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso06.png": {
+    "mtime": 1795887656.9226286,
+    "seen": 1795887792.3834445,
+    "ast_hash": "33a225fb6bb59cfe0ae33cc98ef09335",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso07.png": {
+    "mtime": 1795887657.0506287,
+    "seen": 1795887792.3834462,
+    "ast_hash": "1c565b49132c07425c90bdad2e25f642",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso08.png": {
+    "mtime": 1795887657.1546288,
+    "seen": 1795887792.3834484,
+    "ast_hash": "2a411ee9b2a920fb784e96a0f46c5dfc",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso09.png": {
+    "mtime": 1795887657.2266285,
+    "seen": 1795887792.38345,
+    "ast_hash": "4a0ad91dabd6be4c890b02c5607c58be",
+    "semantic_hash": ""
+  },
+  "docs/img/ensamble/paso10.png": {
+    "mtime": 1795887657.3026288,
+    "seen": 1795887792.383452,
+    "ast_hash": "25744cb2c6d2a80dfa8f2421cbfaef88",
+    "semantic_hash": ""
   }
 }
