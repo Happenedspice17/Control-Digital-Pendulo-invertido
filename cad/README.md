@@ -10,7 +10,7 @@ Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje
 | `cubo` | 1 | 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla) |
 | `base_clamp` | 1 | 2× M3×16 desde la cara frontal del carro |
 | `clamp_correa` | 1 | 4× M3×12 |
-| `soporte_motor` | 1 | 4× M3×10 al motor; 2× M5×10 + tuerca T al perfil |
+| `soporte_motor` | 1 | 4× M3×8 al motor (cabeza hundida en el avellanado); 2× M5×10 + tuerca T al perfil |
 | `soporte_encoder_x` | 1 | 3× M3×10 al encoder x; 2× M5×10 + tuerca T (ranuras = tensor) |
 | `polea_gt2` | 1 | Solo si no usas la polea del motor Y del Chiron agrandada a 6 mm. 1× M3×6 prisionero + tuerca |
 
@@ -25,7 +25,7 @@ PETG, 4 perímetros, 40 % de relleno. La `polea_gt2` con capa de 0.12 mm.
 
 ## Revisado en el modelo
 
-- Choques: el carro centrado y en ±256 mm contra el perfil, las ruedas, los soportes, el motor, las poleas, la correa, los encoders, la tornillería, y el péndulo (varilla, cubo y sus tornillos) girando 360°. Los únicos contactos son las caras de montaje.
+- Choques: el carro centrado y en ±256 mm contra el perfil, las ruedas, los soportes, el motor, las poleas, la correa, los encoders, la tornillería, y el péndulo (varilla, cubo y sus tornillos) girando 360°. Los únicos contactos son las caras de montaje y los ejes de los encoders dentro de su cubo/polea.
 - Recorrido: la base del clamp toca la polea a 24 mm de su centro. Con `X_SWITCH_IZQ = -0.25` hacen falta **≥ 550 mm entre centros de poleas**.
 - Encoder E38S6: escalón Ø20×5 en un hueco de Ø21; ranuras que cubren sus dos patrones de M3 (Ø28 y Ø30). Hay que confirmar las medidas con calibrador al recibirlo.
 - El péndulo cuelga ~350 mm bajo el centro del perfil: el riel tiene que ir elevado al menos ~400 mm sobre la mesa.

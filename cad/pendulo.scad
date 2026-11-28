@@ -80,12 +80,12 @@ module cubo() {
     ye = enc_eje + 5 - (yc - y0);      // largo de eje dentro del cubo
     yv = 14.4;                          // centro de la varilla
     difference() {
-        caja(-9, 9, 0, 24, -12, 40);
+        caja(-9, 9, 0, 24, -12, 31);           // alto 31: libra las tuercas de las ruedas al girar
         cil_y(6+holg, -1, ye+0.5);
         caja(-0.6, 0.6, -1, ye+0.5, -13, 0);                   // ranura del eje
-        translate([0, yv, -13]) cylinder(d=d_var+holg, h=54);   // varilla
-        caja(-0.6, 0.6, yv, 25, -13, 41);                        // ranura de la varilla
-        for (p=[[ye/2,-8],[21.5,-6],[21.5,30]]) {               // [y, z] tornillos M3
+        translate([0, yv, -13]) cylinder(d=d_var+holg, h=45);   // varilla
+        caja(-0.6, 0.6, yv, 25, -13, 32);                        // ranura de la varilla
+        for (p=[[ye/2,-8],[21.5,-6],[21.5,24]]) {               // [y, z] tornillos M3
             translate([-10, p[0], p[1]]) rotate([0,90,0]) cylinder(d=3.4, h=20);
             translate([6.6, p[0], p[1]]) rotate([0,90,0]) cylinder(d=6.6, h=3, $fn=6);
         }
@@ -128,7 +128,10 @@ module soporte_motor() {
     difference() {
         placa_extremo(false);
         cil_y(23, yp-t-1, yp+1, 0, zpol);
-        for (dx=[-15.5,15.5], dz=[-15.5,15.5]) cil_y(3.4, yp-t-1, yp+1, dx, zpol+dz);
+        for (dx=[-15.5,15.5], dz=[-15.5,15.5]) {
+            cil_y(3.4, yp-t-1, yp+1, dx, zpol+dz);
+            cil_y(6.2, yp-3, yp+1, dx, zpol+dz);            // avellanado: cabezas al ras (libra el clamp)
+        }
     }
 }
 
@@ -178,14 +181,14 @@ module hw_tornillos_carro() {
 }
 module hw_tornillos_cubo() {   // relativo al eje del encoder
     ye = enc_eje + 5 - (yc - y0);
-    for (p=[[ye/2,-8],[21.5,-6],[21.5,30]]) translate([0, yc+p[0], p[1]]) {
+    for (p=[[ye/2,-8],[21.5,-6],[21.5,24]]) translate([0, yc+p[0], p[1]]) {
         translate([-12,0,0]) rotate([0,90,0]) cylinder(d=5, h=3);
         translate([-9,0,0]) rotate([0,90,0]) cylinder(d=3, h=16);
         translate([6.6,0,0]) rotate([0,90,0]) cylinder(d=5.5/cos(30), h=2.4, $fn=6);
     }
 }
 module hw_tornillos_fijo() {
-    for (dx=[-15.5,15.5], dz=[-15.5,15.5]) tor_y(3, 10, xm+dx, yp, zpol+dz, -1);   // motor
+    for (dx=[-15.5,15.5], dz=[-15.5,15.5]) tor_y(3, 8, xm+dx, yp-3, zpol+dz, -1);  // motor M3x8, cabeza hundida
     for (x=[xm+14, xm+34, xe-14, xe-34]) tor_y(5, 10, x, yp-t, 0, 1);              // a tuerca T
     enc_tornillos(yp, zpol, xe);                                                    // encoder x, M3x10
 }

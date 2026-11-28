@@ -53,7 +53,8 @@ Orientación usada en todo el manual:
 | M5 × 30 cabeza botón | 4 | Ejes de las ruedas |
 | Separador 6 mm + arandela M5 + tuerca M5 | 4 c/u | Ruedas |
 | M5 × 10 + tuerca T para 2020 | 4 | Soportes de los extremos al perfil |
-| M3 × 10 | 10 | Encoders (3 + 3) y motor (4) |
+| M3 × 10 | 6 | Encoders (3 + 3) |
+| M3 × 8 | 4 | Motor |
 | M3 × 12 | 4 | Clamp de correa |
 | M3 × 16 | 5 | Base del clamp (2) y cubo (3) |
 | Tuerca M3 | 3 (+1) | Cubo (+1 si imprimes la polea) |
@@ -105,7 +106,7 @@ Las ruedas van por la cara lisa (atrás). Los tornillos entran **desde atrás de
 ![Motor en su soporte](img/ensamble/paso04.png)
 
 1. El motor va por atrás del soporte, entre las costillas, con el conector hacia abajo o hacia afuera del riel. El cubo de centrado del motor entra en el agujero grande.
-2. Atornilla con 4 × M3 × 10 desde el frente.
+2. Atornilla con 4 × M3 × 8 desde el frente. Las cabezas quedan hundidas en los avellanados: si sobresalen, pegan con el clamp del carro al final del recorrido.
 3. Pon una polea GT2 20T en el eje del motor, con el cubo de la polea hacia el soporte. **Centra sus dientes a 12 mm del frente del soporte**: ese es el plano de la correa. Pon Loctite 243 y deja un prisionero sobre la parte plana del eje.
 
 ---
@@ -191,7 +192,7 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 1. Corta la varilla a 400 mm y quita la rebaba.
 2. Mete las 3 tuercas M3 en los alojamientos laterales del `cubo` y pasa los 3 × M3 × 16 desde el otro lado, sin apretar.
 3. **Eje:** mete el cubo en el eje del encoder θ, hasta que el eje toque el fondo del agujero. Entre el cubo y las cabezas de los tornillos del encoder queda ~0.5 mm. Aprieta el tornillo de **abajo y atrás**: es el que cierra la ranura del eje.
-4. **Varilla:** pásala por el agujero de adelante, de arriba hacia abajo, hasta que su punta quede al ras con la base del cubo. Aprieta los 2 tornillos de adelante.
+4. **Varilla:** pásala por el agujero de adelante, de arriba hacia abajo, hasta que su punta quede al ras con la base del cubo. Aprieta los 2 tornillos de adelante. El cubo es bajo a propósito (31 mm sobre el eje): así libra las tuercas de las ruedas al girar.
 5. La varilla debe quedar perpendicular al eje: revísala con una escuadra.
 6. **Revisión de giro:** dale una vuelta completa al péndulo. Debe pasar los 360° sin tocar el carro, las tuercas de las ruedas ni el perfil.
 

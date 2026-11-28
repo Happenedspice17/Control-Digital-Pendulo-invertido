@@ -1,7 +1,7 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-28)
 
 ## Corpus Check
-- 25 files · ~15,208 words
+- 25 files · ~15,268 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: .stl 7, (none) 3, .ini 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0fb1fa21`
+- Built from commit: `147e682f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -41,11 +41,11 @@
 3. `control()` - 11 edges
 4. `BOM — Opciones evaluadas (referencia)` - 11 edges
 5. `Ponytail Help` - 8 edges
-6. `BOM final — Péndulo invertido sobre carro` - 7 edges
-7. `ESP32 — Dashboard WiFi` - 7 edges
+6. `Puerto` - 7 edges
+7. `Estado` - 7 edges
 8. `Firmware — Creality 4.2.2 (STM32F103RET6)` - 7 edges
-9. `Puerto` - 7 edges
-10. `Estado` - 7 edges
+9. `ESP32 — Dashboard WiFi` - 7 edges
+10. `BOM final — Péndulo invertido sobre carro` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `comando()` --references--> `Puerto`  [EXTRACTED]
