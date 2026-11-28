@@ -97,21 +97,21 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Dispositivo | Cable | Conector placa | Pin |
 |---|---|---|---|
 | NEMA 17 | 4 hilos (2 bobinas) | X | — |
-| Encoder | Rojo (Vcc) | BLTouch 5V | — |
-| Encoder | Negro (GND) | Y-STOP GND | — |
+| Encoder | Rojo (Vcc) | J1 V (unido con el encoder x) | — |
+| Encoder | Negro (GND) | J1 G (unido con el encoder x) | — |
 | Encoder | Blanco (A) | Y-STOP señal | PA6 |
 | Encoder | Verde (B) | Z-STOP señal | PA7 |
 | Encoder | Malla | GND placa | — |
-| Encoder x | Rojo (Vcc) | VGS V (3 pines junto a X-) | — |
-| Encoder x | Negro (GND) | VGS G | — |
-| Encoder x | Blanco (A) | VGS S | PA4 |
+| Encoder x | Rojo (Vcc) | J1 V (3 pines junto a X-; atrás dice VGS) | — |
+| Encoder x | Negro (GND) | J1 G | — |
+| Encoder x | Blanco (A) | J1 S | PA4 |
 | Encoder x | Verde (B) | BLTouch servo | PB0 |
 | Encoder x | Malla | GND placa | — |
 | Switch izq. | NC + COM | X-STOP señal + GND | PA5 |
-| Switch der. | NC + COM | BLTouch IN + GND | PB1 |
+| Switch der. | *(opcional)* NC + COM | BLTouch IN + GND | PB1 — `USAR_LIM_DER 1` |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
 
-El conector `BL_T` (G V IN G OUT) lo comparten 3 dispositivos: V → encoder θ, IN + G → switch der., OUT → encoder x B, G → malla del encoder x. Arma una sola carcasa JST-XH de 5 pines con esos hilos.
+Los rojos y los negros de los dos encoders se unen (soldados a un hilo corto, con termofit) y van a J1 V y J1 G. En `BL_T` (G V IN G OUT) solo van OUT → B del encoder x y G → su malla; IN + G quedan para el switch derecho si algún día lo pones.
 
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
