@@ -11,6 +11,7 @@
 #define PIN_ENC_B     PA7        // Z_STOP  -> TIM3_CH2
 #define PIN_LIM_IZQ   PA5        // X_STOP
 #define PIN_LIM_DER   PB1        // BLTouch IN
+#define USAR_LIM_DER  0          // 1 si conectas el switch derecho (sin él, la entrada flota = activa)
 #define LIM_ACTIVO    HIGH       // switch NC a GND: presionado/cable roto = HIGH
 
 #define PIN_HOTEND    PA1        // se fuerzan a LOW

@@ -145,7 +145,7 @@ float envolver(float ang) {
 }
 
 bool limIzq() { return digitalRead(PIN_LIM_IZQ) == LIM_ACTIVO; }
-bool limDer() { return digitalRead(PIN_LIM_DER) == LIM_ACTIVO; }
+bool limDer() { return USAR_LIM_DER && digitalRead(PIN_LIM_DER) == LIM_ACTIVO; }
 
 void motor(bool on) { digitalWrite(PIN_EN, on ? LOW : HIGH); }
 
