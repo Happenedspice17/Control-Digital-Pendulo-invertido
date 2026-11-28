@@ -194,6 +194,35 @@ module hw_tornillos_fijo() {
 
 // ---------- Ensamble ----------
 xm = -280; xe = 280;                     // centros de poleas
+
+// ---------- Patas para la mesa ----------
+// Van atornilladas a la ranura trasera del perfil (2× M5×10 + tuerca T), junto a los soportes de los extremos.
+// El perfil queda a -z_mesa sobre la mesa; la cara frontal del perfil, ≥5 mm fuera del borde: el péndulo cuelga fuera.
+// x local: 0 = cara del lado del soporte, +x hacia el centro. La de home lleva el final de carrera (KW10 20×10×6.4).
+z_mesa = -80;
+x_home = -250;                 // centro del carro al activarse el switch (= X_SWITCH_IZQ)
+module pata(home=false, xp=0) {   // xp: x de la cara exterior de la pata en el ensamble
+    w = 30;
+    xt = x_home - 45 - xp;          // punta del botón = borde izquierdo de la placa del carro
+    difference() {
+        union() {
+            caja(0, w, yp-9, yp, -10, 10);
+            caja(0, w, yp-9, yp-3, z_mesa, -10);
+            caja(0, w, yp-75, yp-3, z_mesa, z_mesa+5);
+            hull() { caja(w/2-3, w/2+3, yp-75, yp-73, z_mesa, z_mesa+5); caja(w/2-3, w/2+3, yp-10, yp-9, z_mesa, -12); }
+            if (home) {
+                caja(0, w, yp-3, 6, z_mesa, z_mesa+6);
+                caja(xt-15, w, 0, 6, z_mesa, -58);                     // viga bajo el recorrido del carro
+                caja(xt-15, xt-1.5, -4, 2, z_mesa, -36);               // respaldo del switch
+            }
+        }
+        for (x=[8, w-8]) { cil_y(5.4, yp-10, yp+1, x, 0); cil_y(9.5, yp-10, yp-4, x, 0); }
+        for (x=[7, w-7]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);   // a la mesa (o prensa)
+        if (home) for (dz=[-4.75, 4.75]) hull() for (x=[xt-9, xt-5.5]) cil_y(2.4, -5, 3, x, -48+dz);  // M2 + tuerca
+    }
+}
+module hw_switch(xt) { caja(xt-11.5, xt-1.5, 2, 8.4, -58, -38); translate([xt-1.5,5.2,-48]) rotate([0,90,0]) cylinder(d=2, h=1.5); }
+xpm = -232; xpe = 226;
 module movil(c) {
     translate([c,0,0]) {
         carro();
@@ -206,6 +235,8 @@ module fijo() {
     translate([xm,0,0]) mirror([1,0,0]) soporte_motor();
     translate([xe,0,0]) soporte_encoder_x();
     translate([xe, yp+0.5, zpol]) rotate([-90,0,0]) polea_gt2();
+    translate([xpm,0,0]) pata(true, xpm);
+    translate([xpe,0,0]) mirror([1,0,0]) pata();
 }
 module hw_movil(c) {
     hw_ruedas(c);
@@ -216,6 +247,7 @@ module hw_fijo() {
     hw_motor(xm); hw_polea(xm);
     hw_correa(xm, xe);
     hw_encoder(yp-t, zpol, xe);
+    hw_switch(x_home-45);
 }
 
 if (parte=="carro")             rotate([90,0,0]) translate([0,-y0,0]) carro();
@@ -225,6 +257,8 @@ if (parte=="cubo")              rotate([90,0,0]) cubo();
 if (parte=="polea_gt2")         polea_gt2();
 if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) soporte_motor();
 if (parte=="soporte_encoder_x") rotate([-90,0,0]) translate([0,-yp,0]) soporte_encoder_x();
+if (parte=="pata")              translate([0,0,-z_mesa]) pata();
+if (parte=="pata_home")         translate([0,0,-z_mesa]) pata(true, xpm);
 if (parte=="todo") {
     movil(0); fijo();
     %hw_movil(0); %hw_fijo();

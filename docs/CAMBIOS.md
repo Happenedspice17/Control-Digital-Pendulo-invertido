@@ -55,6 +55,12 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ## Mecánica
 
+### Patas para la mesa y soporte del switch de home
+- `pata` y `pata_home`: se atornillan a la ranura trasera del perfil junto a cada soporte, sin reimprimir nada. El perfil queda a 80 mm de la mesa, con el frente fuera del borde para que el péndulo cuelgue por fuera.
+- La `pata_home` lleva una viga bajo el recorrido y el respaldo del switch. La placa del carro lo pisa con el carro en −250 mm (revisado en el modelo: sin choques en todo el recorrido; a −256 aplastaría el switch, así que el firmware tiene que parar antes).
+- El switch se cablea C + NC (estaba en NO).
+- Polea GT2: la de 0.2 mm de holgura salió floja; se mandaron variantes de Ø6.1 y Ø6.0 para probar.
+
 ### Revisión de choques del diseño mínimo
 - Choque real: al girar, la esquina superior del cubo rozaba las tuercas de las ruedas de arriba. **Corregido:** el cubo baja a 31 mm sobre el eje.
 - Choque real: al final del recorrido (−256 mm), los tornillos del clamp pegaban con las cabezas de los tornillos del motor. **Corregido:** avellanados en el `soporte_motor` y tornillos M3 × 8.

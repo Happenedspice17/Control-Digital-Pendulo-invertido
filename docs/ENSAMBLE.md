@@ -204,10 +204,11 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 
 ![Ensamble completo](img/ensamble/paso09.png)
 
-1. La punta del péndulo cuelga ~350 mm debajo del centro del perfil. Monta el perfil con su centro a **≥ 400 mm** de la mesa, con patas firmes en los dos extremos (como los bloques de madera de la foto).
+1. La punta del péndulo cuelga ~350 mm debajo del centro del perfil. Usa las patas impresas `pata` (lado encoder x) y `pata_home` (lado motor): cada una va a la ranura trasera del perfil con 2× M5×10 + tuerca T, pegada por dentro a su soporte (deja 10 mm del lado del encoder x para que el tensor pueda correrse). El perfil queda a 80 mm de la mesa. Pon la cara frontal del perfil **5–10 mm fuera del borde de la mesa** para que el péndulo cuelgue por fuera, y fija las bases con prensas o tornillos para madera (Ø4.5).
 2. Deja libre el frente en todo el recorrido.
-3. **Final de carrera** (uno basta; usa el soporte del switch del Chiron con tuercas T en la ranura de arriba o del frente):
-   - **Izquierdo** (lado motor, `X-`, PA5): que se active con el **centro del carro a ~250 mm** del centro del perfil. Mide la distancia real y ponla en `X_SWITCH_IZQ` (negativa, en metros). Con él se hace el homing.
+3. **Final de carrera** (uno basta):
+   - **Izquierdo** (lado motor, `X-`, PA5): va en el respaldo de la `pata_home` con 2× M2×12 + tuerca, el botón hacia el centro. Lo pisa el borde de la placa del carro con el **centro del carro a ~250 mm** del centro. Mide la distancia real y ponla en `X_SWITCH_IZQ` (negativa, en metros). Para ajustarla, desliza la pata por la ranura. Con él se hace el homing.
+   - Cablea **C y NC**, no NO: el firmware espera el switch normalmente cerrado (cable roto = paro).
    - **Derecho** (opcional, `BL_T` IN, PB1): si lo pones, simétrico al izquierdo y `USAR_LIM_DER 1` en `firmware/include/config.h`. Sin él, ese lado lo cuidan el límite por software (±200 mm), el encoder x y el tope de hule.
    - Los dos deben activarse antes de que la base del clamp toque una polea.
 4. Topes de hule en los dos extremos: justo después del switch izquierdo y a ~255 mm del centro en el derecho.
