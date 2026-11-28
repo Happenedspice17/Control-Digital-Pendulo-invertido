@@ -124,24 +124,23 @@ El conector `BL_T` (G V IN G OUT) lo comparten 3 dispositivos: V → encoder θ,
 
 ## 3. ESP32 (dashboard WiFi)
 
-Se conecta al **conector de la pantalla** de la placa (USART3). La pantalla de la Ender 3 V2 se desconecta.
+Se conecta al **conector de la pantalla** (EXP1, 10 pines, USART3). La pantalla de la Ender 3 V2 se desconecta. El ESP32 se alimenta del mismo conector: no hace falta buck.
 
 ```
- Fuente 24V ──► [Buck LM2596 → 5V] ──► ESP32 VIN (5V)
-                                       ESP32 GND ──────────► GND placa (común)
-
- ESP32 GPIO16 (RX2) ◄───────────── TX placa  (PB10)  ┐
- ESP32 GPIO17 (TX2) ──────────────► RX placa (PB11)  ┘ conector de pantalla
+ EXP1 pin 10 (5 V) ────────────────► ESP32 VIN
+ EXP1 pin 9  (GND) ────────────────► ESP32 GND
+ EXP1 pin 3  (TX placa, PB10) ─────► ESP32 GPIO16 (RX2)
+ EXP1 pin 4  (RX placa, PB11) ◄───── ESP32 GPIO17 (TX2)
 ```
 
-| ESP32 DevKit | Placa 4.2.2 (conector pantalla) | Nota |
+| ESP32 DevKit | EXP1 | Nota |
 |---|---|---|
-| GPIO16 (RX2) | EXP1 pin 3 — TX PB10 | Cruzado: TX → RX |
-| GPIO17 (TX2) | EXP1 pin 4 — RX PB11 | |
-| GND | EXP1 pin 9 | Obligatorio, tierra común |
-| VIN | — | 5 V del buck, **no** del conector de la placa |
+| GPIO16 (RX2) | pin 3 — TX PB10 | Cruzado: TX → RX |
+| GPIO17 (TX2) | pin 4 — RX PB11 | |
+| GND | pin 9 | Tierra común |
+| VIN | pin 10 — 5 V | El mismo pin que alimentaba la pantalla DWIN |
 
 - Ambos trabajan a 3.3 V: conexión directa, sin adaptador de nivel.
-- **No** conectar el pin de 5 V del conector de pantalla al ESP32 (el regulador de la placa no está pensado para los picos de WiFi).
-- Alimentar el buck desde la misma fuente de 24 V, **antes** del paro de emergencia: así el dashboard sigue encendido al presionar el paro.
-- **Verificar** el orden de pines del conector de pantalla contra el esquemático de la 4.2.2 / Marlin (`pins_CREALITY_V4.h`, `LCD_SERIAL_PORT 3`). Con el firmware corriendo y la telemetría activa, el pin TX (PB10) mide ≈ 3.3 V en reposo.
+- El 5 V de la placa sale de un regulador conmutado (la bobina "100" cerca de la entrada de 24 V). Alimentaba la pantalla DWIN, que consume parecido a un ESP32, así que aguanta el ESP32 y los dos encoders.
+- Ese 5 V solo existe con los 24 V encendidos: al presionar el paro también se apaga el dashboard. Si lo quieres encendido con el paro presionado, alimenta el ESP32 con un buck desde la fuente, antes del paro.
+- Pin 1 de EXP1: ▲ en la carcasa / isla cuadrada por detrás. Con 24 V encendidos verifica que el pin 10 dé ≈ 5 V y que el pin 9 tenga continuidad con el − de 24 V antes de conectar.

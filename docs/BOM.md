@@ -7,13 +7,13 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 | # | Componente | Especificación | Cant. | Estado | Precio aprox. |
 |---|---|---|---|---|---|
-| 1 | Placa Creality 4.2.2 | STM32F103RET6, drivers integrados (1/16) | 1 | ✅ Disponible | — |
+| 1 | Placa Creality 4.2.2 | STM32F103RCT6, drivers integrados (1/16) | 1 | ✅ Disponible | — |
 | 2 | Motor a pasos NEMA 17 | LDO Speedy Power 42STH48 (48 mm), eje 5 mm | 1 | ✅ Disponible | — |
 | 3 | Fuente 24 V | ≥ 5 A (de la Chiron) | 1 | ✅ Disponible | — |
 | 4 | Finales de carrera | Microswitch, cableado NC a GND | 2 | ✅ Disponible (Chiron) | — |
 | 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm. Uno mide θ (carro) y otro x (polea loca) | 2 | 🛒 1 comprado + 1 pedido | $246 c/u |
 | 6 | ESP32 DevKit V1 | WROOM-32, 38 pines | 1 | ✅ Disponible | — |
-| 7 | Convertidor buck | LM2596, 24 V → 5 V (alimenta ESP32) | 1 | 🛒 Comprar | $50 |
+| 7 | Convertidor buck *(opcional)* | LM2596, 24 V → 5 V. No hace falta: el ESP32 se alimenta del pin 10 (5 V) de EXP1 | 0 | — | — |
 | 8 | Tarjeta microSD | ≤ 32 GB, FAT32 (flashear la Creality) | 1 | 🛒 Si no hay | $100 |
 | 9 | ST-Link V2 *(opcional)* | Programar/depurar por SWD | 1 | 🛒 Opcional | $150 |
 
