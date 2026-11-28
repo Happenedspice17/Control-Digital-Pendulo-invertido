@@ -1,0 +1,101 @@
+# Historial de cambios y revisiones
+
+Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
+
+## Estado actual
+
+- **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron.
+- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR, un solo final de carrera, ESP32 alimentado desde `EXP1`.
+- **Software:** firmware PlatformIO con el target `genericSTM32F103RC`. Diseño LQR y simulación en Python.
+- **Piezas a imprimir:** `carro`, `cubo`, `base_clamp`, `clamp_correa`, `soporte_motor`, `soporte_encoder_x`, y opcionalmente `polea_gt2` (ver [`cad/README.md`](../cad/README.md)).
+
+---
+
+## Cableado y firmware
+
+### Un solo final de carrera
+- El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.
+- Ese extremo lo cuidan el límite por software (±200 mm), el encoder x y un tope de hule.
+- **Afecta:** recompilar el firmware.
+
+### 5 V y GND compartidos por los dos encoders
+- Los rojos y los negros de los dos encoders van unidos a `J1` V / G. `BL_T` queda solo con OUT (B del encoder x) y G (malla).
+- **Afecta:** cableado. Se sueldan a un hilo común; no van dos cables en el mismo pin.
+
+### ESP32 alimentado desde la placa
+- VIN del ESP32 al pin 10 de `EXP1` (5 V del regulador conmutado de la placa, el que alimentaba la pantalla DWIN). Se quitó el buck LM2596 de la BOM.
+- Contra: el dashboard se apaga con el paro de emergencia.
+
+### La placa trae STM32F103**RCT6**
+- Visto en la foto del chip: 256 KB de flash y 48 KB de RAM, no el RET6 (64 KB) que se suponía.
+- `platformio.ini` pasa de `genericSTM32F103RE` a `genericSTM32F103RC`. Compilado como RE, la pila quedaba fuera de la RAM y la placa no arrancaba.
+- **Afecta:** recompilar el firmware.
+
+### Conectores con su nombre real
+- Con las fotos de la placa: el encoder x va al conector de 3 pines `J1` (atrás dice `V G S`, PA4) y el ESP32 a `EXP1` (pines 3, 4, 9 y 10).
+- El orden S/G de los conectores de 2 y 3 pines sale de Marlin y no se ve en las fotos: hay que confirmarlo con multímetro antes de conectar.
+
+### Segundo encoder (x) en el firmware
+- Cuadratura x4 por interrupciones en PA4/PB0, porque ya no quedan timers con pines accesibles.
+- `x` sale del encoder. Si difiere de los pasos en más de 5 mm → FALLA (pasos perdidos o correa floja). `USAR_ENC_X 0` vuelve a usar los pasos.
+- El comando `i` muestra `x_enc` y `x_pasos`.
+- **Pendiente:** no se compiló en la nube, porque la red bloquea el registro de PlatformIO. Hay que compilarlo localmente con `pio run`.
+
+---
+
+## Simulación
+
+### MATLAB → Python
+- `python/parametros.py`, `python/diseno_lqr.py` (LQR discreto, simulación no lineal con cuantización y saturación, animación, escribe `gains.h`) y `python/telemetria.py` (captura por serial a CSV).
+- **Verificado:** con los parámetros viejos da exactamente las mismas K que MATLAB: `[-13.8752, -11.0687, -49.7174, -7.9815]`.
+- El modelo ahora incluye `a_var`, los 12 mm de varilla que quedan debajo del eje con el cubo nuevo. `gains.h` se regeneró: `K = [-13.8725, -11.0099, -49.2675, -7.7849]`.
+- Simulación con el aluminio y con el husillo Z (≈ 130 g): |x| máx ≈ 0.11 m, |θ| máx ≈ 3.4°, la aceleración se satura 0.1 % del tiempo. Con el husillo las K casi no cambian.
+
+---
+
+## Mecánica
+
+### Revisión de choques del diseño mínimo
+- Choque real: al girar, la esquina superior del cubo rozaba las tuercas de las ruedas de arriba. **Corregido:** el cubo baja a 31 mm sobre el eje.
+- Choque real: al final del recorrido (−256 mm), los tornillos del clamp pegaban con las cabezas de los tornillos del motor. **Corregido:** avellanados en el `soporte_motor` y tornillos M3 × 8.
+- Revisado sin choques: carro al centro y en ±256 mm, péndulo girando 360°, contra el perfil, las ruedas, los soportes, el motor, las poleas, la correa, los encoders y toda la tornillería.
+- **Afecta:** reimprimir `cubo` y `soporte_motor` (o avellanar este último a mano: broca de 6 mm, 3 mm de profundidad).
+
+### Diseño mínimo (sin ejes, rodamientos ni acoples)
+- Motivo: no comprar nada más. La referencia fue el péndulo de la foto (varilla directo al encoder).
+- La varilla se sujeta al eje de 6 mm del encoder θ con el `cubo` nuevo. El encoder se atornilla por su cara al carro.
+- El encoder x es la polea loca: polea GT2 20T en su eje, que puede ser la del motor Y del Chiron con barreno agrandado a 6 mm, o la `polea_gt2` impresa. El `soporte_encoder_x` sigue siendo el tensor.
+- El plano de la correa se movió a y = −8 mm para alinearse con las poleas metálicas.
+- Se eliminan `soporte_u`, los 4 × 608ZZ, los 2 ejes Ø8 y los 2 acoples.
+- El encoder x carga la tensión de la correa: tensarla moderado (4–5 mm de flecha).
+- **Afecta:** reimprimir `carro`, `cubo`, `soporte_encoder_x` y `base_clamp`.
+
+### Tornillería modelada (diseño anterior)
+- Choques encontrados y corregidos: el tornillo de la varilla atravesaba la varilla en el cubo, y la punta de los M5 de las ruedas pegaba con los soportes de los extremos. Desde entonces los M5 de las ruedas entran por atrás, con cabeza botón y la tuerca al frente.
+
+### Rediseño para perfil 2020
+- Ruedas V Ø24 con separación de 39.6 mm entre centros, y ranuras abajo para ajustar la precarga.
+- La base del clamp se recortó para no salir detrás del perfil: chocaba con los soportes de los extremos.
+- Recorrido revisado: ±256 mm. Con una correa cerrada, `C = (L_correa − 40) / 2` debe ser ≥ 550 mm.
+
+### Primer diseño paramétrico
+- `cad/pendulo.scad` (OpenSCAD) con STL exportados y orientados para imprimir sin soportes. Antes no existían piezas 3D en el repositorio.
+
+---
+
+## Documentación y herramientas
+
+- [`docs/ENSAMBLE.md`](ENSAMBLE.md): manual paso a paso con vistas generadas del modelo.
+- [`docs/CONEXIONES.md`](CONEXIONES.md): mecánica y cableado con los nombres reales de los conectores.
+- [`cad/README.md`](../cad/README.md): piezas, tornillería y parámetros.
+- [`docs/BOM.md`](BOM.md): actualizada (2 encoders, sin ejes, rodamientos, acoples ni buck).
+- Páginas publicadas (privadas, en claude.ai): manual de ensamble, visor 3D del ensamble y diagrama de cableado.
+
+## Pendiente de verificar en físico
+
+- [ ] Medidas del encoder: escalón Ø20 × 5 mm, eje de ≈ 13 mm, círculo de los tornillos M3.
+- [ ] Separación de las ruedas del Chiron (39.6 mm entre centros).
+- [ ] Largo de la correa cerrada (≥ 1140 mm para tener ±250 mm de recorrido).
+- [ ] Orden S/G de `X-`, `Y-`, `Z-` y `J1`, y pin 1 de `EXP1`, con multímetro.
+- [ ] Salida de colector abierto de los dos encoders (sin 5 V fijos en A y B).
+- [ ] Compilar el firmware (`pio run`) y probar `x_enc` contra `x_pasos` con el comando `i`.

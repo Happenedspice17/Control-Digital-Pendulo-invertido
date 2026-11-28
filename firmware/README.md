@@ -14,22 +14,32 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | Función | Conector placa | Pin MCU | Nota |
 |---|---|---|---|
 | Motor carro | **X** | PC2 STEP / PB9 DIR / PC3 EN | Driver integrado, 1/16 µpaso |
-| Encoder A | **Y-STOP** (señal) | PA6 — TIM3_CH1 | Contador en cuadratura por hardware |
-| Encoder B | **Z-STOP** (señal) | PA7 — TIM3_CH2 | |
-| Encoder GND | Y-STOP GND | — | |
-| Encoder V+ (5 V) | Header BLTouch, pin 5 V | — | Encoder NPN colector abierto |
-| Final de carrera izq. | **X-STOP** | PA5 | Switch NC a GND |
-| Final de carrera der. | **BLTouch IN** | PB1 | Switch NC a GND (usar GND del header) |
+| Encoder θ A | **Y-** (señal) | PA6 — TIM3_CH1 | Contador en cuadratura por hardware |
+| Encoder θ B | **Z-** (señal) | PA7 — TIM3_CH2 | |
+| Encoder x A | **J1** S (3 pines, atrás `VGS`) | PA4 — EXTI | Cuadratura x4 por interrupciones |
+| Encoder x B | **BL_T** OUT | PB0 — EXTI | PB0 no tolera 5 V |
+| V+ / GND de los 2 encoders | **J1** V / G (rojos y negros unidos) | — | Encoders NPN colector abierto |
+| Final de carrera izq. | **X-** | PA5 | Switch NC a GND. Homing |
+| Final de carrera der. *(opcional)* | **BL_T** IN | PB1 | Solo con `USAR_LIM_DER 1` |
 | Hotend / cama / fan | — | PA1 / PA2 / PA0 | Forzados a LOW |
 | USB | micro-USB | PA9/PA10 (CH340) | 115200 baud |
-| ESP32 (dashboard) | Conector de pantalla | PB10 TX / PB11 RX (USART3) | 460800 baud, ver `esp32/README.md` |
+| ESP32 (dashboard) | **EXP1** pines 3 / 4 / 9 / 10 | PB10 TX / PB11 RX (USART3), GND, 5 V | 460800 baud, ver `esp32/README.md` |
 
-> **No conectar la salida del encoder a 5 V con pull-up propio:** PA6/PA7 no toleran 5 V. Usar encoder de **colector abierto (NPN)**; la placa ya tiene pull-up a 3.3 V.
+> **No conectar la salida del encoder a 5 V con pull-up propio:** PA6/PA7/PA4/PB0 no toleran 5 V. Usar encoder de **colector abierto (NPN)**; la placa ya tiene pull-up a 3.3 V.
 >
 > Verificar con multímetro antes de conectar: el pin de señal de Y-STOP/Z-STOP sin nada conectado debe marcar ≈ 3.3 V.
 
 ### Filtro RC de los conectores de final de carrera
 Los conectores de endstop tienen un filtro RC. Si el péndulo pierde cuentas (ver *Prueba de encoder*), retirar el capacitor de las líneas PA6/PA7 o añadir pull-up externo de 1 kΩ a 3.3 V.
+
+## Opciones en `config.h`
+
+| Opción | Valor | Qué hace |
+|---|---|---|
+| `USAR_ENC_X` | 1 | x sale del encoder x. Si difiere de los pasos en más de `X_DESVIO` (5 mm) → FALLA. 0 = x por pasos |
+| `ENCX_DIENTES` | 20 | Dientes de la polea del encoder x |
+| `ENCX_SIGNO` / `ENC_SIGNO` | 1 | Invertir si el encoder cuenta al revés |
+| `USAR_LIM_DER` | 0 | 1 solo si conectas el switch derecho (sin switch, la entrada flota y se lee activa) |
 
 ## Compilar y cargar
 

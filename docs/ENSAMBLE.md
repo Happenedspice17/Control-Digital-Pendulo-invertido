@@ -206,11 +206,11 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 
 1. La punta del péndulo cuelga ~350 mm debajo del centro del perfil. Monta el perfil con su centro a **≥ 400 mm** de la mesa, con patas firmes en los dos extremos (como los bloques de madera de la foto).
 2. Deja libre el frente en todo el recorrido.
-3. **Finales de carrera** (usa los soportes de los switches del Chiron con tuercas T en la ranura de arriba o del frente):
-   - **Izquierdo** (lado motor, PA5): que se active con el **centro del carro a ~250 mm** del centro del perfil. Mide la distancia real y ponla en `X_SWITCH_IZQ` (negativa, en metros).
-   - **Derecho** (PB1): simétrico.
+3. **Final de carrera** (uno basta; usa el soporte del switch del Chiron con tuercas T en la ranura de arriba o del frente):
+   - **Izquierdo** (lado motor, `X-`, PA5): que se active con el **centro del carro a ~250 mm** del centro del perfil. Mide la distancia real y ponla en `X_SWITCH_IZQ` (negativa, en metros). Con él se hace el homing.
+   - **Derecho** (opcional, `BL_T` IN, PB1): si lo pones, simétrico al izquierdo y `USAR_LIM_DER 1` en `firmware/include/config.h`. Sin él, ese lado lo cuidan el límite por software (±200 mm), el encoder x y el tope de hule.
    - Los dos deben activarse antes de que la base del clamp toque una polea.
-4. Topes de goma (o un trozo de hule) justo después de los switches.
+4. Topes de hule en los dos extremos: justo después del switch izquierdo y a ~255 mm del centro en el derecho.
 
 ---
 
@@ -218,21 +218,37 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 
 Sigue `docs/CONEXIONES.md`. Lo específico del ensamble:
 
-1. **Encoder θ** viaja con el carro: deja un lazo de cable con holgura para todo el recorrido y amárralo con cincho al carro. El cable sale hacia arriba y atrás, lejos del péndulo.
-2. **Encoder x** y **motor**: amárralos al perfil.
-3. **Malla** de los encoders a GND solo del lado de la placa.
-4. **PB0 no tolera 5 V**: antes de conectar el encoder x, haz la prueba de colector abierto.
+Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM32F103RCT6**). Resumen:
+
+| Qué | Conector |
+|---|---|
+| Motor | `X` |
+| Rojos (+5 V) de los **dos** encoders, unidos | `J1` V (3 pines junto a `X-`; atrás dice `V G S`) |
+| Negros (0 V) de los **dos** encoders, unidos | `J1` G |
+| Encoder θ: A / B / malla | `Y-` S / `Z-` S / `Z-` G |
+| Encoder x: A / B / malla | `J1` S / `BL_T` OUT / `BL_T` G |
+| Switch izquierdo | `X-` |
+| ESP32: VIN / GND / RX2 / TX2 | `EXP1` pin 10 / 9 / 3 / 4 |
+| 24 V | Borne de entrada, con el paro en serie en el + |
+
+1. **Antes de conectar:** identifica S y G de cada conector con el multímetro. Con la placa encendida, S da ≈ 3.3 V, G da 0 V y V da ≈ 5 V. El pin 1 de `EXP1` está marcado con ▲.
+2. **Unir rojos y negros:** suelda los dos hilos a uno corto que vaya al pin, con termofit. No metas dos cables en el mismo pin del JST.
+3. **Encoder θ** viaja con el carro: deja un lazo de cable con holgura para todo el recorrido y amárralo con cincho al carro. El cable sale hacia arriba y atrás, lejos del péndulo.
+4. **Encoder x** y **motor**: amárralos al perfil.
+5. **Malla** de los encoders a GND solo del lado de la placa.
+6. **Ningún pin de señal tolera 5 V** (PB0 menos que ninguno): antes de conectar los encoders, aliméntalos con A y B sueltos y comprueba que no haya 5 V fijos en A ni en B (salida de colector abierto).
+7. El **ESP32** se alimenta del pin 10 de `EXP1`, así que también se apaga al presionar el paro.
 
 ---
 
 ## 12. Revisión final antes de energizar
 
-- [ ] El carro corre a mano de un switch al otro sin trabarse y sin juego.
+- [ ] El carro corre a mano de un extremo al otro sin trabarse y sin juego.
 - [ ] El péndulo gira 360° libre.
 - [ ] Al mover el carro a mano gira el eje del encoder x.
 - [ ] La correa está tensa (4–5 mm de flecha), centrada y sin roces.
 - [ ] Los prisioneros de las poleas tienen Loctite.
-- [ ] Los switches se activan antes de que el clamp llegue a una polea.
+- [ ] El switch izquierdo se activa antes de que el clamp llegue a la polea del motor.
 - [ ] El cable del encoder θ no se estira en los extremos.
 
 Después sigue la **Puesta en marcha** de `firmware/README.md`: signo del encoder θ, homing, y comparación de `x_enc` con `x_pasos` con el comando `i`.

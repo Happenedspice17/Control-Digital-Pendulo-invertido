@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795888515.704373,
-    "seen": 1795888814.8069315,
-    "ast_hash": "672433708b744deb87b4eb061fbba248",
+    "mtime": 1795896213.7352574,
+    "seen": 1795896731.9424405,
+    "ast_hash": "d8258b641910961f6f60d07705f8a9ec",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795808899.4466097,
-    "seen": 1795808929.0258863,
-    "ast_hash": "f483beefbd0dc2956cf4fe130a218308",
+    "mtime": 1795896213.8145332,
+    "seen": 1795896731.9424453,
+    "ast_hash": "dafb58421c7c559ea5326da1e0e97f99",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -48,15 +48,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795888806.3038018,
-    "seen": 1795888814.806954,
-    "ast_hash": "168993e9e2299afd280b5c17dbcb73f6",
+    "mtime": 1795896687.2407775,
+    "seen": 1795896731.942476,
+    "ast_hash": "b99a7727539e87ffcb80389885a2f27e",
     "semantic_hash": ""
   },
   "docs/BOM.md": {
-    "mtime": 1795888806.304812,
-    "seen": 1795888814.8069565,
-    "ast_hash": "a4fea7ef2217e00ce5b01feed149d90c",
+    "mtime": 1795896728.4664357,
+    "seen": 1795896731.9424798,
+    "ast_hash": "3c11a6a8846984d74bbfa1dc9e3266ac",
     "semantic_hash": ""
   },
   "docs/BOM_opciones.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "docs/CONEXIONES.md": {
-    "mtime": 1795888806.3057227,
-    "seen": 1795888814.8069592,
-    "ast_hash": "6a2883190b8639c30abad4cef4fe67c3",
+    "mtime": 1795896630.3088372,
+    "seen": 1795896731.942485,
+    "ast_hash": "133be1f76bdf65b545318e20f928ac97",
     "semantic_hash": ""
   },
   "esp32/README.md": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1795888806.3043833,
-    "seen": 1795888814.8069642,
-    "ast_hash": "e3ae1e8aa4b4c75bd83ed07a2c7ab844",
+    "mtime": 1795896687.2398458,
+    "seen": 1795896731.942491,
+    "ast_hash": "ffeb6c101fdf9e281c2df25f8e14c6a3",
     "semantic_hash": ""
   },
   ".claude/skills/ponytail-audit/SKILL.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
-    "mtime": 1795890931.9598026,
-    "seen": 1795890965.8105857,
-    "ast_hash": "f1b2c7d2bb464eb920309728db35fc6e",
+    "mtime": 1795896687.2386875,
+    "seen": 1795896731.9424865,
+    "ast_hash": "d32c39b177ecc427a40dda253715e7bc",
     "semantic_hash": ""
   },
   "docs/img/ensamble/paso01.png": {
@@ -213,6 +213,12 @@
     "mtime": 1795888778.0953586,
     "seen": 1795888814.8069658,
     "ast_hash": "bdd3dc75d24d379870382dfe3ae69452",
+    "semantic_hash": ""
+  },
+  "docs/CAMBIOS.md": {
+    "mtime": 1795896716.5999808,
+    "seen": 1795896731.9424832,
+    "ast_hash": "1b7c0f466b188d1997de56a2bde3c88b",
     "semantic_hash": ""
   }
 }
