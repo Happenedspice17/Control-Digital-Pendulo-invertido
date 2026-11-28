@@ -57,7 +57,7 @@ Orientación usada en todo el manual:
 | M3 × 8 | 4 | Motor |
 | M3 × 12 | 4 | Clamp de correa |
 | M3 × 16 | 5 | Base del clamp (2) y cubo (3) |
-| Tuerca M3 | 3 (+1) | Cubo (+1 si imprimes la polea) |
+| Tuerca M3 | 3 | Cubo |
 
 ### Revisiones antes de armar
 
@@ -123,7 +123,7 @@ Usa la segunda polea GT2 20T del Chiron (la del motor Y):
 2. Agranda el barreno de 5 a **6 mm** con broca, en taladro de banco o con la polea bien sujeta en prensa para que quede derecho.
 3. Quita la rebaba.
 
-Si no tienes taladro o la polea no es de 20 dientes, imprime `polea_gt2` (capa de 0.12 mm). Lleva un prisionero M3 × 6 con su tuerca, que entra por la cara de abajo de la polea.
+Si no tienes taladro o la polea no es de 20 dientes, imprime `polea_gt2` (capa de 0.12 mm). Entra a presión en el eje, sin tornillos.
 
 > Si tu polea es de otro número de dientes, ajusta `ENCX_DIENTES` en `firmware/include/config.h`, o la medida de x saldrá mal.
 

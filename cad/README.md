@@ -12,7 +12,7 @@ Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje
 | `clamp_correa` | 1 | 4× M3×12 |
 | `soporte_motor` | 1 | 4× M3×8 al motor (cabeza hundida en el avellanado); 2× M5×10 + tuerca T al perfil |
 | `soporte_encoder_x` | 1 | 3× M3×10 al encoder x; 2× M5×10 + tuerca T (ranuras = tensor) |
-| `polea_gt2` | 1 | Solo si no usas la polea del motor Y del Chiron agrandada a 6 mm. 1× M3×6 prisionero + tuerca |
+| `polea_gt2` | 1 | Solo si no usas la polea del motor Y del Chiron agrandada a 6 mm. Entra a presión en el eje, sin tornillos |
 
 PETG, 4 perímetros, 40 % de relleno. La `polea_gt2` con capa de 0.12 mm.
 

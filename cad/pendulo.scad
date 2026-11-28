@@ -92,7 +92,8 @@ module cubo() {
     }
 }
 
-// Polea GT2 impresa para el eje Ø6 del encoder x (si no usas la del Chiron agrandada a 6 mm)
+// Polea GT2 impresa para el eje Ø6 del encoder x (si no usas la del Chiron agrandada a 6 mm).
+// Entra a presión en el eje: sin prisionero.
 // y local 0 = cara del lado del cubo
 module polea_gt2() {
     pd = dientes * 2 / PI; od = pd - 0.508;
@@ -107,8 +108,6 @@ module polea_gt2() {
             translate([0,0,15]) cylinder(d=od+3, h=1);
         }
         translate([0,0,-1]) cylinder(d=6+holg, h=18);
-        translate([0,0,3.5]) rotate([0,90,0]) cylinder(d=2.9, h=8);              // prisionero M3
-        translate([3.6,-2.9,-0.1]) cube([2.6, 5.8, 6.35]);                         // tuerca M3, entra por abajo
     }
 }
 
