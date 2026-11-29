@@ -1,0 +1,744 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern,microtype}
+\addto\extrasspanish{\def\%{\char37\relax}}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,siunitx,booktabs,tabularx,graphicx,float,caption,subcaption,xcolor,listings,enumitem}
+\usepackage{tikz,verbatim}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,babel}
+\usepackage[hidelinks]{hyperref}
+\sisetup{output-decimal-marker={.},group-separator={\,},per-mode=symbol}
+\graphicspath{{fig/}{../img/ensamble/}}
+\setlength{\parskip}{4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\lstset{language=Matlab,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{green!40!black},stringstyle=\color{red!50!black},
+  frame=single,framerule=0.3pt,rulecolor=\color{gray!50},numbers=left,numberstyle=\tiny\color{gray},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {°}{{$^\circ$}}1 {·}{{$\cdot$}}1}
+
+\tikzset{blk/.style={draw,thick,rounded corners=2pt,minimum height=8mm,minimum width=16mm,align=center,font=\small},
+  sum/.style={draw,thick,circle,inner sep=0pt,minimum size=5mm},
+  arr/.style={-{Latex[length=2mm]},thick}}
+
+\begin{document}
+
+%% ---------------------------------------------------------------- Portada
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large Control Digital\par}
+\vspace{1.5cm}
+{\Huge\bfseries Péndulo invertido\par}
+\vspace{0.6cm}
+{\large Estimación de parámetros, diseño de controladores digitales,\\ simulación y construcción del prototipo\par}
+\vspace{2.5cm}
+\begin{tabular}{l}
+Carlos Emiliano Escamilla Garibay\\
+Ian Carlo Olivares Chávez\\
+Mario Emiliano Rielli Carmona
+\end{tabular}
+\vfill
+{\large 1 de diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%% ---------------------------------------------------------------- 1
+\section{Introducción}
+
+El péndulo invertido sobre carro es un sistema subactuado, no lineal e inestable en lazo abierto: con una sola entrada (el movimiento del carro) hay que mantener vertical una varilla y, al mismo tiempo, regresar el carro al centro de un riel de recorrido corto. Es el ejemplo clásico para probar un lazo de control digital, porque el polo inestable obliga a muestrear rápido y a estimar bien el modelo.
+
+En este proyecto se construyó un prototipo con piezas recicladas de dos impresoras 3D: una placa Creality V4.2.2 (microcontrolador STM32F103) como controlador, un motor a pasos NEMA~17 que mueve el carro con una correa GT2 sobre un perfil de aluminio 2020, y dos encoders incrementales de 600 pulsos por vuelta, uno para el ángulo $\theta$ del péndulo y otro para la posición $x$ del carro. El controlador corre a \SI{500}{\hertz} y tiene tres modos: balanceo (PID en cascada, equivalente a un LQR discreto), compensación de fricción del pivote y levantamiento automático (\emph{swing-up}) por energía desde la posición colgando.
+
+El reporte sigue el orden de la rúbrica: estimación de parámetros con experimentos (sección~\ref{sec:param}), diseño de los controladores (sección~\ref{sec:diseno}), simulaciones en MATLAB de lugar de raíces y respuesta escalón (sección~\ref{sec:sim}) y método de construcción (sección~\ref{sec:constr}). Todos los programas están en el anexo~\ref{anx:codigo} y en el repositorio del proyecto; las figuras de este documento se generan al correrlos.
+
+\subsection{Objetivos y criterios de desempeño}
+\label{sec:criterios}
+
+Los criterios salen de las limitaciones físicas del prototipo, no de valores de libro:
+
+\begin{table}[H]
+\centering\small
+\caption{Criterios de desempeño del lazo cerrado.}
+\label{tab:criterios}
+\begin{tabularx}{\textwidth}{@{}llY@{}}
+\toprule
+Criterio & Objetivo & Justificación \\
+\midrule
+Estabilidad del lazo digital & $|z_i| < 1$ con margen & El péndulo tiene un polo en $s=+9.0$; cualquier error de modelo debe tolerarse. \\
+Lazo interno ($\theta$) & $t_s \le \SI{0.5}{s}$, sin oscilación ($\zeta \ge 0.7$) & Debe ser mucho más rápido que el lazo de posición para poder diseñarlos por separado. \\
+Recorrido del carro & $|x| \le \SI{90}{mm}$ & Recorrido útil medido de \SI{259.4}{mm}: $\pm\SI{129.7}{mm}$ menos \SI{34}{mm} de frenado y un margen. Fuera de \SI{90}{mm} el firmware aborta. \\
+Ángulo & $|\theta| \le 5^\circ$ en operación & Región lineal ($\sin\theta \approx \theta$ con error $<0.13\,\%$) y lejos del umbral de caída de $30^\circ$. \\
+Actuador & $|a| \le \SI{15}{m/s^2}$, saturado $<1\,\%$ del tiempo & Aceleración máxima a la que el NEMA~17 no pierde pasos con el carro cargado. \\
+Error en estado estacionario & $e_{ss}(x) = 0$ ante escalón y ante error de cero de $\theta$ & Un error de $0.5^\circ$ en el cero del encoder desplaza el carro decenas de mm si no hay acción integral. \\
+Ciclo límite por fricción & $\le \SI{10}{mm}$ pico a pico & La fricción seca del pivote produce una oscilación sostenida; debe ser pequeña frente al recorrido. \\
+Respuesta a escalón de $x_{ref}$ & $t_s \le \SI{2}{s}$, $M_p \le 25\,\%$ & Seguimiento de la onda cuadrada de $\pm\SI{40}{mm}$ y periodo de \SI{8}{s} usada en la demostración. \\
+Muestreo & $\omega_s \ge 20\,\omega_{\max}$ & Que el retenedor de orden cero y el retardo de un periodo no afecten el diseño. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ---------------------------------------------------------------- 2
+\section{Modelo del sistema}
+\label{sec:modelo}
+
+El motor a pasos impone la velocidad del carro: el firmware integra la aceleración calculada $a$ y genera los pulsos a la frecuencia correspondiente. Por eso la entrada natural del modelo es la aceleración del carro, y la masa del carro y la fuerza del motor no aparecen en las ecuaciones. Esta suposición se vigila en tiempo real: el encoder $x$ compara la posición real con la contada en pasos y, si difieren más de \SI{5}{mm}, el firmware pasa a FALLA.
+
+Para un péndulo rígido con momento de inercia $J$ respecto al pivote, masa $m$ y centro de masa a una distancia $l$ del pivote, en el marco del carro que acelera con $a$:
+\begin{equation}
+J\ddot\theta = m g l \sin\theta - m l\, a\cos\theta - b\,\dot\theta - T_c\,\operatorname{sign}\dot\theta
+\end{equation}
+con $\theta=0$ arriba y positivo hacia $+x$. Dividiendo entre $J$:
+\begin{equation}
+\boxed{\ddot x = a, \qquad \ddot\theta = \alpha\sin\theta - \beta\, a\cos\theta - \gamma\,\dot\theta - c\,\operatorname{sign}\dot\theta}
+\label{eq:modelo}
+\end{equation}
+\begin{equation}
+\alpha = \frac{mgl}{J},\qquad \beta = \frac{ml}{J},\qquad \gamma=\frac{b}{J},\qquad c = \frac{T_c}{J},\qquad \alpha = g\,\beta,\qquad l_{eq} = \frac{1}{\beta}.
+\end{equation}
+La relación $\alpha=g\beta$ es exacta para cualquier cuerpo rígido, así que la parte conservativa del modelo depende de un solo parámetro, la longitud equivalente $l_{eq}$ (la de un péndulo simple con el mismo periodo).
+
+\paragraph{Linealización.} Con $\mathbf{s}=[x\;\dot x\;\theta\;\dot\theta]^T$ y $u=a$, alrededor de $\theta=0$:
+\begin{equation}
+\dot{\mathbf s} = \underbrace{\begin{bmatrix}0&1&0&0\\0&0&0&0\\0&0&0&1\\0&0&\alpha&-\gamma\end{bmatrix}}_{A}\mathbf s + \underbrace{\begin{bmatrix}0\\1\\0\\-\beta\end{bmatrix}}_{B}u,
+\qquad
+\frac{\Theta(s)}{A(s)} = \frac{-\beta}{s^2+\gamma s-\alpha},\qquad \frac{X(s)}{A(s)}=\frac{1}{s^2}.
+\label{eq:lineal}
+\end{equation}
+Con los parámetros identificados (sección~\ref{sec:param}) los polos de lazo abierto son $s = 0,\,0,\,+9.017,\,-9.366$. El polo en $+9.017$ (constante de tiempo de \SI{111}{ms}) es el que hace inestable al péndulo; la matriz de controlabilidad tiene rango 4.
+
+\paragraph{Discretización.} El controlador muestrea cada $T_s=\SI{2}{ms}$ y mantiene $a$ constante entre muestras, así que el modelo discreto exacto es el de retenedor de orden cero: $A_d=e^{AT_s}$, $B_d=\int_0^{T_s}e^{A\tau}d\tau\,B$ (\texttt{c2d(..., 'zoh')}). El polo inestable queda en $z=e^{9.017\cdot0.002}=1.018$.
+
+%% ---------------------------------------------------------------- 3
+\section{Estimación de parámetros}
+\label{sec:param}
+
+Se usaron dos métodos independientes: uno a partir de masas y dimensiones medidas, y otro identificando el modelo~\eqref{eq:modelo} con datos del prototipo funcionando. El segundo es el que usa el controlador; el primero sirve para verificarlo y para el primer diseño, antes de que el prototipo funcionara.
+
+\subsection{Método 1: masas y geometría}
+
+El péndulo final es una varilla ligera (plumón) de \SI{150}{mm} y \SI{9}{g}, metida en un cubo impreso que abraza el eje del encoder~$\theta$. La varilla empieza \SI{26.5}{mm} por encima del eje ($a_{var}=-\SI{26.5}{mm}$). Con la varilla como barra uniforme y el cubo como masa concentrada cerca del eje:
+\begin{align}
+ml &= m_{var}\left(\tfrac{L_{var}}{2}-a_{var}\right)+m_{tip}L_{tip}, &
+J &= m_{var}\left(\tfrac{L_{var}^2}{3}-L_{var}a_{var}+a_{var}^2\right)+m_{tip}L_{tip}^2 .
+\end{align}
+
+\begin{table}[H]
+\centering\small
+\caption{Medidas del método 1 y su incertidumbre (1$\sigma$).}
+\label{tab:masas}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Magnitud & Valor & Incertidumbre & Instrumento \\
+\midrule
+$m_{var}$ & \SI{9}{g} & \SI{0.5}{g} & Báscula de cocina, resolución \SI{1}{g} \\
+$L_{var}$ & \SI{150}{mm} & \SI{1}{mm} & Flexómetro \\
+$a_{var}$ & $-\SI{26.5}{mm}$ & \SI{1}{mm} & Calibrador (medida al cubo impreso) \\
+$m_{tip}$ & \SI{15}{g} & $30\,\%$ & Estimada (cubo + 3 tornillos M3, no pesada por separado) \\
+$L_{tip}$ & \SI{8}{mm} & \SI{1}{mm} & Del modelo CAD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La incertidumbre se propagó por Monte Carlo ($10^5$ muestras, \texttt{identificacion.m}):
+\[
+\beta_{m} = \SI{9.35 \pm 0.67}{m^{-1}}, \qquad \alpha_m = \SI{91.7 \pm 6.6}{s^{-2}} \qquad (\text{IC }95\,\%), \qquad l_{eq} = \SI{107}{mm}.
+\]
+Este método no da la fricción, y su mayor fuente de error es la masa del cubo, que no se pesó por separado.
+
+\subsection{Método 2: identificación con datos del prototipo}
+
+\paragraph{Experimento.} Se aprovechó el \emph{swing-up}: el carro se lleva al centro con el comando \texttt{h} (homing), se deja la varilla colgando en reposo y se manda \texttt{e}. El controlador de energía (sección~\ref{sec:swingup}) mueve el carro hasta $\pm\SI{80}{mm}$ y el péndulo recorre todo el rango de ángulos, de $180^\circ$ hasta cerca de la vertical, en unos \SI{2}{s}. El firmware registra a \SI{50}{Hz} el tiempo, $x$, la velocidad comandada $v$, $\theta$, $\omega$ y la aceleración comandada. Se repitió tres veces en las mismas condiciones (archivos \texttt{data/swingup\_1..3.csv}, 95--96 muestras útiles cada uno). La figura~\ref{fig:exp} muestra que las tres corridas son casi idénticas: el experimento es repetible.
+
+Este experimento es mejor que una prueba de oscilación libre porque excita los dos términos del modelo: el gravitacional ($\sin\theta$ recorre todo su rango) y el de la aceleración del carro ($a$ llega a $\pm\SI{3}{m/s^2}$), y lo hace con el péndulo montado tal como se controla.
+
+\paragraph{Método.} El modelo~\eqref{eq:modelo} es lineal en los parámetros. Con $\alpha=g\beta$:
+\begin{equation}
+\ddot\theta_k = \beta\,\big(g\sin\theta_k - a_k\cos\theta_k\big) - \gamma\,\dot\theta_k - c\,\operatorname{sign}\dot\theta_k
+\quad\Longrightarrow\quad
+\mathbf y = \Phi\,\mathbf p,\quad \mathbf p=[\beta\;\gamma\;c]^T
+\end{equation}
+$\dot\theta$ y $\ddot\theta$ se obtienen derivando $\theta$ por diferencias centrales (no se usa la $\omega$ del firmware porque su filtro introduce retardo), y la aceleración real del carro derivando $v$. Se resuelve por mínimos cuadrados ordinarios, $\hat{\mathbf p}=(\Phi^T\Phi)^{-1}\Phi^T\mathbf y$, con error estándar $\sigma_{p_i}=\sqrt{s^2[(\Phi^T\Phi)^{-1}]_{ii}}$ e intervalo de confianza $\hat p_i \pm t_{0.975,\,n-3}\,\sigma_{p_i}$.
+
+\begin{table}[H]
+\centering\small
+\caption{Parámetros identificados (IC 95\,\%). $\alpha=g\beta$.}
+\label{tab:ident}
+\begin{tabular}{@{}lrcccc c@{}}
+\toprule
+Corrida & $n$ & $\beta$ [\si{m^{-1}}] & $\alpha$ [\si{s^{-2}}] & $\gamma$ [\si{s^{-1}}] & $c$ [\si{rad/s^2}] & $R^2$ \\
+\midrule
+1 & 96 & $8.622\pm0.063$ & $84.58\pm0.61$ & $0.336\pm0.085$ & $1.63\pm0.76$ & 0.9988 \\
+2 & 95 & $8.624\pm0.070$ & $84.60\pm0.69$ & $0.345\pm0.097$ & $1.51\pm0.85$ & 0.9985 \\
+3 & 95 & $8.610\pm0.063$ & $84.46\pm0.62$ & $0.369\pm0.087$ & $1.22\pm0.77$ & 0.9988 \\
+Juntas & 286 & $8.618\pm0.037$ & $84.55\pm0.36$ & $0.350\pm0.051$ & $1.45\pm0.45$ & 0.9987 \\
+\midrule
+\multicolumn{2}{@{}l}{Entre corridas ($t_{0.975,2}$, $n=3$)} & $8.618\pm0.019$ & $84.55\pm0.19$ & $0.350\pm0.043$ & $1.45\pm0.53$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los intervalos de la regresión son optimistas porque las muestras consecutivas están correlacionadas; por eso también se reporta la dispersión entre las tres corridas, que es la medida de error más honesta. Ambas coinciden: la longitud equivalente es $l_{eq}=1/\beta=\SI{116.0}{mm}$ con una incertidumbre menor a $0.3\,\%$. La fricción viscosa se conoce con $\pm12\,\%$ y la seca con $\pm37\,\%$, como es de esperar para términos pequeños frente al gravitacional.
+
+El controlador usa $\alpha=84.46$, $\beta=8.61$, $\gamma=0.349$ y $c=1.41$, estimados con la versión en Python del mismo método (\texttt{python/identificar.py}); difieren de los de MATLAB en menos de $0.1\,\%$, muy dentro del intervalo de confianza, por la forma de calcular las diferencias en los extremos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{identificacion.png}
+\caption{Izquierda: $\theta$ medido (puntos) contra el modelo identificado simulado con la aceleración medida del carro (línea), desde la misma condición inicial. Derecha: $\ddot\theta$ medida contra la predicha por la regresión.}
+\label{fig:ident}
+\end{figure}
+
+La simulación de la figura~\ref{fig:ident} es una prueba más dura que el $R^2$: integra el modelo en lazo abierto durante \SI{2}{s} usando solo la aceleración medida, y aun así sigue al péndulo real hasta que se acerca a la vertical, donde el polo inestable amplifica cualquier diferencia.
+
+\subsection{Comparación y validación}
+
+\begin{table}[H]
+\centering\small
+\caption{Comparación de los dos métodos.}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Método 1 (masas) & Método 2 (identificación) & Diferencia \\
+\midrule
+$\alpha$ [\si{s^{-2}}] & $91.7\pm6.6$ & $84.55\pm0.19$ & $+8.5\,\%$ \\
+$\beta$ [\si{m^{-1}}] & $9.35\pm0.67$ & $8.618\pm0.019$ & $+8.5\,\%$ \\
+$l_{eq}$ [mm] & 107 & 116.0 & $-8\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El valor identificado cae justo en el borde del intervalo del método~1. La diferencia es razonable: el plumón no es una barra uniforme (la tinta y la punta concentran masa en un extremo) y la masa del cubo fue estimada. Para el diseño se usa el método~2, y en la sección~\ref{sec:robustez} se comprueba que el controlador también es estable con los valores del método~1.
+
+\paragraph{Validación con un segundo experimento.} Con un controlador LQR anterior ($Q=\mathrm{diag}(500,20,100,1)$) y sin compensación de fricción, el péndulo se sostuvo \SI{20}{s} pero con un ciclo límite del carro (archivo \texttt{data/balance\_lqr\_sin\_fc.csv}). Se simuló ese mismo controlador con el modelo identificado, incluyendo la cuantización del encoder y el filtro de $\omega$ (figura~\ref{fig:ciclo}):
+
+\begin{table}[H]
+\centering\small
+\caption{Ciclo límite medido y simulado.}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $x$ pico a pico & Periodo \\
+\midrule
+Medido & \SI{111}{mm} & \SI{1.71}{s} \\
+Modelo, $c=\SI{1.41}{rad/s^2}$ (identificada) & \SI{52}{mm} & \SI{1.62}{s} \\
+Modelo, $c=\SI{3.2}{rad/s^2}$ & \SI{117}{mm} & \SI{1.59}{s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El periodo coincide dentro de $5\,\%$, lo que confirma $\alpha$, $\beta$ y la dinámica del lazo. La amplitud solo coincide si la fricción seca es unas $2.3$ veces la identificada. La explicación es física: el swing-up mide la fricción con el péndulo girando rápido, mientras que en el balanceo el pivote está casi quieto y domina la fricción estática del rodamiento del encoder, que es mayor (efecto Stribeck). Por eso el diseño incluye una compensación de fricción (sección~\ref{sec:fc}) y se verifica con $c=1.41$ y con $c=3.2$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{validacion_ciclo.png}
+\caption{Ciclo límite medido y simulado con el modelo identificado. El desplazamiento medio de la curva medida es un error de calibración del cero de $\theta$, el problema que resuelve la acción integral.}
+\label{fig:ciclo}
+\end{figure}
+
+\subsection{Otros parámetros medidos}
+
+\begin{table}[H]
+\centering\small
+\caption{Parámetros del prototipo medidos en la puesta en marcha.}
+\begin{tabularx}{\textwidth}{@{}lllY@{}}
+\toprule
+Parámetro & Valor & Error & Cómo se midió \\
+\midrule
+Recorrido útil del carro & \SI{259.4}{mm} & $\pm\SI{0.1}{mm}$ & Encoder $x$, del clic del switch al tope mecánico \\
+Escala del encoder $x$ & \SI{60000}{cuentas/m} & $+0.3\,\%$ & \SI{100}{mm} con regla leen \SI{100.3}{mm} \\
+Encoder $x$ contra pasos del motor & --- & $\pm\SI{0.4}{mm}$ & Diferencia tras el homing \\
+Resolución de $\theta$ & $0.15^\circ$ & --- & $600\times4 = 2400$ cuentas/vuelta \\
+Deriva de $\theta$ & $1.5^\circ$ en 10 vueltas rápidas & --- & Con interrupciones directas; $\approx20^\circ$ con el filtro RC original de la placa \\
+Repetibilidad del homing & $\pm\SI{2}{mm}$ & --- & 3 homings seguidos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ---------------------------------------------------------------- 4
+\section{Diseño de los controladores}
+\label{sec:diseno}
+
+\subsection{Arquitectura}
+
+El firmware es una máquina de estados que corre cada \SI{2}{ms} en una interrupción de temporizador:
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\node[blk] (ina) at (0,0) {INACTIVO};
+\node[blk] (hom) at (3.4,0) {HOMING};
+\node[blk] (lis) at (7.0,0) {LISTO};
+\node[blk] (bal) at (12,0) {BALANCE};
+\node[blk] (sub) at (9.4,-2.4) {SUBIR\\(swing-up)};
+\node[blk] (fal) at (1.7,-2.4) {FALLA};
+\draw[arr] (ina) -- node[above]{\texttt{h}} (hom);
+\draw[arr] (hom) -- node[above]{centro} (lis);
+\draw[arr] (lis) to[bend left=18] node[above]{$|\theta|<5^\circ$ por 3 s, carro al centro} (bal);
+\draw[arr] (bal) to[bend left=18] node[below,font=\scriptsize]{$|\theta|>30^\circ$ o $|x|>\SI{90}{mm}$} (lis);
+\draw[arr] (lis.south) |- node[pos=0.3,left,font=\scriptsize]{\texttt{e}, colgando} (sub.west);
+\draw[arr] (sub.east) -| node[pos=0.75,right,font=\scriptsize,align=left]{$|\theta|<20^\circ$ y\\$|x+0.3v|<\SI{80}{mm}$} (bal.south);
+\draw[arr] (fal.west) -| node[pos=0.7,left,font=\scriptsize]{\texttt{d}} (ina.south);
+\node[font=\scriptsize,align=center,anchor=north] (nota) at (1.7,-3.4) {desde cualquier estado: final de carrera,\\pasos perdidos o homing sin switch};
+\draw[arr] (nota.north) -- (fal.south);
+\end{tikzpicture}
+\end{center}
+
+En BALANCE se usa el PID en cascada de la figura~\ref{fig:bloques}. Ese PID se obtiene de un LQR discreto, que da ganancias óptimas para los cuatro estados a la vez; después se reescribe como dos lazos PID para poder analizarlo con lugar de raíces, interpretar cada ganancia y agregar la acción integral.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node (r) at (0,0) {$x_{ref}$};
+\node[sum] (s1) at (1.2,0) {};
+\node[blk] (cx) at (3.3,0) {$K_{px}+K_{ix}\dfrac{T_s}{z-1}$};
+\node[sum] (s2) at (5.4,0) {};
+\node[blk,minimum width=10mm] (ct) at (6.8,0) {$K_p$};
+\node[sum] (s3) at (8.2,0) {};
+\node[blk] (zoh) at (9.8,0) {ZOH\\sat.};
+\node[blk,minimum width=22mm] (pl) at (12.4,0) {Péndulo\\+ carro};
+\node[blk] (fc) at (8.2,-1.3) {$K_d\,\omega - a_{fc}\operatorname{sign}\omega$};
+\node[blk,minimum width=10mm] (kd) at (5.4,1.0) {$K_{dx}$};
+\draw[arr] (r) -- node[pos=0.85,above]{\scriptsize$-$} (s1);
+\draw[arr] (s1) -- node[above]{$e_x$} (cx);
+\draw[arr] (cx) -- (s2);
+\draw[arr] (s2) -- node[below,font=\scriptsize]{$\theta-\theta_{ref}$} (ct);
+\draw[arr] (ct) -- (s3);
+\draw[arr] (s3) -- node[above]{$a$} (zoh);
+\draw[arr] (zoh) -- (pl);
+\draw[arr] (fc) -- (s3);
+\draw[thick] (pl.east) -- (14.2,0);
+\draw[arr] (13.8,0) |- node[pos=0.75,below]{$\omega$} (fc.east);
+\draw[arr] (14.2,0) |- node[pos=0.6,below]{$\theta$ (encoder $\theta$)} (5.4,-2.3) -- (s2.south);
+\draw[thick] (pl.north) -- (12.4,1.8) -- (1.2,1.8) node[pos=0.25,above]{$x$ (encoder $x$), $v$};
+\draw[arr] (1.2,1.8) -- (s1.north);
+\draw[arr] (5.4,1.8) -- node[right,font=\scriptsize]{$v$} (kd.north);
+\draw[arr] (kd) -- (s2.north);
+\end{tikzpicture}
+\caption{PID en cascada implementado. El lazo interno (PD) mantiene vertical el péndulo; el externo (PID) pide un pequeño ángulo de inclinación para llevar el carro a la referencia. $a_{fc}$ compensa la fricción seca del pivote.}
+\label{fig:bloques}
+\end{figure}
+
+\subsection{LQR discreto}
+
+Se minimiza $J=\sum_k \mathbf s_k^TQ\mathbf s_k + R\,u_k^2$ sobre el modelo discreto ZOH con $T_s=\SI{2}{ms}$, resolviendo la ecuación de Riccati discreta (\texttt{dlqr}). Los pesos son
+\[
+Q=\mathrm{diag}(2000,\;50,\;300,\;3),\qquad R=1 .
+\]
+El peso de $x$ es alto porque el recorrido es corto ($\pm\SI{90}{mm}$ utilizables); con los pesos del diseño anterior ($Q_{11}=500$) el ciclo límite llegaba a $\pm\SI{55}{mm}$. Los pesos de $\theta$ y $\omega$ fijan qué tan rápido se corrige el ángulo sin saturar los \SI{15}{m/s^2}. Se eligieron con un barrido de simulaciones no lineales con el modelo identificado (combinaciones de pesos entre 1 y 8000, con la fricción identificada y con una mayor), quedándose con la que da el menor ciclo límite sin salirse del recorrido durante la captura del swing-up.
+
+\begin{table}[H]
+\centering\small
+\caption{Resultado del LQR.}
+\label{tab:lqr}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Ganancia $K$ ($u=-K\mathbf s$) & $[-43.171,\;-22.575,\;-62.414,\;-6.634]$ \\
+Polos en $z$ & $0.9646,\;0.9801,\;0.9924\pm0.0051j$ \quad ($|z|_{\max}=0.9925$) \\
+Polos equivalentes $s=\ln z/T_s$ & $-18.03,\;-10.04,\;-3.78\pm2.56j$ \\
+Par dominante & $\omega_n=\SI{4.57}{rad/s}$, $\zeta=0.83$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{PID en cascada equivalente}
+
+Agrupando la ley $u=-K\mathbf s$ por estados:
+\begin{equation}
+a = \underbrace{(-K_3)}_{K_p}\Big[\theta + \underbrace{\tfrac{K_1}{K_3}}_{K_{px}}e_x + \underbrace{\tfrac{K_2}{K_3}}_{K_{dx}}v\Big] + \underbrace{(-K_4)}_{K_d}\,\omega
+\;=\; K_p\big(\theta-\theta_{ref}\big) + K_d\,\omega,
+\qquad
+\theta_{ref} = -\Big(K_{px}e_x + K_{ix}\!\int\! e_x\,dt + K_{dx}v\Big)
+\label{eq:pid}
+\end{equation}
+Con $K_{ix}=0$ es exactamente el LQR; la integral es lo único que se agrega. Su razón es práctica: un error $\delta$ en el cero del encoder $\theta$ hace que el LQR equilibre con el carro desplazado $\delta K_p/(K_pK_{px}) = \delta/K_{px}$; con $\delta=1^\circ$ son \SI{25}{mm} en estado estacionario, y en la práctica el carro se va acercando al límite. La integral lo elimina.
+
+\begin{table}[H]
+\centering\small
+\caption{Ganancias implementadas (\texttt{firmware/include/gains.h}).}
+\label{tab:pid}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lazo & Ganancia & Valor \\
+\midrule
+Interno (ángulo) & $K_p$ & \SI{62.414}{(m/s^2)/rad} \\
+ & $K_d$ & \SI{6.634}{(m/s^2)/(rad/s)} \\
+Externo (posición) & $K_{px}$ & \SI{0.6917}{rad/m} \\
+ & $K_{ix}$ & \SI{0.3}{rad/(m\cdot s)}, anti-windup $|\!\int\! e_x| \le \SI{0.05}{m\,s}$ \\
+ & $K_{dx}$ & \SI{0.3617}{rad/(m/s)} \\
+Compensación de fricción & $a_{fc}$ & \SI{1.5}{m/s^2} si $|\omega|>\SI{0.1}{rad/s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lazo interno.} Sustituyendo $a=K_p(\theta-\theta_{ref})+K_d\dot\theta$ en~\eqref{eq:lineal}:
+\begin{equation}
+\frac{\Theta(s)}{\Theta_{ref}(s)} = \frac{\beta K_p}{s^2 + (\gamma+\beta K_d)\,s + (\beta K_p-\alpha)}
+= \frac{537.4}{s^2+57.47\,s+452.9}.
+\end{equation}
+Por Routh--Hurwitz es estable si y solo si $K_p>\alpha/\beta=g=\SI{9.81}{(m/s^2)/rad}$ y $K_d>-\gamma/\beta$. Con las ganancias de la tabla~\ref{tab:pid} los polos son $s=-48.0$ y $-9.43$: reales (sobreamortiguado), con $t_s=\SI{0.44}{s}$. El cero del PD, $-K_p/K_d=-9.41$, casi cancela el polo estable de la planta en $-9.37$; el polo inestable se lleva a $-48$.
+
+\paragraph{Lazo externo.} Con el lazo interno cerrado, la planta que ve el PID de posición es
+\begin{equation}
+G_p(s) = \frac{X(s)}{-\Theta_{ref}(s)} = \frac{K_p\,(\alpha-\gamma s - s^2)}{s^2\,\big(s^2+(\gamma+\beta K_d)s+\beta K_p-\alpha\big)},
+\end{equation}
+que tiene un doble integrador y un cero de fase no mínima en $s=+\sqrt{\alpha}\approx+9.0$: para mover el carro a la derecha primero hay que moverlo un poco a la izquierda para inclinar el péndulo. Ese cero limita el ancho de banda del lazo externo y produce el subimpulso inicial de la respuesta escalón. El polinomio característico completo es
+\begin{equation}
+s^3\big(s^2+(\gamma+\beta K_d)s+\beta K_p-\alpha\big) - K_p\,(s^2+\gamma s-\alpha)\,(K_{dx}s^2+K_{px}s+K_{ix}) = 0,
+\end{equation}
+con raíces $-17.04,\;-10.16,\;-3.55\pm1.67j,\;-0.59$ (las cuatro primeras casi iguales a las del LQR; la última es la de la integral).
+
+\paragraph{Elección de $K_{ix}$.} La figura~\ref{fig:rlki} es el lugar de raíces del lazo digital completo respecto a $K_{ix}$. El polo de la integral sale del origen y, con $K_{ix}\approx0.5$, se junta con el par dominante y se vuelve complejo; el sistema se vuelve inestable en $K_{ix}=2.48$.
+
+\begin{table}[H]
+\centering\small
+\caption{Efecto de $K_{ix}$ en el escalón de $x_{ref}$ (lazo digital lineal).}
+\label{tab:ki}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$K_{ix}$ & $t_s$ (2\,\%) & $M_p$ & Polo más lento \\
+\midrule
+0 (LQR) & \SI{1.01}{s} & 1.0\,\% & --- (sin integral, error ante $\delta$) \\
+0.1 & \SI{9.83}{s} & 8.2\,\% & $-0.157$ \\
+\textbf{0.3} & \textbf{\SI{5.56}{s}} & \textbf{21.5\,\%} & $\mathbf{-0.594}$ \\
+0.6 & \SI{2.95}{s} & 39.4\,\% & $-1.50\pm1.26j$ \\
+1.0 & \SI{4.79}{s} & 60.9\,\% & $-0.93\pm2.05j$ \\
+2.0 & \SI{14.9}{s} & 108.5\,\% & $-0.23\pm2.81j$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ningún valor cumple a la vez $t_s\le\SI{2}{s}$ y $M_p\le25\,\%$: el cero de fase no mínima y el doble integrador no dejan que la integral sea rápida sin oscilar. Se eligió $K_{ix}=0.3$, el mayor valor que deja el polo de la integral real, con $M_p=21.5\,\%$. El costo es que el último $2\,\%$ del escalón tarda \SI{5.6}{s}; el $90\,\%$ se alcanza en menos de \SI{1}{s}, igual que con el LQR (figura~\ref{fig:escalon}).
+
+\subsection{Compensación de fricción}
+\label{sec:fc}
+
+La fricción seca del pivote, $c\operatorname{sign}\dot\theta$, es una no linealidad que ningún controlador lineal elimina: produce un ciclo límite. Como en el modelo aparece sumada a $-\beta a\cos\theta$, se cancela agregando a la aceleración
+\begin{equation}
+a \leftarrow a - a_{fc}\operatorname{sign}\omega \quad\text{si } |\omega|>\SI{0.1}{rad/s}, \qquad a_{fc}\approx c/\beta = 1.41/8.61 = \SI{0.16}{m/s^2}\;\text{(teórico)}.
+\end{equation}
+La zona muerta de \SI{0.1}{rad/s} evita que el ruido de $\omega$ cerca de cero haga conmutar la compensación. En la práctica se necesitó más que el valor teórico, por la fricción estática mayor y el retardo del filtro de $\omega$. Con $a_{fc}=1.5$ y las ganancias anteriores, el ciclo medido bajó de \SI{111}{mm} a \SI{12}{mm} pico a pico. En simulación con las ganancias finales, $a_{fc}=1.0$ da el ciclo más pequeño si la fricción es la identificada ($c=1.41$), pero con la fricción alta que reproduce el experimento de validación ($c\approx3.2$) $a_{fc}=1.5$ es más robusto: el ciclo queda entre \SI{9}{mm} y \SI{17}{mm} pico a pico para todo ese rango, contra 6 a \SI{28}{mm} con $a_{fc}=1.0$. Se eligió $a_{fc}=1.5$.
+
+\subsection{Levantamiento por energía (swing-up)}
+\label{sec:swingup}
+
+Para que el péndulo suba solo se usa el método de energía de Åström y Furuta. La energía por unidad de inercia, cero arriba en reposo, es $E=\tfrac12\omega^2+\alpha(\cos\theta-1)$ ($E=-2\alpha$ colgando). Su derivada con el modelo sin fricción es $\dot E = -\beta\, a\,\omega\cos\theta$, así que acelerar el carro con signo contrario a $\omega\cos\theta$ siempre agrega energía:
+\begin{equation}
+a = \operatorname{sat}_{\pm3}\big(3\,E\,\operatorname{sign}(\omega\cos\theta)\big) - 40\,x - 2\,v .
+\end{equation}
+Los términos $-40x-2v$ son un resorte y un amortiguador virtuales que mantienen el carro cerca del centro. El signo solo se actualiza si $|\omega|>\SI{0.5}{rad/s}$ (histéresis), para que el ruido no lo haga conmutar con el péndulo casi quieto. Cuando $|\theta|<20^\circ$ y además el carro va a quedar cerca del centro ($|x+0.3v|<\SI{80}{mm}$), se pasa a BALANCE; si no, se espera el siguiente columpio. Las ganancias se eligieron por barrido de simulaciones no lineales (\texttt{python/swingup.py}).
+
+\subsection{Implementación digital}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item $T_s=\SI{2}{ms}$ ($\omega_s=\SI{3142}{rad/s}$). El polo más rápido del lazo cerrado es $\SI{48}{rad/s}$, así que $\omega_s/\omega_{\max}=65$: cumple el criterio de la tabla~\ref{tab:criterios}.
+\item $\omega$ se estima como $(\theta_k-\theta_{k-5})/(5T_s)$ seguido de un filtro de primer orden con $\tau=\SI{4}{ms}$: con 2400 cuentas por vuelta, la diferencia de una sola muestra da escalones de $\SI{1.3}{rad/s}$, demasiado ruido para $K_d$.
+\item $a$ se satura a $\pm\SI{15}{m/s^2}$ y $v$ a $\pm\SI{0.6}{m/s}$ (\SI{48000}{pasos/s} con un generador de pasos de \SI{100}{kHz}).
+\item Integral por rectángulos hacia adelante con anti-windup por saturación del integrador; el error $e_x$ se limita a $\pm\SI{100}{mm}$.
+\end{itemize}
+
+%% ---------------------------------------------------------------- 5
+\section{Simulaciones}
+\label{sec:sim}
+
+\subsection{Condiciones y supuestos}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Parámetros: los identificados ($\alpha=84.46$, $\beta=8.61$, $\gamma=0.349$, $c=1.41$), salvo donde se indica.
+\item Análisis lineal (lugar de raíces, escalón): modelo~\eqref{eq:lineal} discretizado con ZOH a $T_s=\SI{2}{ms}$, sin fricción seca ni saturación. En el lazo interno en $z$, la derivada se modela como diferencia hacia atrás de un periodo; el filtro de $\omega$ se omite (su polo en $-250$ rad/s está muy por encima del lazo).
+\item El carro sigue exactamente la aceleración comandada (sin pasos perdidos); lo vigila el encoder $x$.
+\item Simulación no lineal: modelo~\eqref{eq:modelo} completo con Runge--Kutta de cuarto orden a $T_s/10$, cuantización del encoder a $0.15^\circ$, la estimación de $\omega$ y el filtro del firmware, saturaciones, integral con anti-windup, compensación de fricción y un error de $0.5^\circ$ en el cero de $\theta$. Condición inicial $\theta_0=2^\circ$.
+\end{itemize}
+
+\subsection{Lugar de raíces en el plano $s$}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rlocus_s.png}
+\caption{Lugar de raíces continuo. Izquierda: lazo interno $1+K_p\,\beta(1+T_ds)/(s^2+\gamma s-\alpha)=0$ con $T_d=K_d/K_p$; los cuadros son los polos con $K_p=62.4$. Derecha: lazo externo $1+k\,G_p(s)C_x(s)=0$ con $C_x=(K_{dx}s^2+K_{px}s+K_{ix})/s$; los cuadros son los polos con $k=1$.}
+\label{fig:rls}
+\end{figure}
+
+En el lazo interno, la rama que sale del polo inestable $+9.02$ cruza al semiplano izquierdo en $K_p=9.81$ y se va hacia $-\infty$; la otra rama queda atrapada entre el polo $-9.37$ y el cero $-9.41$, así que el polo lento del lazo interno es casi independiente de $K_p$. Con $K_p=62.4$ el lazo es estable con un margen de ganancia de $62.4/9.81=6.4$ ($\SI{16}{dB}$) hacia abajo y sin límite hacia arriba (en continuo).
+
+En el lazo externo el cero de fase no mínima en $+9.0$ atrae una rama hacia el semiplano derecho: para ganancias grandes el sistema se vuelve inestable. Las ganancias nominales quedan en la parte del lugar donde los cinco polos están en el semiplano izquierdo y el par complejo dominante tiene $\zeta=0.90$.
+
+\subsection{Lugar de raíces en el plano $z$}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rlocus_z.png}
+\caption{Lugar de raíces discreto ($T_s=\SI{2}{ms}$). Izquierda: lazo interno con el PD digital, polo inestable en $z=1.018$. Derecha: polos del lazo digital completo $A_d-kB_dK$ para $k$ de 0 a 6; las cruces son los polos de lazo abierto ($k=0$) y los cuadros los nominales ($k=1$). La línea punteada es el círculo unitario.}
+\label{fig:rlz}
+\end{figure}
+
+Todos los polos nominales quedan dentro del círculo unitario. El barrido de la derecha da el margen de ganancia del controlador digital real: el lazo es estable para $0.33 \le k \le 6$ (6 es el límite del barrido), es decir, tolera que todas las ganancias bajen a un tercio o suban seis veces. El límite inferior existe porque la planta es inestable: con poca ganancia no se alcanza a atrapar el péndulo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{rlocus_ki.png}
+\caption{Lugar de raíces del lazo digital respecto a $K_{ix}$ (de 0 a 3), en coordenadas $s=\ln z/T_s$. Los cuadros son los polos con $K_{ix}=0.3$. El polo de la integral sale de $s=0$ y se vuelve complejo al juntarse con el par dominante; el lazo se vuelve inestable en $K_{ix}=2.48$.}
+\label{fig:rlki}
+\end{figure}
+
+\subsection{Respuesta escalón}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{escalon_interno.png}
+\caption{Lazo interno: escalón de $1^\circ$ en $\theta_{ref}$. Sin sobreimpulso, $t_s=\SI{0.44}{s}$. La ganancia estática es $\beta K_p/(\beta K_p-\alpha)=1.19$; el lazo externo corrige ese error.}
+\label{fig:escint}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{escalon_x.png}
+\caption{Lazo completo digital: escalón de \SI{40}{mm} en $x_{ref}$, PID en cascada ($K_{ix}=0.3$) contra LQR ($K_{ix}=0$).}
+\label{fig:escalon}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Respuesta escalón contra los objetivos de la tabla~\ref{tab:criterios}.}
+\label{tab:escalon}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Objetivo & PID en cascada & LQR \\
+\midrule
+Lazo interno $t_s$ & $\le\SI{0.5}{s}$ & \SI{0.44}{s} \checkmark & --- \\
+$t_s$ (2\,\%) & $\le\SI{2}{s}$ & \SI{5.56}{s} $\times$ & \SI{1.01}{s} \checkmark \\
+$M_p$ & $\le25\,\%$ & 21.5\,\% \checkmark & 1.0\,\% \checkmark \\
+Subimpulso (fase no mínima) & --- & 6.6\,\% & 6.4\,\% \\
+$|\theta|_{\max}$ & $\le5^\circ$ & $1.73^\circ$ \checkmark & $1.66^\circ$ \checkmark \\
+$|a|_{\max}$ & $\le\SI{15}{m/s^2}$ & \SI{1.73}{m/s^2} \checkmark & \SI{1.73}{m/s^2} \checkmark \\
+$|x|_{\max}$ & $\le\SI{90}{mm}$ & \SI{48.6}{mm} \checkmark & \SI{40.4}{mm} \checkmark \\
+$e_{ss}$ con error de cero de $\theta$ & 0 & 0 \checkmark & $\delta/K_{px}$ $\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El PID solo incumple el tiempo de asentamiento, por la cola lenta de la integral explicada en la tabla~\ref{tab:ki}; el LQR solo incumple el error en estado estacionario cuando el cero de $\theta$ no es perfecto, que es lo que pasa en el prototipo real. Se eligió el PID porque un error permanente acerca el carro al límite del riel, mientras que una cola lenta de \SI{8}{mm} no afecta la demostración.
+
+\subsection{Robustez ante el modelo}
+\label{sec:robustez}
+
+Como $\alpha=g\beta$, la incertidumbre del modelo conservativo es un solo número. Barriendo $\beta$ (y $\alpha=g\beta$) en el lazo digital con el PID nominal, el sistema es estable para $0.49\beta \le \beta_{real} \le 3\beta$ (3 es el límite del barrido), es decir, para longitudes equivalentes entre \SI{39}{mm} y \SI{235}{mm}. El intervalo de confianza de la identificación ($\pm0.3\,\%$) y el valor del método~1 ($\times1.09$) quedan muy dentro de ese rango. Con la fricción alta ($c=\SI{3.2}{rad/s^2}$) el lazo sigue estable (siguiente sección).
+
+\subsection{Simulación no lineal}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{nolineal.png}
+\caption{Simulación no lineal con todos los efectos digitales: onda cuadrada de $\pm\SI{40}{mm}$ y periodo de \SI{8}{s}, error de $0.5^\circ$ en el cero de $\theta$, $c=\SI{1.41}{rad/s^2}$.}
+\label{fig:nolineal}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Simulación no lineal (\texttt{simulacion\_nolineal.m}). Ciclo y error medidos en el último \SI{1.5}{s} antes del cambio de referencia.}
+\label{tab:nolineal}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Caso & $|x|_{\max}$ & $|\theta|_{\max}$ & Error de $x$ & Ciclo p-p & Saturación \\
+\midrule
+Objetivo & $\le\SI{90}{mm}$ & $\le5^\circ$ & 0 & $\le\SI{10}{mm}$ & $<1\,\%$ \\
+PID + FC, $c=1.41$ (firmware) & \SI{61.9}{mm} & $4.62^\circ$ & $-\SI{0.7}{mm}$ & \SI{9.1}{mm} & 0.1\,\% \\
+LQR sin FC, $c=1.41$ & \SI{68.4}{mm} & $3.25^\circ$ & $-\SI{12.3}{mm}$ & \SI{32.5}{mm} & 0.1\,\% \\
+PID + FC, $c=3.2$ & \SI{63.7}{mm} & $4.69^\circ$ & $+\SI{0.1}{mm}$ & \SI{17.4}{mm} & 0.1\,\% \\
+LQR sin FC, $c=3.2$ & \SI{93.8}{mm} & $4.90^\circ$ & $-\SI{10.6}{mm}$ & \SI{85.2}{mm} & 0.1\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con la fricción identificada, el diseño final cumple todos los objetivos. La integral elimina el error que el LQR deja por el error de cero de $\theta$ (\SI{12}{mm}), y la compensación de fricción ($a_{fc}=1.5$) reduce el ciclo límite de \SI{32.5}{mm} a \SI{9.1}{mm}. Con la fricción alta que reproduce el experimento de validación, el sistema sigue estable y dentro del recorrido, pero el ciclo sube a \SI{17}{mm} (contra \SI{85}{mm} del LQR sin compensación): es el punto débil del diseño y el que más depende del ajuste de $a_{fc}$ en el prototipo. La saturación de $0.1\,\%$ corresponde solo al arranque desde $2^\circ$.
+
+%% ---------------------------------------------------------------- 6
+\section{Construcción del prototipo}
+\label{sec:constr}
+
+\subsection{Concepto}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\tikzset{lb/.style={font=\scriptsize}}
+\node[blk] (cel) at (-0.6,0) {Celular\\(navegador)};
+\node[blk] (esp) at (2.4,0) {ESP32\\dashboard WiFi};
+\node[blk,minimum height=20mm,minimum width=30mm] (mcu) at (7.3,0) {Creality V4.2.2\\STM32F103RCT6\\72 MHz\\control a 500 Hz};
+\node[blk] (drv) at (11.3,0) {Driver\\1/16 $\mu$paso};
+\node[blk] (mot) at (14.3,0) {NEMA 17\\polea GT2 20T};
+\node[blk] (pc) at (7.3,2.4) {PC: MATLAB / Python\\telemetría y ganancias};
+\node[blk] (fue) at (3.2,-2.6) {Fuente 24 V\\+ paro de emergencia};
+\node[blk] (enct) at (7.3,-2.6) {Encoder $\theta$\\(pivote)};
+\node[blk] (encx) at (11.3,-2.6) {Encoder $x$\\(polea loca)};
+\node[blk] (car) at (14.3,-2.6) {Carro sobre\\perfil 2020};
+\draw[arr,<->] (cel) -- node[above,lb]{WiFi} (esp);
+\draw[arr,<->] (esp) -- node[above,lb]{UART} node[below,lb]{460 kbaud} (mcu);
+\draw[arr,<->] (pc) -- node[right,lb]{USB, 115 kbaud} (mcu);
+\draw[arr] (mcu) -- node[above,lb]{STEP/DIR} (drv);
+\draw[arr] (drv) -- (mot);
+\draw[arr] (mot) -- node[right,lb]{correa} (car);
+\draw[arr] (car) -- node[above,lb]{correa} (encx);
+\draw[arr] (encx.north) -- node[right,lb]{A/B} ($(mcu.south east)+(0,0.4)$) ;
+\draw[arr] (enct) -- node[right,lb]{A/B} (mcu);
+\draw[arr] (car.south) -- ++(0,-0.5) -| node[pos=0.25,below,lb]{péndulo} (enct.south);
+\draw[arr] (fue) -| node[pos=0.25,above,lb]{24 V} ($(mcu.south west)+(0.4,0)$);
+\end{tikzpicture}
+\caption{Arquitectura del prototipo. El lazo de control corre completo en la placa; el WiFi solo muestra datos y manda comandos.}
+\label{fig:arq}
+\end{figure}
+
+El criterio de diseño fue reutilizar lo que ya había (dos impresoras 3D en desuso: una Anycubic Chiron y una Ender~3~V2) y comprar lo mínimo. La placa de una impresora ya trae microcontrolador, driver de motor a pasos, entradas para finales de carrera y fuente de 5~V; el motor, el perfil, las ruedas, la correa y las poleas salen de la misma impresora. Solo se compraron los dos encoders.
+
+\subsection{Componentes}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Componentes: especificación, función y justificación.}
+\label{tab:bom}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.1cm}Y@{}}
+\toprule
+Elemento & Especificación & Función & Justificación \\
+\midrule
+Placa Creality V4.2.2 & STM32F103RCT6, \SI{72}{MHz}, \SI{256}{KB} flash, \SI{48}{KB} RAM; drivers TMC2208 integrados; regulador de 5~V & Controlador: lee los encoders, calcula el control a \SI{500}{Hz}, genera los pulsos del motor & Ya disponible. No tiene unidad de punto flotante, pero el cálculo completo cabe de sobra en \SI{2}{ms}; tiene interrupciones externas en los pines libres para los encoders y driver integrado: no requiere electrónica adicional. \\
+Motor NEMA~17 (LDO 42STH48) & $1.8^\circ$/paso, \SI{48}{mm}, eje \SI{5}{mm}, 1/16 de micropaso & Actuador: mueve el carro & Un motor a pasos es una fuente de velocidad casi ideal: permite modelar la entrada como aceleración del carro, sin identificar el motor ni la masa del carro. Resolución de \SI{12.5}{\micro m}/micropaso. \\
+Encoder $\theta$ E38S6G5-600B-G24N & 600 PPR (2400 cuentas en cuadratura, $0.15^\circ$), colector abierto NPN, 5--24~V, eje \SI{6}{mm} & Mide el ángulo del péndulo; su eje es el pivote & 600 PPR da resolución suficiente para estimar $\omega$ con una ventana de 5 muestras. Colector abierto: la placa lo lee a 3.3~V sin divisores. Usar su eje como pivote elimina ejes, rodamientos y acoples. \\
+Encoder $x$ (mismo modelo) & 600 PPR con polea GT2 20T: 60\,000 cuentas/m & Mide la posición real del carro; es la polea loca de la correa & Detecta pasos perdidos o correa floja (FALLA si difiere \SI{5}{mm} de los pasos) y da $x$ real para el control. Hace doble función como polea tensora. \\
+Perfil 2020 V-slot y 4 ruedas V \O24 & Aluminio, ruedas con rodamiento, recorrido útil \SI{259.4}{mm} & Riel del carro & Del eje X de la Chiron. Las ruedas excéntricas ajustan el juego a cero; poca fricción y masa del carro baja. \\
+Correa y poleas GT2 & Paso \SI{2}{mm}, \SI{6}{mm} de ancho, polea de 20 dientes (\SI{40}{mm}/vuelta) & Transmisión motor--carro & Sin juego y sin deslizamiento: la posición contada en pasos es la real. 3200 micropasos/vuelta dan 80\,000 pasos/m. \\
+Varilla del péndulo & Plumón de \SI{150}{mm}, \SI{9}{g} ($l_{eq}=\SI{116}{mm}$) & Péndulo & Ligera para que el rodamiento del encoder cargue poco y para que el swing-up quepa en el recorrido. Más larga sería más lenta y fácil de balancear, pero pide más recorrido para subir. \\
+Piezas impresas (PETG) & Carro, cubo, base y clamp de correa, soportes de motor y encoder $x$, patas; 4 perímetros, 40\,\% de relleno & Estructura y montaje & Diseño paramétrico en OpenSCAD revisado por choques en todo el recorrido. PETG por rigidez y resistencia a la temperatura del motor. \\
+Final de carrera & Microswitch cableado normalmente cerrado & Referencia de homing y paro en el extremo del motor & NC: un cable roto se lee como activado y detiene el sistema (falla segura). El otro extremo lo cuidan el límite por software y el encoder $x$. \\
+Fuente 24~V & \SI{5}{A}, de la Chiron & Potencia & Se midió \SI{3.2}{W} de consumo medio; sobra potencia. 24~V da más velocidad al motor que 12~V. \\
+Paro de emergencia & Hongo NC, en serie con +24~V & Seguridad & Corta la potencia sin depender del firmware. \\
+ESP32 DevKit & WROOM-32, alimentado del conector de pantalla & Dashboard WiFi: gráficas en vivo, botones, ganancias, CSV & Permite operar y registrar desde un celular sin PC. No interviene en el lazo: si el WiFi falla, el control sigue. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Costo de lo comprado: dos encoders ($2\times\$246$), tornillería, varilla y paro, en total menos de \$1\,100~MXN.
+
+\subsection{Mecánica}
+
+Las piezas se diseñaron en OpenSCAD (\texttt{cad/pendulo.scad}) de forma paramétrica: si una medida real no coincide (separación de ruedas, patrón de tornillos del encoder, número de dientes de la polea), se cambia el parámetro y se regeneran los STL. Antes de imprimir se revisó el modelo completo por interferencias con el carro en el centro y en ambos extremos y el péndulo girando $360^\circ$; se encontraron y corrigieron tres choques (cubo contra las tuercas de las ruedas, tornillos del clamp contra el motor y tornillos de las ruedas contra los soportes).
+
+Decisiones principales:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Sin ejes ni rodamientos propios:} la varilla se sujeta al eje del encoder~$\theta$ con el cubo impreso. Menos piezas, menos juego y menos fricción. El rodamiento del encoder soporta el péndulo (adecuado hasta $\approx\SI{150}{g}$).
+\item \textbf{El encoder $x$ es la polea loca:} su soporte tiene ranuras para tensar la correa (4--5~mm de flecha).
+\item \textbf{Correa cerrada prensada sin cortarla} entre una base dentada y un clamp bajo el carro.
+\item \textbf{Riel elevado} \SI{80}{mm} con el frente fuera de la mesa, para que el péndulo cuelgue libre durante el swing-up.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso01.png}\caption{Encoder $\theta$ en el carro}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso02.png}\caption{Ruedas V}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso03.png}\caption{Base del clamp}\end{subfigure}\\[2mm]
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso04.png}\caption{Motor en su soporte}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso05.png}\caption{Encoder $x$ (polea loca)}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso06.png}\caption{Correa y clamp}\end{subfigure}\\[2mm]
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso07.png}\caption{Soportes en el perfil}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso08.png}\caption{Cubo y varilla}\end{subfigure}
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth,trim=150 80 150 80,clip]{paso09.png}\caption{Ensamble completo}\end{subfigure}
+\caption{Secuencia de ensamble generada del modelo CAD (naranja: la pieza que se coloca en ese paso; azul: encoders).}
+\label{fig:ensamble}
+\end{figure}
+
+\subsection{Electrónica y cableado}
+
+\begin{table}[H]
+\centering\small
+\caption{Conexiones a la placa Creality V4.2.2.}
+\label{tab:con}
+\begin{tabularx}{\textwidth}{@{}llY@{}}
+\toprule
+Señal & Conector (pin MCU) & Nota \\
+\midrule
+Motor del carro & X (PC2 STEP, PB9 DIR, PC3 EN) & Driver integrado a 1/16; corriente ajustada con Vref $\approx$ \SI{1}{V} ($\approx\SI{1.1}{A}$) \\
+Encoder $\theta$ A / B & BL\_T OUT (PB1) / EXP1 pin 5 (PB14) & Interrupciones externas en cada flanco (cuadratura $\times4$) \\
+Encoder $x$ A / B & J1 S (PA4) / BL\_T IN (PB0) & Interrupciones externas \\
+5~V de los encoders & BL\_T V & J1 V da 3.3~V y los encoders no arrancan \\
+Final de carrera & X- (PA5) & NC a tierra \\
+ESP32 & EXP1 pines 3, 4, 9, 10 (USART3, 5~V) & 460\,800 baud \\
+PC & micro-USB (USART1, CH340) & 115\,200 baud, telemetría CSV y comandos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dos hallazgos de la puesta en marcha cambiaron el cableado: (1) las entradas de final de carrera Y-/Z- tienen un filtro RC de \SI{10}{k\ohm} y \SI{100}{nF} ($\tau\approx\SI{1}{ms}$) que se comía pulsos del encoder al girar rápido ($\approx20^\circ$ perdidos en 10 vueltas), por lo que el encoder~$\theta$ se movió a pines sin filtro leídos por interrupción ($1.5^\circ$ en 10 vueltas); (2) el pin de 5~V del conector del sensor de filamento entrega 3.3~V, insuficiente para los encoders. Ningún pin de señal tolera 5~V; los encoders de colector abierto evitan el problema porque la placa pone el pull-up a 3.3~V.
+
+\subsection{Firmware y operación}
+
+El firmware (C++ con PlatformIO, \texttt{firmware/src/main.cpp}) reemplaza a Marlin y se carga por microSD la primera vez y después por USB. Las ganancias se generan desde el diseño (\texttt{gains.h}) y también se pueden cambiar en vivo por serie o desde el dashboard. Seguridad: paro de emergencia físico; FALLA si se activa el final de carrera, si $x$ del encoder difiere de los pasos, o si el homing recorre más de \SI{320}{mm} sin tocar el switch; BALANCE sale a LISTO (frena y regresa al centro) si $|\theta|>30^\circ$ o $|x|>\SI{90}{mm}$; el swing-up aborta si $|x|>\SI{110}{mm}$ o si no sube en \SI{20}{s}.
+
+Procedimiento de operación en la demostración: encender con el péndulo colgando, \texttt{h} (homing y centro), \texttt{e} (swing-up automático y balanceo), \texttt{w} (onda cuadrada de $\pm\SI{40}{mm}$), \texttt{d} (apagar el motor).
+
+%% ---------------------------------------------------------------- 7
+\section{Resultados experimentales}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{experimental.png}
+\caption{Datos medidos en la placa. Izquierda: tres corridas de swing-up desde colgando; $|\theta|$ baja de $180^\circ$ a menos de $20^\circ$ en \SI{2}{s} con el carro dentro de $\pm\SI{80}{mm}$. Derecha: balanceo tras el swing-up con el PID en cascada y $a_{fc}=1.5$.}
+\label{fig:exp}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Desempeño medido.}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & LQR anterior, sin FC & PID + FC ($a_{fc}=1.5$) & Objetivo \\
+\midrule
+$|\theta|_{\max}$ & $3.60^\circ$ & $2.70^\circ$ & $\le5^\circ$ \\
+$\theta$ RMS & $2.30^\circ$ & $1.66^\circ$ & --- \\
+$x$ pico a pico & \SI{111}{mm} & \SI{12}{mm} & $\le\SI{10}{mm}$ \\
+Tiempo de swing-up & \multicolumn{2}{c}{$\approx\SI{2}{s}$ (3 de 3 corridas)} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El prototipo balancea el péndulo y lo levanta solo desde la posición colgando. El ciclo límite medido con la compensación de fricción (\SI{12}{mm}) quedó cerca del objetivo, con una oscilación de \SI{2.6}{Hz}. El ajuste final ($Q$ de la sección~\ref{sec:diseno}, ganancias de la tabla~\ref{tab:pid} y $a_{fc}=1.5$) se diseñó con el modelo identificado; en simulación deja un ciclo de 9 a \SI{17}{mm} según la fricción (tabla~\ref{tab:nolineal}).
+
+%% ---------------------------------------------------------------- 8
+\section{Conclusiones}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item La identificación con los datos del swing-up dio un modelo con $R^2=0.9987$, repetible entre corridas (dispersión de $0.2\,\%$ en $\alpha$) y validado con un experimento independiente (periodo del ciclo límite dentro de $5\,\%$). El método de masas difiere en $8.5\,\%$ y el controlador es estable con ambos.
+\item El LQR discreto dio las ganancias; reescribirlo como PID en cascada permitió analizar cada lazo con lugar de raíces, ver la limitación que impone el cero de fase no mínima en $+\sqrt\alpha$ y agregar la integral que el prototipo necesita por el error de cero del encoder.
+\item El lazo digital a \SI{500}{Hz} es estable para ganancias entre $0.33$ y más de $6$ veces las nominales y para longitudes equivalentes del péndulo de \SI{39}{mm} a \SI{235}{mm}.
+\item La principal discrepancia entre modelo y prototipo es la fricción seca del pivote, que en balanceo es unas dos veces la medida en el swing-up. La compensación de fricción la reduce, pero es el parámetro que más hay que ajustar en el prototipo.
+\item Reutilizar la electrónica y la mecánica de impresoras 3D redujo el costo a dos encoders y tornillería; el uso de un motor a pasos simplificó el modelo a costa de tener que vigilar los pasos perdidos, lo que resuelve el segundo encoder.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{ogata} K. Ogata, \emph{Sistemas de control en tiempo discreto}, 2.ª ed. Prentice Hall, 1996.
+\bibitem{franklin} G. F. Franklin, J. D. Powell y M. Workman, \emph{Digital Control of Dynamic Systems}, 3.ª ed. Addison-Wesley, 1998.
+\bibitem{astrom} K. J. Åström y K. Furuta, ``Swinging up a pendulum by energy control'', \emph{Automatica}, vol. 36, núm. 2, pp. 287--295, 2000.
+\bibitem{ljung} L. Ljung, \emph{System Identification: Theory for the User}, 2.ª ed. Prentice Hall, 1999.
+\end{thebibliography}
+
+\appendix
+%% ---------------------------------------------------------------- Anexos
+\section{Programas en MATLAB}
+\label{anx:codigo}
+
+Funcionan en MATLAB (Control System Toolbox) y en GNU Octave con el paquete \texttt{control}. Se corren desde la carpeta \texttt{matlab/} en este orden: \texttt{identificacion}, \texttt{diseno\_control}, \texttt{simulacion\_nolineal}, \texttt{resultados\_exp}. Leen los datos de \texttt{data/} y guardan las figuras en \texttt{docs/reporte/fig/}.
+
+\subsection*{parametros.m}\lstinputlisting{../../matlab/parametros.m}
+\subsection*{identificacion.m}\lstinputlisting{../../matlab/identificacion.m}
+\subsection*{diseno\_control.m}\lstinputlisting{../../matlab/diseno_control.m}
+\subsection*{simulacion\_nolineal.m}\lstinputlisting{../../matlab/simulacion_nolineal.m}
+\subsection*{resultados\_exp.m}\lstinputlisting{../../matlab/resultados_exp.m}
+\subsection*{Funciones auxiliares: metricas.m, mco.m, cdif.m, ciclo.m}
+\lstinputlisting{../../matlab/metricas.m}
+\lstinputlisting{../../matlab/mco.m}
+\lstinputlisting{../../matlab/cdif.m}
+\lstinputlisting{../../matlab/ciclo.m}
+
+\section{Salida de los programas}
+{\scriptsize\verbatiminput{salida_matlab.txt}}
+
+\end{document}

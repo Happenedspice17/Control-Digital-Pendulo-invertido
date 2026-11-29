@@ -1,0 +1,44 @@
+Método 1 (masas): beta = 9.35 +- 0.67 1/m, alpha = 91.7 +- 6.6 1/s^2 (IC 95 %)
+Método 2 (swing-up), IC 95 % de la regresión:
+  swingup_1.csv (n=96): beta = 8.622 +- 0.063, alpha = 84.58 +- 0.61, gam = 0.336 +- 0.085, c = 1.63 +- 0.76, R^2 = 0.9988
+  swingup_2.csv (n=95): beta = 8.624 +- 0.070, alpha = 84.60 +- 0.69, gam = 0.345 +- 0.097, c = 1.51 +- 0.85, R^2 = 0.9985
+  swingup_3.csv (n=95): beta = 8.610 +- 0.063, alpha = 84.46 +- 0.62, gam = 0.369 +- 0.087, c = 1.22 +- 0.77, R^2 = 0.9988
+  Juntas (n=286): beta = 8.618 +- 0.037, alpha = 84.55 +- 0.36, gam = 0.350 +- 0.051, c = 1.45 +- 0.45, R^2 = 0.9987
+Entre corridas (media +- IC 95 %, n = 3):
+  beta = 8.618 +- 0.019   alpha = 84.55 +- 0.19   gam = 0.350 +- 0.043   c = 1.45 +- 0.53
+  Longitud equivalente l = 1/beta = 116.0 mm
+Balanceo LQR Q=[500 20 100 1] sin FC, medido : x p-p = 111 mm, periodo = 1.71 s
+  simulado con c = 1.41 rad/s^2: x p-p = 52 mm, periodo = 1.62 s
+  simulado con c = 3.20 rad/s^2: x p-p = 117 mm, periodo = 1.59 s
+Polos de lazo abierto: [9.017 -9.366 0 0]
+Rango de controlabilidad: 4 de 4
+LQR  Q = diag([2000 50 300 3]), R = 1, Ts = 0.002 s
+K = [-43.1707  -22.5745  -62.4139  -6.6339]
+Polos z: [0.9646+0i 0.9924+0.005079i 0.9924-0.005079i 0.9801+0i]
+|z| = [0.9646 0.9925 0.9925 0.9801]
+Polos s equivalentes (ln z / Ts): [-18.03+0i -3.784+2.559i -3.784-2.559i -10.04+0i]
+PID: Kp = 62.414, Kd = 6.634 | Kpx = 0.6917, Kix = 0.30, Kdx = 0.3617
+Lazo interno: polos [-48.04 -9.428], Kp mínimo para estabilidad = alpha/beta = 9.81
+Lazo completo (continuo): polos [-17.04+0i -10.16+0i -3.545+1.673i -3.545-1.673i -0.5942+0i]
+Digital: estable para k en [0.33, 6.00] veces la ganancia nominal
+Escalón interno (1°):  ts = 0.440 s, Mp = 0.0 %
+Escalón x_ref = 40 mm:
+  PID : ts = 5.56 s, Mp = 21.5 %, subimpulso = 6.6 %, e_ss = -0.06 mm, |theta|max = 1.73°, |a|max = 1.73 m/s^2
+  LQR : ts = 1.01 s, Mp = 1.0 %, subimpulso = 6.4 %, e_ss = -0.00 mm, |theta|max = 1.66°, |a|max = 1.73 m/s^2
+Polos z PID digital: [0.9649+0i 0.98+0i 0.993+0.003336i 0.993-0.003336i 0.9988+0i]
+|z| máx = 0.9988
+Barrido de Kix (escalón de x_ref):
+  Kix = 0.1: ts =  9.83 s, Mp =   8.2 %, polo más lento s = -0.157
+  Kix = 0.3: ts =  5.56 s, Mp =  21.5 %, polo más lento s = -0.594
+  Kix = 0.6: ts =  2.95 s, Mp =  39.4 %, polo más lento s = [-1.5+1.26i -1.5-1.26i]
+  Kix = 1.0: ts =  4.79 s, Mp =  60.9 %, polo más lento s = [-0.927+2.05i -0.927-2.05i]
+  Kix = 2.0: ts = 14.94 s, Mp = 108.5 %, polo más lento s = [-0.226+2.81i -0.226-2.81i]
+  Inestable a partir de Kix = 2.48
+Robustez: estable para beta entre 0.49 y 3.00 veces la nominal (l = 39 a 235 mm)
+Con el modelo de masas (alpha = 91.7, beta = 9.35): factor 1.09, estable = 1
+PID cascada + FC (firmware)    |x|max =  61.9 mm  |theta|max = 4.62°  e_x(t=4 s) =  -0.7 mm  ciclo p-p =  9.1 mm  sat = 0.1 %
+LQR sin integral ni FC         |x|max =  68.4 mm  |theta|max = 3.25°  e_x(t=4 s) = -12.3 mm  ciclo p-p = 32.5 mm  sat = 0.1 %
+PID + FC, fricción c = 3.2    |x|max =  63.7 mm  |theta|max = 4.69°  e_x(t=4 s) =  +0.1 mm  ciclo p-p = 17.4 mm  sat = 0.1 %
+LQR, fricción c = 3.2         |x|max =  93.8 mm  |theta|max = 4.90°  e_x(t=4 s) = -10.6 mm  ciclo p-p = 85.2 mm  sat = 0.1 %
+Balanceo PID+FC: |theta| máx = 2.70°, theta rms = 1.66°, x p-p = 12.0 mm, |a| máx = 3.1 m/s^2
+Balanceo LQR sin FC: |theta| máx = 3.60°, theta rms = 2.30°, x p-p = 111.0 mm, duración = 20.3 s
