@@ -5,12 +5,12 @@ import math
 g = 9.81
 
 # Péndulo: varilla uniforme + masa opcional en la punta
-m_var = 0.009    # kg  plumón (Al Ø8 x 400: 0.054; husillo Z ≈ 0.13)
+m_var = 0.008    # kg  plumón (pesado)
 L_var = 0.15     # m   largo total de la varilla
 a_var = -0.0265  # m   debajo del eje (+) o, si es negativo, hueco entre eje y extremo inferior.
                  #     Plumón metido 4.5 mm por arriba del cubo (tope a 31 mm del eje): -(31 - 4.5) mm
-m_tip = 0.015    # kg  cubo + 3 tornillos M3 (estimado: pésalo)
-L_tip = 0.008    # m   eje -> centro de masa del cubo
+m_tip = 0.017    # kg  cubo nuevo + 3 tornillos M3 (pesado)
+L_tip = 0.0095   # m   eje -> centro de masa del cubo (CAD: z −12..31)
 b_p   = 0.0005   # N·m·s/rad  fricción viscosa del pivote
 
 ml = m_var * (L_var / 2 - a_var) + m_tip * L_tip                  # m·l
