@@ -367,7 +367,7 @@ Interno (ángulo) & $K_p$ & \SI{62.414}{(m/s^2)/rad} \\
 Externo (posición) & $K_{px}$ & \SI{0.6917}{rad/m} \\
  & $K_{ix}$ & \SI{0.3}{rad/(m\cdot s)}, anti-windup $|\!\int\! e_x| \le \SI{0.05}{m\,s}$ \\
  & $K_{dx}$ & \SI{0.3617}{rad/(m/s)} \\
-Compensación de fricción & $a_{fc}$ & \SI{1.0}{m/s^2} si $|\omega|>\SI{0.1}{rad/s}$ \\
+Compensación de fricción & $a_{fc}$ & \SI{1.5}{m/s^2} si $|\omega|>\SI{0.1}{rad/s}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -418,7 +418,7 @@ La fricción seca del pivote, $c\operatorname{sign}\dot\theta$, es una no lineal
 \begin{equation}
 a \leftarrow a - a_{fc}\operatorname{sign}\omega \quad\text{si } |\omega|>\SI{0.1}{rad/s}, \qquad a_{fc}\approx c/\beta = 1.41/8.61 = \SI{0.16}{m/s^2}\;\text{(teórico)}.
 \end{equation}
-La zona muerta de \SI{0.1}{rad/s} evita que el ruido de $\omega$ cerca de cero haga conmutar la compensación. En la práctica se necesitó más que el valor teórico, por la fricción estática mayor y el retardo del filtro de $\omega$. Con $a_{fc}=1.5$ el ciclo medido bajó de \SI{111}{mm} a \SI{12}{mm} pico a pico, pero apareció una oscilación de \SI{2.6}{Hz} que la simulación atribuye a sobrecompensación. Con la fricción identificada, $a_{fc}=1.0$ da el ciclo más pequeño en simulación (\SI{6}{mm}); si la fricción real es la alta, conviene un valor mayor (tabla~\ref{tab:nolineal}), así que $a_{fc}$ es el último ajuste que se hace en el prototipo.
+La zona muerta de \SI{0.1}{rad/s} evita que el ruido de $\omega$ cerca de cero haga conmutar la compensación. En la práctica se necesitó más que el valor teórico, por la fricción estática mayor y el retardo del filtro de $\omega$. Con $a_{fc}=1.5$ y las ganancias anteriores, el ciclo medido bajó de \SI{111}{mm} a \SI{12}{mm} pico a pico. En simulación con las ganancias finales, $a_{fc}=1.0$ da el ciclo más pequeño si la fricción es la identificada ($c=1.41$), pero con la fricción alta que reproduce el experimento de validación ($c\approx3.2$) $a_{fc}=1.5$ es más robusto: el ciclo queda entre \SI{9}{mm} y \SI{17}{mm} pico a pico para todo ese rango, contra 6 a \SI{28}{mm} con $a_{fc}=1.0$. Se eligió $a_{fc}=1.5$.
 
 \subsection{Levantamiento por energía (swing-up)}
 \label{sec:swingup}
@@ -543,15 +543,15 @@ Como $\alpha=g\beta$, la incertidumbre del modelo conservativo es un solo númer
 Caso & $|x|_{\max}$ & $|\theta|_{\max}$ & Error de $x$ & Ciclo p-p & Saturación \\
 \midrule
 Objetivo & $\le\SI{90}{mm}$ & $\le5^\circ$ & 0 & $\le\SI{10}{mm}$ & $<1\,\%$ \\
-PID + FC, $c=1.41$ (firmware) & \SI{59.1}{mm} & $4.10^\circ$ & $-\SI{0.5}{mm}$ & \SI{6.1}{mm} & 0.1\,\% \\
+PID + FC, $c=1.41$ (firmware) & \SI{61.9}{mm} & $4.62^\circ$ & $-\SI{0.7}{mm}$ & \SI{9.1}{mm} & 0.1\,\% \\
 LQR sin FC, $c=1.41$ & \SI{68.4}{mm} & $3.25^\circ$ & $-\SI{12.3}{mm}$ & \SI{32.5}{mm} & 0.1\,\% \\
-PID + FC, $c=3.2$ & \SI{66.7}{mm} & $3.65^\circ$ & $-\SI{0.6}{mm}$ & \SI{27.8}{mm} & 0.1\,\% \\
+PID + FC, $c=3.2$ & \SI{63.7}{mm} & $4.69^\circ$ & $+\SI{0.1}{mm}$ & \SI{17.4}{mm} & 0.1\,\% \\
 LQR sin FC, $c=3.2$ & \SI{93.8}{mm} & $4.90^\circ$ & $-\SI{10.6}{mm}$ & \SI{85.2}{mm} & 0.1\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Con la fricción identificada, el diseño final cumple todos los objetivos. La integral elimina el error que el LQR deja por el error de cero de $\theta$ (\SI{12}{mm}), y la compensación de fricción reduce el ciclo límite de \SI{32.5}{mm} a \SI{6.1}{mm}. Con la fricción alta que reproduce el experimento de validación, el sistema sigue estable y dentro del recorrido, pero el ciclo sube a \SI{28}{mm}: es el punto débil del diseño y depende de ajustar $a_{fc}$ en el prototipo. La saturación de $0.1\,\%$ corresponde solo al arranque desde $2^\circ$.
+Con la fricción identificada, el diseño final cumple todos los objetivos. La integral elimina el error que el LQR deja por el error de cero de $\theta$ (\SI{12}{mm}), y la compensación de fricción ($a_{fc}=1.5$) reduce el ciclo límite de \SI{32.5}{mm} a \SI{9.1}{mm}. Con la fricción alta que reproduce el experimento de validación, el sistema sigue estable y dentro del recorrido, pero el ciclo sube a \SI{17}{mm} (contra \SI{85}{mm} del LQR sin compensación): es el punto débil del diseño y el que más depende del ajuste de $a_{fc}$ en el prototipo. La saturación de $0.1\,\%$ corresponde solo al arranque desde $2^\circ$.
 
 %% ---------------------------------------------------------------- 6
 \section{Construcción del prototipo}
@@ -700,7 +700,7 @@ Tiempo de swing-up & \multicolumn{2}{c}{$\approx\SI{2}{s}$ (3 de 3 corridas)} & 
 \end{tabular}
 \end{table}
 
-El prototipo balancea el péndulo y lo levanta solo desde la posición colgando. El ciclo límite medido con la compensación de fricción (\SI{12}{mm}) quedó cerca del objetivo, con una oscilación de \SI{2.6}{Hz} por sobrecompensación; el ajuste final ($Q$ de la sección~\ref{sec:diseno} y $a_{fc}=1.0$) se diseñó con el modelo identificado para reducirlo, y en simulación baja el ciclo a \SI{6}{mm} (tabla~\ref{tab:nolineal}).
+El prototipo balancea el péndulo y lo levanta solo desde la posición colgando. El ciclo límite medido con la compensación de fricción (\SI{12}{mm}) quedó cerca del objetivo, con una oscilación de \SI{2.6}{Hz}. El ajuste final ($Q$ de la sección~\ref{sec:diseno}, ganancias de la tabla~\ref{tab:pid} y $a_{fc}=1.5$) se diseñó con el modelo identificado; en simulación deja un ciclo de 9 a \SI{17}{mm} según la fricción (tabla~\ref{tab:nolineal}).
 
 %% ---------------------------------------------------------------- 8
 \section{Conclusiones}

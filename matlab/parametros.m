@@ -30,7 +30,7 @@ x_lim = 0.09;     % m   límite por software (recorrido útil 259.4 mm)
 enc_cpr = 4*600;  % cuentas/vuelta (cuadratura x4)
 N_vel = 5;        % ventana de la derivada de theta (muestras)
 tau_w = 0.004;    % s   filtro de omega
-fc_a  = 1.0;      % m/s^2 compensación de fricción seca
+fc_a  = 1.5;      % m/s^2 compensación de fricción seca
 fc_wd = 0.1;      % rad/s
 
 %% Control
