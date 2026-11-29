@@ -155,7 +155,7 @@ module hw_correa(x1, x2) {
     caja(x1, x2, yb-3, yb+3, zb-0.6, zb+0.6);
     caja(x1, x2, yb-3, yb+3, zpol-rp-0.6, zpol-rp+0.6);
 }
-module hw_varilla(c, ang) translate([c, yc+14.4, zp]) rotate([0,ang,0]) translate([0,0,-12]) cylinder(d=d_var, h=400);
+module hw_varilla(c, ang) translate([c, yc+14.4, zp]) rotate([0,ang,0]) translate([0,0,26.5]) cylinder(d=d_var, h=150);   // plumón 150 mm, 4.5 mm dentro del cubo
 
 // Tornillo Allen a lo largo de y: cabeza apoyada en ya, cuerpo hacia s (+1/-1)
 module tor_y(m, L, x, ya, z, s, hh=0) {
@@ -255,7 +255,7 @@ if (parte=="base_clamp")        translate([0,0,48]) base_clamp();
 if (parte=="clamp_correa")      clamp_correa();
 if (parte=="cubo")              rotate([90,0,0]) cubo();
 if (parte=="polea_gt2")         polea_gt2();
-if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) soporte_motor();
+if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) mirror([1,0,0]) soporte_motor();   // espejado como en fijo()
 if (parte=="soporte_encoder_x") rotate([-90,0,0]) translate([0,-yp,0]) soporte_encoder_x();
 if (parte=="pata")              translate([0,0,-z_mesa]) pata();
 if (parte=="pata_home")         translate([0,0,-z_mesa]) pata(true, xpm);

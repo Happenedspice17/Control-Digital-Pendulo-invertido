@@ -25,7 +25,7 @@ alpha, beta, gam = 84.46, 8.61, 0.349
 T_c = 1.41 * J    # N·m  Coulomb identificado (1.41 rad/s²)
 b_su = 2e-5       # N·m·s/rad  viscosa
 # T_c ≈ 0.35 mN·m reproduce el ciclo límite medido (±55 mm, 1.75 s); se compensa con FC_A
-fc_a = 1.0         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
+fc_a = 1.5         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
 fc_wd = 0.1        # rad/s
 
 # Implementación digital
