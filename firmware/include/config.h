@@ -65,6 +65,7 @@
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s
+#define HOMING_MAX    0.55f      // m, si avanza esto sin tocar el switch -> FALLA
 #define X_SWITCH_IZQ  -0.25f     // m, posición del switch izq. respecto al centro
 
 // ---- Referencia tipo demo MathWorks ----

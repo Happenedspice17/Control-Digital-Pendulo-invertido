@@ -42,6 +42,7 @@ static Estado est = INACTIVO;
 static bool conCero = false, ondaCuad = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 static uint8_t fHoming = 0;
+static float xHoming = 0;
 static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
@@ -209,6 +210,7 @@ void control() {
       if (ld) { cambiar(FALLA); break; }
       if (fHoming == 0) {
         v = -V_HOMING;
+        if (fabsf(posPasos / PASOS_M - xHoming) > HOMING_MAX) { ser.println("# homing: recorrió HOMING_MAX sin tocar el switch (¿MOTOR_SIGNO?)"); cambiar(FALLA); break; }
         if (li) { v = 0; fijarPos(X_SWITCH_IZQ); fHoming = 1; }
       } else {
         v = x < 0 ? V_HOMING : 0;
@@ -297,7 +299,8 @@ void comando(char *l, Puerto &p) {
   switch (l[0]) {
     case 'h':
       if (!USAR_HOMING) { ser.println("# homing desactivado"); break; }
-      fHoming = 0; motor(true); cambiar(HOMING); break;
+      if (limIzq()) { ser.println("# switch ya activo: aleja el carro o revisa que esté en C + NC"); break; }
+      fHoming = 0; xHoming = posPasos / PASOS_M; motor(true); cambiar(HOMING); break;
     case 'z': fijarPos(0); conCero = true; ser.println("# x = 0"); break;
     case 'e':
       if (!conCero) { ser.println("# primero h o z"); break; }
