@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795991051.6738548,
-    "seen": 1795991052.3533084,
-    "ast_hash": "c0e82ced35685123a092ea3d1651e87a",
+    "mtime": 1795991702.9438446,
+    "seen": 1795991704.7552743,
+    "ast_hash": "a1840ecfe16cd3a7a0bff4c7ce9b96da",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
