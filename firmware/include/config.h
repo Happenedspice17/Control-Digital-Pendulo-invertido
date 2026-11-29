@@ -73,13 +73,13 @@
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
 #define SU_KE         3.0f       // ganancia sobre la energía
 #define SU_E0         30.0f      // 1/s², energía extra abajo (baja lineal a 0 arriba): la fricción del pivote se come ~15 por medio columpio
-#define SU_AMAX       3.0f       // m/s^2, aceleración máx. para bombear
-#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
-#define SU_KV         2.0f       // 1/s, amortiguador del carro
+#define SU_AMAX       4.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         4.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
-#define SU_TV         0.3f       // s
+#define SU_CAP        0.12f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
+#define SU_TV         0.0f       // s
 #define SU_XMAX       0.14f      // m: si se pasa, aborta (riel ±0.194, frena en 12 mm)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
