@@ -27,7 +27,7 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - La revisión encoder contra pasos ya no se hace con el motor apagado (mover el carro a mano daba FALLA); `e` y `h` igualan los pasos al encoder antes de arrancar.
 - Señal de los conectores de 2 pines: viéndolos de frente, la derecha es S y la izquierda G.
 - B del encoder x: el esquemático de la 4.2.2 muestra `BL_T` (J8) como 1 OUT = PB1, 2 G, 3 IN = PB0, 4 5 V, 5 G, directos al MCU. Los nombres son desde el BLTouch, así que estaban al revés de lo que suponíamos: con el cable en OUT el firmware leía PB0, y con el cable en IN leía PB1. Queda en IN con `PIN_ENCX_B PB0`.
-- Filtro de `Y-` y `Z-` (encoder θ): 10 kΩ en serie + **100 nF** (C12 y C13) → τ ≈ 1–2 ms, se comía las cuentas al girar rápido (12° leídos en un cuarto de vuelta). Hay que quitar C12 y C13. `X-` (switch) conserva C11. El runout (PA4, encoder x A) no tiene capacitor.
+- Filtro de `Y-` y `Z-` (encoder θ): 10 kΩ en serie + **100 nF** (C12 y C13) → τ ≈ 1–2 ms, se comía las cuentas al girar rápido (12° leídos en un cuarto de vuelta). Con las 5 vueltas rápidas se corrieron ~20°. C12 y C13 son difíciles de alcanzar con cautín, así que el encoder θ pasa a interrupciones (`TH_EXTI 1`) en `BL_T` OUT (PB1) y `EXP1` pin 5 (PB14), directos al MCU; TB y TH no sirven (4.7 kΩ + 10 µF). `X-` (switch) conserva C11. El runout (PA4, encoder x A) no tiene capacitor.
 
 ### Un solo final de carrera
 - El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.
@@ -123,6 +123,6 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - [x] Los dos encoders cuentan con 5 V de `BL_T` V.
 - [x] Compilar el firmware (`pio run`).
 - [x] `x_enc` contra `x_pasos`: coinciden tras el homing (±0.4 mm).
-- [ ] Quitar C12 y C13, y repetir la prueba de 5 vueltas rápidas del encoder θ.
+- [ ] Encoder θ a `BL_T` OUT + `EXP1` pin 5 (`TH_EXTI 1`) y repetir la prueba de 5 vueltas rápidas.
 - [ ] Signo de θ con la varilla montada.
 - [ ] Masa y largo de la varilla → `python/parametros.py` → ganancias.

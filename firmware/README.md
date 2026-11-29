@@ -14,8 +14,9 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | Función | Conector placa | Pin MCU | Nota |
 |---|---|---|---|
 | Motor carro | **X** | PC2 STEP / PB9 DIR / PC3 EN | Driver integrado, 1/16 µpaso |
-| Encoder θ A | **Y-** (señal) | PA6 — TIM3_CH1 | Contador en cuadratura por hardware |
-| Encoder θ B | **Z-** (señal) | PA7 — TIM3_CH2 | |
+| Encoder θ A | **BL_T** OUT | PB1 — EXTI | `TH_EXTI 1` (por defecto): sin filtro RC |
+| Encoder θ B | **EXP1** pin 5 | PB14 — EXTI | |
+| *(alternativa)* Encoder θ A / B | **Y-** / **Z-** (señal) | PA6 / PA7 — TIM3 | `TH_EXTI 0`, solo si quitas C12 y C13 |
 | Encoder x A | **J1** S (3 pines, atrás `VGS`) | PA4 — EXTI | Cuadratura x4 por interrupciones |
 | Encoder x B | **BL_T** IN | PB0 — EXTI | En `BL_T`: IN = PB0, OUT = PB1 (nombres desde el BLTouch) |
 | V+ de los 2 encoders | **BL_T** V (5 V) | — | `J1` V da 3.3 V: no alcanza |
@@ -40,6 +41,7 @@ Según el esquemático, `X-`, `Y-` y `Z-` tienen pull-up de 10 kΩ, 10 kΩ en se
 | `USAR_ENC_X` | 1 | x sale del encoder x. Si difiere de los pasos en más de `X_DESVIO` (5 mm) → FALLA. 0 = x por pasos |
 | `ENCX_DIENTES` | 20 | Dientes de la polea del encoder x |
 | `ENCX_SIGNO` / `ENC_SIGNO` | 1 | Invertir si el encoder cuenta al revés |
+| `TH_EXTI` | 1 | Encoder θ por interrupciones en PB1/PB14 (sin el filtro de `Y-`/`Z-`). 0 = TIM3 en PA6/PA7 |
 | `USAR_LIM_DER` | 0 | 1 solo si conectas el switch derecho (sin switch, la entrada flota y se lee activa) |
 
 ## Compilar y cargar

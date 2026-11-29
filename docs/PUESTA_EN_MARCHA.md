@@ -94,7 +94,7 @@ Si sale al revés, el switch sigue cableado a NO: pásalo a **C + NC**.
 - [ ] Gira el eje un cuarto de vuelta a mano → `th` cambia unos 90°.
 - [ ] Da 10 vueltas y regresa al punto de inicio → `th` vuelve al mismo valor (±1°).
 
-Si se pierden cuentas (por ejemplo, un cuarto de vuelta lee 12°), es el filtro de los conectores: `Y-` y `Z-` tienen 10 kΩ en serie y un capacitor de 100 nF (**C12** y **C13**) que se come los pulsos rápidos. Desuelda C12 y C13; no toques C11, que es el del switch.
+Si se pierden cuentas (por ejemplo, un cuarto de vuelta lee 12°), es el filtro de los conectores: `Y-` y `Z-` tienen 10 kΩ en serie y un capacitor de 100 nF (**C12** y **C13**) que se come los pulsos rápidos. Por eso el firmware usa por defecto `TH_EXTI 1`: el encoder θ va a `BL_T` OUT (PB1) y `EXP1` pin 5 (PB14), sin filtro. Si prefieres `Y-`/`Z-`, desuelda C12 y C13 (no C11, el del switch) y pon `TH_EXTI 0`.
 
 ### 8.3 Encoder x (carro a mano, motor apagado)
 - [ ] `z` (x = 0 aquí). Empuja el carro 100 mm medidos con regla hacia el encoder x → `x_enc` ≈ +0.100.

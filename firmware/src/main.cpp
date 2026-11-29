@@ -94,7 +94,31 @@ void isrPaso() {
 
 void isrCtl() { tickCtl = true; }
 
+static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+
+#if TH_EXTI
+volatile int32_t encTh = 0;
+static uint8_t abT = 0;
+void isrTh() {
+  abT = ((abT << 2) | (digitalReadFast(PN_TH_A) << 1) | digitalReadFast(PN_TH_B)) & 0xF;
+  encTh += QUAD[abT];
+}
+#define PIN_THA_LEER PIN_TH_A
+#define PIN_THB_LEER PIN_TH_B
+#else
+#define PIN_THA_LEER PIN_ENC_A
+#define PIN_THB_LEER PIN_ENC_B
+#endif
+
 void encInit() {
+#if TH_EXTI
+  pinMode(PIN_TH_A, INPUT_PULLUP);
+  pinMode(PIN_TH_B, INPUT_PULLUP);
+  abT = (digitalReadFast(PN_TH_A) << 1) | digitalReadFast(PN_TH_B);
+  attachInterrupt(digitalPinToInterrupt(PIN_TH_A), isrTh, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_TH_B), isrTh, CHANGE);
+  return;
+#endif
   __HAL_RCC_TIM3_CLK_ENABLE();
   pinMode(PIN_ENC_A, INPUT_PULLUP);
   pinMode(PIN_ENC_B, INPUT_PULLUP);
@@ -108,15 +132,20 @@ void encInit() {
 }
 
 int32_t encLeer() {
+#if TH_EXTI
+  static int32_t ult = 0;
+  int32_t c = encTh;
+  encTot += c - ult;
+#else
   static uint16_t ult = 0;
   uint16_t c = TIM3->CNT;
   encTot += (int16_t)(c - ult);
+#endif
   ult = c;
   return ENC_SIGNO * encTot;
 }
 
 // Cuadratura x4 por software (no quedan timers libres con pines accesibles)
-static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 static uint8_t abX = 0;
 
 volatile uint32_t nIrqA = 0, nIrqB = 0;
@@ -352,8 +381,8 @@ void comando(char *l, Puerto &p) {
       if (est != LISTO) { ser.println("# primero h (o z y e)"); break; }
       xObj = x + atof(l + 1) / 1000; jog = true; break;
     case 'p':
-      ser.print("# pines: thA="); ser.print(digitalRead(PIN_ENC_A));
-      ser.print(" thB="); ser.print(digitalRead(PIN_ENC_B));
+      ser.print("# pines: thA="); ser.print(digitalRead(PIN_THA_LEER));
+      ser.print(" thB="); ser.print(digitalRead(PIN_THB_LEER));
       ser.print(" xA="); ser.print(digitalRead(PIN_ENCX_A));
       ser.print(" xB="); ser.print(digitalRead(PIN_ENCX_B));
       ser.print(" irqA="); ser.print(nIrqA);

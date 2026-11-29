@@ -99,8 +99,8 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | NEMA 17 | 4 hilos (2 bobinas) | X | — |
 | Encoder | Rojo (Vcc) | BL_T V, 5 V (unido con el encoder x) | — |
 | Encoder | Negro (GND) | J1 G (unido con el encoder x) | — |
-| Encoder | Blanco (A) | Y-STOP señal | PA6 |
-| Encoder | Verde (B) | Z-STOP señal | PA7 |
+| Encoder | Blanco (A) | BL_T OUT (`TH_EXTI 1`) · Y-STOP señal (`TH_EXTI 0`) | PB1 · PA6 |
+| Encoder | Verde (B) | EXP1 pin 5 (`TH_EXTI 1`) · Z-STOP señal (`TH_EXTI 0`) | PB14 · PA7 |
 | Encoder | Malla | GND placa | — |
 | Encoder x | Rojo (Vcc) | BL_T V (unido con el encoder θ) | — |
 | Encoder x | Negro (GND) | J1 G | — |

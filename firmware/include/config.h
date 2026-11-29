@@ -10,7 +10,7 @@
 #define PIN_ENC_A     PA6        // Y_STOP  -> TIM3_CH1
 #define PIN_ENC_B     PA7        // Z_STOP  -> TIM3_CH2
 #define PIN_LIM_IZQ   PA5        // X_STOP
-#define PIN_LIM_DER   PB1        // BL_T OUT (pin 1 de J8)
+#define PIN_LIM_DER   PB1        // BL_T OUT (pin 1 de J8); con TH_EXTI 1 lo usa el encoder θ
 #define USAR_LIM_DER  0          // 1 si conectas el switch derecho (sin él, la entrada flota = activa)
 #define LIM_ACTIVO    HIGH       // switch NC a GND: presionado/cable roto = HIGH
 
@@ -38,6 +38,12 @@
 #define ENC_PPR       600        // E38S6G5-600B-G24N
 #define ENC_CPR       (4 * ENC_PPR)
 #define ENC_SIGNO     1          // invertir si theta crece al inclinar hacia -x
+#define TH_EXTI       1          // 1: θ por interrupciones en PB1 (BL_T OUT) y PB14 (EXP1 pin 5), sin el filtro RC
+                                 // 0: θ por TIM3 en Y-/Z- (PA6/PA7): requiere quitar C12 y C13
+#define PIN_TH_A      PB1
+#define PIN_TH_B      PB14
+#define PN_TH_A       PB_1
+#define PN_TH_B       PB_14
 
 // ---- Encoder x (es la polea loca: GT2 en su eje) ----
 #define USAR_ENC_X    1          // 0 = x por pasos del motor

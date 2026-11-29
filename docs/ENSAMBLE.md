@@ -226,7 +226,7 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 | Motor | `X` |
 | Rojos (+5 V) de los **dos** encoders, unidos | `BL_T` V (5 V). **No** a `J1` V: da 3.3 V |
 | Negros (0 V) de los **dos** encoders, unidos | `J1` G (3 pines junto a `X-`; atrás dice `V G S`) |
-| Encoder θ: A / B / malla | `Y-` S / `Z-` S / `Z-` G |
+| Encoder θ: A / B / malla | `BL_T` OUT / `EXP1` pin 5 / `EXP1` pin 9. Con `TH_EXTI 0` (C12 y C13 quitados): `Y-` S / `Z-` S / `Z-` G |
 | Encoder x: A / B / malla | `J1` S / `BL_T` IN / `BL_T` G |
 | Switch izquierdo | `X-` |
 | ESP32: VIN / GND / RX2 / TX2 | `EXP1` pin 10 / 9 / 3 / 4 |
