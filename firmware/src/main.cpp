@@ -300,7 +300,7 @@ void control() {
         cambiar(LISTO);
         break;
       }
-      float E = 0.5f * w * w + ALPHA_P * (cosf(th) - 1) - SU_E0;
+      float E = 0.5f * w * w + ALPHA_P * (cosf(th) - 1) - SU_E0 * fabsf(th) / PI;   // extra solo por la fricción que falta recorrer: 0 arriba
       if (fabsf(w) > SU_WMIN) sgSu = w * cosf(th) >= 0 ? 1.0f : -1.0f;   // histéresis: con ω≈0 el ruido no cambia el signo
       a = constrain(SU_KE * E * sgSu, -SU_AMAX, SU_AMAX) - SU_KX * x - SU_KV * v;
       a = constrain(a, -A_MAX, A_MAX);
