@@ -153,14 +153,42 @@ ylim([-3 3]);
 ylabel('a [m/s^2]'); xlabel('t [s]'); grid on;
 guardar('escalon_x');
 
-%% 7. Robustez: polos del lazo digital PID con alpha y beta fuera de lo nominal
-fprintf('\nRobustez (|z| máx del lazo PID digital):\n');
-for fa = [0.8 1 1.2]
-    for fb = [0.8 1 1.2]
-        Ar = [0 1 0 0; 0 0 0 0; 0 0 0 1; 0 0 fa*alpha -gam];
-        Br = [0; 1; 0; -fb*beta];
-        sr = c2d(ss(Ar, Br, eye(4), zeros(4,1)), Ts, 'zoh');
-        Ar2 = [sr.A + sr.B*(Fx + [KI*Ts 0 0 0]), sr.B*KI; [Ts 0 0 0], 1];
-        fprintf('  alpha x%.1f, beta x%.1f : %.4f\n', fa, fb, max(abs(eig(Ar2))));
+%% 6c. Elección de Kix: lugar de raíces respecto a la ganancia integral
+kis = linspace(0, 3, 301);  Pk = zeros(5, numel(kis));
+fprintf('\nBarrido de Kix (escalón de x_ref):\n');
+for i = 1:numel(kis)
+    KIi = Kp*kis(i);
+    Ai  = [Ad + Bd*(Fx + [KIi*Ts 0 0 0]), Bd*KIi;  [Ts 0 0 0], 1];
+    Pk(:,i) = eig(Ai);
+    if any(abs(kis(i) - [0.1 0.3 0.6 1 2]) < 1e-9)
+        Bi = [-Bd*(Kp*Kpx + KIi*Ts); -Ts];
+        [yk, tk] = step(ss(Ai, Bi, [1 0 0 0 0], 0, Ts), 15);  mk = metricas(tk, yk(:), 1);
+        fprintf('  Kix = %.1f: ts = %5.2f s, Mp = %5.1f %%, polo más lento s = %s\n', ...
+                kis(i), mk(1), mk(2), mat2str((log(Pk(abs(Pk(:,i)) == max(abs(Pk(:,i))), i))/Ts).', 3));
     end
 end
+fprintf('  Inestable a partir de Kix = %.2f\n', kis(find(max(abs(Pk)) > 1, 1)));
+Sk = log(Pk)/Ts;
+nueva();
+plot(real(Sk(:)), imag(Sk(:)), 'b.', 'MarkerSize', 4); hold on;
+sk = log(eig(Acl))/Ts;
+plot(real(sk), imag(sk), 'rs', 'MarkerSize', 10, 'LineWidth', 2);
+plot([0 0], [-4 4], 'k:');
+xlim([-6 1]); ylim([-4 4]); grid on;
+xlabel('Re s = Re(ln z)/T_s'); ylabel('Im s');
+title(sprintf('Lugar de raíces respecto a K_{ix} (0 a 3), polos del lazo digital;  K_{ix} = %.1f', Kix));
+guardar('rlocus_ki');
+
+%% 7. Robustez: el lazo digital PID con otra longitud equivalente del péndulo
+% En un péndulo rígido alpha = g*beta, así que la incertidumbre es una sola: l = 1/beta
+fb = linspace(0.2, 3, 561);  rho = zeros(size(fb));
+for i = 1:numel(fb)
+    Ar = [0 1 0 0; 0 0 0 0; 0 0 0 1; 0 0 fb(i)*alpha -gam];
+    sr = c2d(ss(Ar, [0; 1; 0; -fb(i)*beta], eye(4), zeros(4,1)), Ts, 'zoh');
+    rho(i) = max(abs(eig([sr.A + sr.B*(Fx + [KI*Ts 0 0 0]), sr.B*KI; [Ts 0 0 0], 1])));
+end
+ok = fb(rho < 1);
+fprintf('\nRobustez: estable para beta entre %.2f y %.2f veces la nominal (l = %.0f a %.0f mm)\n', ...
+        min(ok), max(ok), 1000/(max(ok)*beta), 1000/(min(ok)*beta));
+fprintf('Con el modelo de masas (alpha = %.1f, beta = %.2f): factor %.2f, estable = %d\n', ...
+        alpha_m, beta_m, beta_m/beta, interp1(fb, double(rho < 1), beta_m/beta, 'nearest'));

@@ -16,14 +16,15 @@ sd = c2d(ss(A, B, eye(4), zeros(4,1)), Ts, 'zoh');
 K  = dlqr(sd.A, sd.B, diag(Q), R);  K = K(:).';
 Kp = -K(3); Kd = -K(4); Kpx = K(1)/K(3); Kdx = K(2)/K(3);
 
-f = @(s, u) [s(2); u; s(4); alpha*sin(s(3)) - beta*cos(s(3))*u - gam*s(4) - c_s*tanh(s(4)/0.01)];
 T_fin = 2*ref_T;  n = round(T_fin/Ts);  sub = 10;  h = Ts/sub;
 q  = 2*pi/enc_cpr;  lp = Ts/(Ts + tau_w);
 th_off = 0.5*pi/180;                       % error de calibración del cero de theta
-casos = {'PID cascada + FC (firmware)', 'LQR sin integral ni FC'};
-L = cell(1, 2);
+casos = {'PID cascada + FC (firmware)', 'LQR sin integral ni FC', 'PID + FC, fricción c = 3.2', 'LQR, fricción c = 3.2'};
+ctrl  = [1 2 1 2];  cf = [c_s c_s 3.2 3.2];
+L = cell(1, 4);
 
-for c = 1:2
+for c = 1:4
+    f = @(s, u) [s(2); u; s(4); alpha*sin(s(3)) - beta*cos(s(3))*u - gam*s(4) - cf(c)*tanh(s(4)/0.01)];
     s = [0; 0; 2*pi/180; 0];  hist = zeros(1, N_vel+1);  w = 0;  I = 0;  v = 0;
     lg = zeros(n, 5);
     for k = 1:n
@@ -33,7 +34,7 @@ for c = 1:2
         hist = [hist(2:end) thq];
         w    = w + lp*((hist(end) - hist(1))/(N_vel*Ts) - w);
         ex   = min(max(s(1) - xr, -0.10), 0.10);
-        if c == 1
+        if ctrl(c) == 1
             I = min(max(I + ex*Ts, -I_max), I_max);
             u = Kp*(thq + (Kpx*ex + Ki_x*I + Kdx*v)) + Kd*w;
             if abs(w) > fc_wd, u = u - fc_a*sign(w); end
