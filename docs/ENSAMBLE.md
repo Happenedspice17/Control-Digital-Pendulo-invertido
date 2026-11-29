@@ -224,8 +224,8 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 | Qué | Conector |
 |---|---|
 | Motor | `X` |
-| Rojos (+5 V) de los **dos** encoders, unidos | `J1` V (3 pines junto a `X-`; atrás dice `V G S`) |
-| Negros (0 V) de los **dos** encoders, unidos | `J1` G |
+| Rojos (+5 V) de los **dos** encoders, unidos | `BL_T` V (5 V). **No** a `J1` V: da 3.3 V |
+| Negros (0 V) de los **dos** encoders, unidos | `J1` G (3 pines junto a `X-`; atrás dice `V G S`) |
 | Encoder θ: A / B / malla | `Y-` S / `Z-` S / `Z-` G |
 | Encoder x: A / B / malla | `J1` S / `BL_T` OUT / `BL_T` G |
 | Switch izquierdo | `X-` |

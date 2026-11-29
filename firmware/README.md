@@ -18,7 +18,8 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | Encoder θ B | **Z-** (señal) | PA7 — TIM3_CH2 | |
 | Encoder x A | **J1** S (3 pines, atrás `VGS`) | PA4 — EXTI | Cuadratura x4 por interrupciones |
 | Encoder x B | **BL_T** OUT | PB0 — EXTI | PB0 no tolera 5 V |
-| V+ / GND de los 2 encoders | **J1** V / G (rojos y negros unidos) | — | Encoders NPN colector abierto |
+| V+ de los 2 encoders | **BL_T** V (5 V) | — | `J1` V da 3.3 V: no alcanza |
+| GND de los 2 encoders | **J1** G | — | Encoders NPN colector abierto |
 | Final de carrera izq. | **X-** | PA5 | Switch NC a GND. Homing |
 | Final de carrera der. *(opcional)* | **BL_T** IN | PB1 | Solo con `USAR_LIM_DER 1` |
 | Hotend / cama / fan | — | PA1 / PA2 / PA0 | Forzados a LOW |

@@ -97,12 +97,12 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Dispositivo | Cable | Conector placa | Pin |
 |---|---|---|---|
 | NEMA 17 | 4 hilos (2 bobinas) | X | — |
-| Encoder | Rojo (Vcc) | J1 V (unido con el encoder x) | — |
+| Encoder | Rojo (Vcc) | BL_T V, 5 V (unido con el encoder x) | — |
 | Encoder | Negro (GND) | J1 G (unido con el encoder x) | — |
 | Encoder | Blanco (A) | Y-STOP señal | PA6 |
 | Encoder | Verde (B) | Z-STOP señal | PA7 |
 | Encoder | Malla | GND placa | — |
-| Encoder x | Rojo (Vcc) | J1 V (3 pines junto a X-; atrás dice VGS) | — |
+| Encoder x | Rojo (Vcc) | BL_T V (unido con el encoder θ) | — |
 | Encoder x | Negro (GND) | J1 G | — |
 | Encoder x | Blanco (A) | J1 S | PA4 |
 | Encoder x | Verde (B) | BLTouch servo | PB0 |
@@ -111,7 +111,7 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Switch der. | *(opcional)* NC + COM | BLTouch IN + GND | PB1 — `USAR_LIM_DER 1` |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
 
-Los rojos y los negros de los dos encoders se unen (soldados a un hilo corto, con termofit) y van a J1 V y J1 G. En `BL_T` (G V IN G OUT) solo van OUT → B del encoder x y G → su malla; IN + G quedan para el switch derecho si algún día lo pones.
+Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen y van a `J1` G. **`J1` V da 3.3 V, no 5 V: no sirve para los encoders.** En `BL_T` (G V IN G OUT) van V → rojos, OUT → B del encoder x y G → su malla; IN + G quedan para el switch derecho si algún día lo pones.
 
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
