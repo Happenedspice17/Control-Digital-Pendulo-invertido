@@ -6,3 +6,7 @@ __pycache__/
 esp32/include/pagina.h
 graphify-out/cache/
 python/swingup.png
+docs/reporte/*.aux
+docs/reporte/*.log
+docs/reporte/*.out
+docs/reporte/*.toc
