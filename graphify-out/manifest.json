@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795990461.7918844,
-    "seen": 1795990462.3999467,
-    "ast_hash": "26ad09bf47ac7fec8728c7c760fcbb7e",
+    "mtime": 1795990693.722727,
+    "seen": 1795990698.2527497,
+    "ast_hash": "32aad5ee86eb24edf701a179da6c89e7",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795988218.5982685,
-    "seen": 1795989764.5864296,
-    "ast_hash": "1b16c95baecb90a2691c85f5863f0da0",
+    "mtime": 1795990693.7196093,
+    "seen": 1795990698.2527535,
+    "ast_hash": "7e9d60c792427a3f48e7291b9ad0b561",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {

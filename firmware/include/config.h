@@ -72,6 +72,7 @@
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
 #define SU_KE         3.0f       // ganancia sobre la energía
+#define SU_E0         15.0f      // 1/s², energía extra objetivo: la fricción del pivote se come ~15 por medio columpio
 #define SU_AMAX       3.0f       // m/s^2, aceleración máx. para bombear
 #define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
 #define SU_KV         2.0f       // 1/s, amortiguador del carro

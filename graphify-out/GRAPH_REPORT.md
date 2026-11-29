@@ -1,10 +1,10 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
 
 ## Corpus Check
-- 31 files · ~23,219 words
+- 40 files · ~38,776 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 22 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
-- WARNING: 22 of 64 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 23 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
+- WARNING: 23 of 85 files seen (27%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 260 nodes · 319 edges · 25 communities (19 shown, 6 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `925c62c9`
+- Built from commit: `17378b26`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -55,10 +55,10 @@
 10. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `comando()` --references--> `Puerto`  [EXTRACTED]
-  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
 - `cambiar()` --references--> `Estado`  [EXTRACTED]
   firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 8 → community 0_
+- `comando()` --references--> `Puerto`  [EXTRACTED]
+  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
 
 ## Import Cycles
 - None detected.
@@ -142,7 +142,7 @@ Cohesion: 0.11
 Nodes (19): 10. Después, 1. Qué necesitas, 2. Instalar el software, 3. Bajar el código, 4. Abrir y compilar el firmware, 5. Revisar la placa antes de conectar nada, 6. Cargar el firmware con la microSD, 7. Primer contacto (+11 more)
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `BALANCE`, `FALLA`, `HOMING`, `INACTIVO`, `LISTO` (+5 more)
+- **10 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+5 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 169 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -151,7 +151,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Manual de ensamble` connect `Manual de ensamble` to `BOM_opciones.md`?**
   _High betweenness centrality (0.070) - this node is a cross-community bridge._
-- **What connects `BALANCE`, `FALLA`, `HOMING` to the rest of the system?**
+- **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
   _Cohesion score 0.12834224598930483 - nodes in this community are weakly interconnected._
