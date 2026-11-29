@@ -20,6 +20,8 @@ enc_l    = 36.5;
 enc_eje  = 13;      // largo de eje sobre el escalón
 mot_l    = 48;      // LDO Speedy Power 42STH48
 d_var    = 8;       // varilla del péndulo
+l_m5     = 40;      // tornillos de las ruedas (M5×40: la punta sale 13 mm por delante de la tuerca)
+yv       = 20.4;    // centro de la varilla en el cubo (libra las puntas de los M5×40 al girar)
 dientes  = 20;      // polea GT2 del encoder x (impresa o del Chiron)
 holg     = 0.2;
 
@@ -78,14 +80,13 @@ module clamp_correa() {   // z=0 apoya sobre el lomo de la correa
 // Origen = eje del encoder; y local 0 = cara trasera del cubo.
 module cubo() {
     ye = enc_eje + 5 - (yc - y0);      // largo de eje dentro del cubo
-    yv = 14.4;                          // centro de la varilla
     difference() {
-        caja(-9, 9, 0, 24, -12, 31);           // alto 31: libra las tuercas de las ruedas al girar
+        caja(-9, 9, 0, yv+9.6, -12, 31);       // alto 31: libra las tuercas de las ruedas al girar
         cil_y(6+holg, -1, ye+0.5);
         caja(-0.6, 0.6, -1, ye+0.5, -13, 0);                   // ranura del eje
         translate([0, yv, -13]) cylinder(d=d_var+holg, h=45);   // varilla
-        caja(-0.6, 0.6, yv, 25, -13, 32);                        // ranura de la varilla
-        for (p=[[ye/2,-8],[21.5,-6],[21.5,24]]) {               // [y, z] tornillos M3
+        caja(-0.6, 0.6, yv, yv+11, -13, 32);                     // ranura de la varilla
+        for (p=[[ye/2,-8],[yv+7.1,-6],[yv+7.1,24]]) {               // [y, z] tornillos M3
             translate([-10, p[0], p[1]]) rotate([0,90,0]) cylinder(d=3.4, h=20);
             translate([6.6, p[0], p[1]]) rotate([0,90,0]) cylinder(d=6.6, h=3, $fn=6);
         }
@@ -155,7 +156,7 @@ module hw_correa(x1, x2) {
     caja(x1, x2, yb-3, yb+3, zb-0.6, zb+0.6);
     caja(x1, x2, yb-3, yb+3, zpol-rp-0.6, zpol-rp+0.6);
 }
-module hw_varilla(c, ang) translate([c, yc+14.4, zp]) rotate([0,ang,0]) translate([0,0,26.5]) cylinder(d=d_var, h=150);   // plumón 150 mm, 4.5 mm dentro del cubo
+module hw_varilla(c, ang) translate([c, yc+yv, zp]) rotate([0,ang,0]) translate([0,0,26.5]) cylinder(d=d_var, h=150);   // plumón 150 mm, 4.5 mm dentro del cubo
 
 // Tornillo Allen a lo largo de y: cabeza apoyada en ya, cuerpo hacia s (+1/-1)
 module tor_y(m, L, x, ya, z, s, hh=0) {
@@ -168,7 +169,7 @@ module enc_tornillos(yw, z, x=0) for (a=[90,210,330]) tor_y(3, 10, x+15*cos(a), 
 
 module hw_tornillos_carro() {
     for (x=[-30,30], z=[-zr,zr]) {
-        tor_y(5, 30, x, -perfil/2-a_rueda/2, z, 1, 2.75);              // M5x30 cabeza botón desde atrás
+        tor_y(5, l_m5, x, -perfil/2-a_rueda/2, z, 1, 2.75);            // M5 cabeza botón desde atrás, al ras de la rueda
         difference() { cil_y(8, -perfil/2+a_rueda/2, y0, x, z); cil_y(5.2, -perfil/2, y0+1, x, z); }
         tuerca_y(5, x, y0+t, z);
     }
@@ -180,7 +181,7 @@ module hw_tornillos_carro() {
 }
 module hw_tornillos_cubo() {   // relativo al eje del encoder
     ye = enc_eje + 5 - (yc - y0);
-    for (p=[[ye/2,-8],[21.5,-6],[21.5,24]]) translate([0, yc+p[0], p[1]]) {
+    for (p=[[ye/2,-8],[yv+7.1,-6],[yv+7.1,24]]) translate([0, yc+p[0], p[1]]) {
         translate([-12,0,0]) rotate([0,90,0]) cylinder(d=5, h=3);
         translate([-9,0,0]) rotate([0,90,0]) cylinder(d=3, h=16);
         translate([6.6,0,0]) rotate([0,90,0]) cylinder(d=5.5/cos(30), h=2.4, $fn=6);
@@ -240,6 +241,23 @@ module soporte_motor_home() {
         cil_y(23, yp-t-1, yp+1, xm, zpol);                                               // hueco de la polea
     }
 }
+// Soporte del encoder x + pata en una sola pieza (como soporte_motor_home). El tensor es correr la pieza entera.
+module soporte_encoder_pata() {
+    difference() {
+        union() {
+            translate([xe,0,0]) soporte_encoder_x();
+            translate([xpe,0,0]) mirror([1,0,0]) pata();
+            caja(xpe-2, xe+26, yp-t, yp, z_mesa, zpol-21);           // placa hasta la mesa (libra los M3 del encoder)
+            caja(xpe-2, xe-43, yp-t, yp, z_mesa, 10);                // une la placa con la pata (libra la ranura del M5)
+            caja(xpe-2, xe-24, yp-t, yp, z_mesa, -12);
+            caja(xpe-2, xe+26, yp-75, yp-3, z_mesa, z_mesa+5);       // base bajo el encoder
+            hull() { caja(xe-36, xe-30, yp-75, yp-73, z_mesa, z_mesa+5); caja(xe-36, xe-30, yp-t-1, yp-t, z_mesa, zpol+4); }
+            hull() { caja(xe+22, xe+26, yp-75, yp-73, z_mesa, z_mesa+5); caja(xe+22, xe+26, yp-t-1, yp-t, z_mesa, zpol-21); }
+        }
+        for (x=[xe-20, xe+14]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);
+        hueco_encoder(yp-t, yp, xe, zpol);
+    }
+}
 module movil(c) {
     translate([c,0,0]) {
         carro();
@@ -250,9 +268,8 @@ module movil(c) {
 }
 module fijo() {
     soporte_motor_home();
-    translate([xe,0,0]) soporte_encoder_x();
+    soporte_encoder_pata();
     translate([xe, yp+0.5, zpol]) rotate([-90,0,0]) polea_gt2();
-    translate([xpe,0,0]) mirror([1,0,0]) pata();
 }
 module hw_movil(c) {
     hw_ruedas(c);
@@ -275,6 +292,7 @@ if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) mirror([1
 if (parte=="soporte_encoder_x") rotate([-90,0,0]) translate([0,-yp,0]) soporte_encoder_x();
 if (parte=="pata")              translate([0,0,-z_mesa]) pata();
 if (parte=="pata_home")         translate([0,0,-z_mesa]) pata(true, xpm);
+if (parte=="soporte_encoder_pata") translate([-xe,0,-z_mesa]) soporte_encoder_pata();   // reemplaza soporte_encoder_x + pata; base en la cama
 if (parte=="soporte_motor_home") translate([-xm,0,-z_mesa]) soporte_motor_home();   // reemplaza soporte_motor + pata_home; imprimir con la base en la cama
 if (parte=="todo") {
     movil(0); fijo();
