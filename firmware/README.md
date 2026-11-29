@@ -31,7 +31,7 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 > Verificar con multímetro antes de conectar: el pin de señal de Y-STOP/Z-STOP sin nada conectado debe marcar ≈ 3.3 V.
 
 ### Filtro RC de los conectores de final de carrera
-Los conectores de endstop tienen un filtro RC. Si el péndulo pierde cuentas (ver *Prueba de encoder*), retirar el capacitor de las líneas PA6/PA7 o añadir pull-up externo de 1 kΩ a 3.3 V.
+Según el esquemático, `X-`, `Y-` y `Z-` tienen pull-up de 10 kΩ, 10 kΩ en serie y 100 nF al MCU (C11, C12, C13): τ ≈ 1–2 ms, se comen los pulsos del encoder al girar rápido. Quitar **C12** (`Y-`) y **C13** (`Z-`). TB y TH no sirven: 4.7 kΩ y 10 µF.
 
 ## Opciones en `config.h`
 
@@ -73,6 +73,9 @@ Monitor serie: `pio device monitor`.
 | `t` / `t1` / `t0` | Telemetría CSV `t_ms,x,v,theta,omega,a,x_ref,estado` (por puerto) |
 | `k-13.8,-11.0,-49.7,-8.0` | Ganancias LQR en vivo (responde `#K=...`) |
 | `i` | Estado, ángulo, switches y ganancias |
+| `m10` | Mover el carro 10 mm (en LISTO, a velocidad de homing) |
+| `p` | Estado de los pines de los encoders y cuentas de interrupciones del encoder x |
+| `B` | Salta al cargador de fábrica (lo usa Upload por USB) |
 
 ## Máquina de estados
 
@@ -85,14 +88,7 @@ INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
 
 ## Puesta en marcha
 
-1. Encender con el péndulo **colgando y quieto** (define θ = π abajo).
-2. `i` → girar el péndulo a mano: θ debe cambiar; inclinar hacia +x (lado contrario al switch izq.) debe dar θ > 0 cerca de arriba. Si no, cambiar `ENC_SIGNO`.
-3. **Prueba de encoder:** dar 10 vueltas rápidas y dejarlo colgar; `i` debe mostrar |θ| ≈ 180° (±1°). Si deriva → ver filtro RC.
-4. Ajustar Vref del driver X (~0.9–1.0 V para TMC2208 ≈ 1.1 A).
-5. `h` (homing). Verificar que se mueva hacia el switch izquierdo; si no, cambiar `MOTOR_SIGNO`. Ajustar `X_SWITCH_IZQ` = distancia real centro→switch.
-   **Encoder x:** tras el homing, `i` debe mostrar `x_enc` ≈ `x_pasos`. Si van en sentido contrario → cambiar `ENCX_SIGNO`. Si al moverse salta a FALLA por "no coinciden" → correa floja, pasos perdidos o cuentas perdidas en PA4/PB0 (mismo caso que el filtro RC). `USAR_ENC_X 0` vuelve a x por pasos.
-6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE.
-7. `w` para seguir la onda cuadrada; `t` y `python/telemetria.py` para registrar.
+Paso a paso, con lo que se encontró al armarlo: [`docs/PUESTA_EN_MARCHA.md`](../docs/PUESTA_EN_MARCHA.md).
 
 ## Sintonización
 

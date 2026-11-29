@@ -5,7 +5,9 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 ## Estado actual
 
 - **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron.
-- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR, un solo final de carrera, ESP32 alimentado desde `EXP1`.
+- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC), ESP32 alimentado desde `EXP1`.
+- **Probado en la placa:** carga por SD y por USB, switch, encoder x (escala y signo), homing y recorrido (259.4 mm).
+- **Falta:** quitar C12/C13 (encoder θ), montar la varilla y medirla, regenerar ganancias, primer balanceo.
 - **Software:** firmware PlatformIO con el target `genericSTM32F103RC`. Diseño LQR y simulación en Python.
 - **Piezas a imprimir:** `carro`, `cubo`, `base_clamp`, `clamp_correa`, `soporte_motor`, `soporte_encoder_x`, y opcionalmente `polea_gt2` (ver [`cad/README.md`](../cad/README.md)).
 
@@ -18,16 +20,18 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - Carga: `board_build.offset` no existe en este core; la opción correcta es `board_build.flash_offset = 0x7000`. Sin ella el firmware quedaba enlazado en 0x08000000 y no arrancaba desde el bootloader de Creality.
 - `platform = ststm32@19.7.1`: la 20.x trae el core 3.0, que rompe `HardwareSerial(rx, tx)`.
 - Carga por USB después de la primera vez: comando `B` (salta al cargador de fábrica del STM32) + `subir.py` con `stm32flash -S 0x08007000`.
-- Homing: no arranca si el switch ya está activo, y entra a FALLA si recorre `HOMING_MAX` (0.55 m) sin tocarlo. El primer homing chocó del lado contrario.
+- Homing: no arranca si el switch ya está activo, y entra a FALLA si recorre `HOMING_MAX` sin tocarlo. El primer homing chocó del lado contrario.
 - Switch de home verificado: NC, `limI=0` suelto y `1` apretado.
 - Recorrido útil medido con el encoder x: **259.4 mm** (del clic del switch al tope). `X_SWITCH_IZQ = -0.1297`, `X_SUAVE = 0.09` (más 34 mm de frenado), `HOMING_MAX = 0.32`, `REF_AMP = 0.04`. Encoder x: 100 mm reales leen 100.3 mm; `ENCX_SIGNO -1`.
-- Comando `m<mm>` para mover el carro en LISTO.
+- Comando `m<mm>` para mover el carro en LISTO, y `p` para ver pines y cuentas de interrupciones del encoder x.
+- La revisión encoder contra pasos ya no se hace con el motor apagado (mover el carro a mano daba FALLA); `e` y `h` igualan los pasos al encoder antes de arrancar.
+- Señal de los conectores de 2 pines: viéndolos de frente, la derecha es S y la izquierda G.
 - B del encoder x: el esquemático de la 4.2.2 muestra `BL_T` (J8) como 1 OUT = PB1, 2 G, 3 IN = PB0, 4 5 V, 5 G, directos al MCU. Los nombres son desde el BLTouch, así que estaban al revés de lo que suponíamos: con el cable en OUT el firmware leía PB0, y con el cable en IN leía PB1. Queda en IN con `PIN_ENCX_B PB0`.
 - Filtro de `Y-` y `Z-` (encoder θ): 10 kΩ en serie + **100 nF** (C12 y C13) → τ ≈ 1–2 ms, se comía las cuentas al girar rápido (12° leídos en un cuarto de vuelta). Hay que quitar C12 y C13. `X-` (switch) conserva C11. El runout (PA4, encoder x A) no tiene capacitor.
 
 ### Un solo final de carrera
 - El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.
-- Ese extremo lo cuidan el límite por software (±200 mm), el encoder x y un tope de hule.
+- Ese extremo lo cuidan el límite por software (`X_SUAVE`), el encoder x y un tope de hule.
 - **Afecta:** recompilar el firmware.
 
 ### 5 V y GND compartidos por los dos encoders
@@ -113,8 +117,12 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 - [ ] Medidas del encoder: escalón Ø20 × 5 mm, eje de ≈ 13 mm, círculo de los tornillos M3.
 - [ ] Separación de las ruedas del Chiron (39.6 mm entre centros).
-- [ ] Largo de la correa cerrada (≥ 1140 mm para tener ±250 mm de recorrido).
-- [ ] Orden S/G de `X-`, `Y-`, `Z-` y `J1`, y pin 1 de `EXP1`, con multímetro.
-- [ ] Salida de colector abierto de los dos encoders (sin 5 V fijos en A y B).
+- [x] Recorrido útil: 259.4 mm, medido con el encoder x.
+- [x] Orden S/G de `X-`, `Y-`, `Z-` y `J1` (S a la derecha). `BL_T`: IN = PB0, OUT = PB1.
+- [ ] Pin 1 de `EXP1`, con multímetro (para el ESP32).
+- [x] Los dos encoders cuentan con 5 V de `BL_T` V.
 - [x] Compilar el firmware (`pio run`).
-- [ ] Probar `x_enc` contra `x_pasos` con el comando `i`.
+- [x] `x_enc` contra `x_pasos`: coinciden tras el homing (±0.4 mm).
+- [ ] Quitar C12 y C13, y repetir la prueba de 5 vueltas rápidas del encoder θ.
+- [ ] Signo de θ con la varilla montada.
+- [ ] Masa y largo de la varilla → `python/parametros.py` → ganancias.
