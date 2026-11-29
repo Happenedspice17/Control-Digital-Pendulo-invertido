@@ -224,38 +224,40 @@ module pata(home=false, xp=0) {   // xp: x de la cara exterior de la pata en el 
 }
 module hw_switch(xt) { caja(xt-11.5, xt-1.5, 2, 8.4, -58, -38); translate([xt-1.5,5.2,-48]) rotate([0,90,0]) cylinder(d=2, h=1.5); }
 xpm = -232; xpe = 226;
-// Soporte del motor + pata_home en una sola pieza (más rígido): la placa baja a la mesa y la base pasa bajo el motor
-module soporte_motor_home() {
+// ---------- Extremos en una sola pieza (placa continua + base + nervios), se imprimen con la base en la cama ----------
+// Barreno horizontal (eje y) en gota: imprime sin soportes con la pieza parada
+module gota_y(d, y1, y2, x, z) hull() { cil_y(d, y1, y2, x, z); cil_y(0.1, y1, y2, x, z + d/2*sqrt(2)); }
+module extremo(xa, xb, xc, m5, esc) {   // xa..xb: ancho de la placa; xc: centro de la polea; m5: x de los M5; esc: x de las escuadras
     difference() {
         union() {
-            translate([xm,0,0]) mirror([1,0,0]) soporte_motor();
-            translate([xpm,0,0]) pata(true, xpm);
-            caja(xm-22, xpm+2, yp-t, yp, z_mesa, zpol-21);           // placa del motor hasta la mesa (libra los M3)
-            caja(xm+38, xpm+2, yp-t, yp, z_mesa, 10);                // une la placa con la pata
-            caja(xm+24, xpm+2, yp-t, yp, z_mesa, -12);               // cierra la ventana bajo la oreja (libra el M5)
-            caja(xm-22, xpm+2, yp-75, yp-3, z_mesa, z_mesa+5);       // base bajo el motor
-            hull() { caja(xm+30, xm+36, yp-75, yp-73, z_mesa, z_mesa+5); caja(xm+30, xm+36, yp-t-1, yp-t, z_mesa, zpol+4); }   // escuadra entre motor y pata
-            hull() { caja(xm-22, xm-18, yp-75, yp-73, z_mesa, z_mesa+5); caja(xm-22, xm-18, yp-t-1, yp-t, z_mesa, zpol-21); }  // escuadra exterior
+            caja(xa, xb, yp-t, yp, z_mesa, 10);                                   // placa
+            caja(xa, xb, yp-75, yp-3, z_mesa, z_mesa+5);                          // base
+            for (rx=[xc-26, xc+22]) caja(rx, rx+4, yp-t-10, yp-t, z_mesa, -10);  // nervios (bajan a la cama)
+            for (g=esc) hull() { caja(g, g+5, yp-75, yp-73, z_mesa, z_mesa+5); caja(g, g+5, yp-t-11, yp-t, z_mesa, -12); }
+            children();
         }
-        for (x=[xm-12, xm+24]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);   // a la mesa
-        cil_y(23, yp-t-1, yp+1, xm, zpol);                                               // hueco de la polea
+        for (x=m5) cil_y(5.4, yp-t-11, yp+1, x, 0);                                   // M5 + tuerca T al perfil
+        for (x=[xa+8, xb-8, (xa+xb)/2]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);   // a la mesa
     }
 }
-// Soporte del encoder x + pata en una sola pieza (como soporte_motor_home). El tensor es correr la pieza entera.
-module soporte_encoder_pata() {
+module soporte_motor_home() {
+    xt = x_home - 45;                                   // punta del botón del switch
     difference() {
-        union() {
-            translate([xe,0,0]) soporte_encoder_x();
-            translate([xpe,0,0]) mirror([1,0,0]) pata();
-            caja(xpe-2, xe+26, yp-t, yp, z_mesa, zpol-21);           // placa hasta la mesa (libra los M3 del encoder)
-            caja(xpe-2, xe-43, yp-t, yp, z_mesa, 10);                // une la placa con la pata (libra la ranura del M5)
-            caja(xpe-2, xe-24, yp-t, yp, z_mesa, -12);
-            caja(xpe-2, xe+26, yp-75, yp-3, z_mesa, z_mesa+5);       // base bajo el encoder
-            hull() { caja(xe-36, xe-30, yp-75, yp-73, z_mesa, z_mesa+5); caja(xe-36, xe-30, yp-t-1, yp-t, z_mesa, zpol+4); }
-            hull() { caja(xe+22, xe+26, yp-75, yp-73, z_mesa, z_mesa+5); caja(xe+22, xe+26, yp-t-1, yp-t, z_mesa, zpol-21); }
+        extremo(xm-26, xpm+30, xm, [xm+14, xm+34, xpm+8, xpm+22], [xm-26, xm+30, xpm+25]) {
+            caja(xpm, xpm+30, yp-3, 6, z_mesa, z_mesa+6);                       // puente bajo el perfil
+            caja(xt-15, xpm+30, 0, 6, z_mesa, -58);                             // viga bajo el recorrido del carro
+            caja(xt-15, xt-1.5, -4, 2, z_mesa, -36);                            // respaldo del switch
         }
-        for (x=[xe-20, xe+14]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);
-        hueco_encoder(yp-t, yp, xe, zpol);
+        gota_y(23, yp-t-1, yp+1, xm, zpol);
+        for (dx=[-15.5,15.5], dz=[-15.5,15.5]) { cil_y(3.4, yp-t-1, yp+1, xm+dx, zpol+dz); cil_y(6.2, yp-3, yp+1, xm+dx, zpol+dz); }
+        for (dz=[-4.75, 4.75]) hull() for (x=[xt-9, xt-5.5]) cil_y(2.4, -5, 3, x, -48+dz);   // switch M2 + tuerca
+    }
+}
+module soporte_encoder_pata() {   // el tensor es correr la pieza entera por el perfil
+    difference() {
+        extremo(xpe-30, xe+26, xe, [xe-14, xe-34, xpe-8, xpe-22], [xpe-30, xe-35, xe+21]);
+        gota_y(enc_boss, yp-t-1, yp+1, xe, zpol);
+        for (a=[90,210,330]) hull() for (r=[13,17]) cil_y(3.4, yp-t-1, yp+1, xe+r*cos(a), zpol+r*sin(a));
     }
 }
 module movil(c) {
