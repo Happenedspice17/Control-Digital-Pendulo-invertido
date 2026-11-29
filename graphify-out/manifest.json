@@ -250,5 +250,125 @@
     "seen": 1795936529.9377933,
     "ast_hash": "8d236d6d9caa77345e17e75c45c989c2",
     "semantic_hash": ""
+  },
+  "matlab/cdif.m": {
+    "mtime": 1795941341.3979852,
+    "seen": 1795941538.3320282,
+    "ast_hash": "8d07d05086b18a20ad13f711eb7ecce5",
+    "semantic_hash": ""
+  },
+  "matlab/ciclo.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.3320315,
+    "ast_hash": "0461f196a9062bc5c85661a8b39bcf22",
+    "semantic_hash": ""
+  },
+  "matlab/diseno_control.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.3320327,
+    "ast_hash": "f6095aaa7241bf597e77c957b7035b95",
+    "semantic_hash": ""
+  },
+  "matlab/identificacion.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.332034,
+    "ast_hash": "cbdcb67b610fb324b69d0a01f4a5007e",
+    "semantic_hash": ""
+  },
+  "matlab/mco.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.332035,
+    "ast_hash": "3962c799aa10b63020b5d6a9484623fe",
+    "semantic_hash": ""
+  },
+  "matlab/metricas.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.3320363,
+    "ast_hash": "bda065e0ff9da2c27741645d369d7047",
+    "semantic_hash": ""
+  },
+  "matlab/parametros.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.3320372,
+    "ast_hash": "39f1a73c1718237ba8e7ff531157473a",
+    "semantic_hash": ""
+  },
+  "matlab/resultados_exp.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.332038,
+    "ast_hash": "40ef1142bcf81d3db23bf45f886fc06a",
+    "semantic_hash": ""
+  },
+  "matlab/simulacion_nolineal.m": {
+    "mtime": 1795941341.404854,
+    "seen": 1795941538.3320389,
+    "ast_hash": "2b34eb2610422c2d4bf6906a9688bbe1",
+    "semantic_hash": ""
+  },
+  "docs/reporte/salida_matlab.txt": {
+    "mtime": 1795941341.3979852,
+    "seen": 1795941538.332072,
+    "ast_hash": "24d76633d8c6d81438bbca625f51c0e8",
+    "semantic_hash": ""
+  },
+  "docs/reporte/reporte.pdf": {
+    "mtime": 1795941341.3979852,
+    "seen": 1795941538.3320777,
+    "ast_hash": "ef11192cc4c45ee601cc65c0a238bb1e",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/escalon_interno.png": {
+    "mtime": 1795941341.3855076,
+    "seen": 1795941538.3320897,
+    "ast_hash": "6948056d569fd95014ac75fa872357cf",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/escalon_x.png": {
+    "mtime": 1795941341.3859522,
+    "seen": 1795941538.3320906,
+    "ast_hash": "6d784c14436a474e005a9a30ad18b3a1",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/experimental.png": {
+    "mtime": 1795941341.3859522,
+    "seen": 1795941538.3320918,
+    "ast_hash": "f036b9e787ba9347a9acaa3c54bbd36d",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/identificacion.png": {
+    "mtime": 1795941341.3859522,
+    "seen": 1795941538.332093,
+    "ast_hash": "a0f254cbe09bcf1655ef45bc7c041ffc",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/nolineal.png": {
+    "mtime": 1795941341.3859851,
+    "seen": 1795941538.332094,
+    "ast_hash": "e289054d5bb1f9a65cf62a7fbdf56fdf",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/rlocus_ki.png": {
+    "mtime": 1795941341.3859851,
+    "seen": 1795941538.3320947,
+    "ast_hash": "911fd256785ea9d1af97b91acb8e278a",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/rlocus_s.png": {
+    "mtime": 1795941341.3859851,
+    "seen": 1795941538.3320959,
+    "ast_hash": "a8a486334fb036af02de2d93cbb9894e",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/rlocus_z.png": {
+    "mtime": 1795941341.3859851,
+    "seen": 1795941538.3320968,
+    "ast_hash": "72e6dee1b165216e11144009d8066682",
+    "semantic_hash": ""
+  },
+  "docs/reporte/fig/validacion_ciclo.png": {
+    "mtime": 1795941341.3859851,
+    "seen": 1795941538.332098,
+    "ast_hash": "00195a3464d1bd2a537daee5241b97ae",
+    "semantic_hash": ""
   }
 }
