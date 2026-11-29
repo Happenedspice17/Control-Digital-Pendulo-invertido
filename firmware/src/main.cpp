@@ -42,7 +42,8 @@ static Estado est = INACTIVO;
 static bool conCero = false, ondaCuad = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 static uint8_t fHoming = 0;
-static float xHoming = 0;
+static float xHoming = 0, xObj = 0;
+static bool jog = false;
 static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
@@ -161,6 +162,7 @@ void fijarPos(float xm) {
 void cambiar(Estado e) {
   if (e == est) return;
   est = e;
+  jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
   if (e == BALANCE) { a = 0; tRef0 = millis(); }
   ser.print("# estado: ");
@@ -220,7 +222,11 @@ void control() {
       break;
 
     case LISTO:
-      v = frenar(v);
+      if (jog) {
+        float e = xObj - x;
+        if (fabsf(e) < 0.0003f) { v = 0; jog = false; ser.print("# x="); ser.println(x, 4); }
+        else v = e > 0 ? V_HOMING : -V_HOMING;
+      } else v = frenar(v);
       if (fabsf(th) < ANG_ARMAR && v == 0) {
         if (!tArmar) tArmar = millis();
         if (millis() - tArmar > T_ARMAR_MS) cambiar(BALANCE);
@@ -264,6 +270,7 @@ void ayuda() {
   ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
   ser.println(F("#  k<k1>,<k2>,<k3>,<k4>  ganancias LQR en vivo"));
+  ser.println(F("#  m<mm>  mover el carro (ej. m10, m-1), en LISTO"));
   ser.println(F("#  p  pines de los encoders y cuentas de interrupciones"));
   ser.println(F("#  B  modo carga (lo usa Upload)"));
   ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado"));
@@ -341,6 +348,9 @@ void comando(char *l, Puerto &p) {
       infoK();
       break;
     case 'i': info(); break;
+    case 'm':
+      if (est != LISTO) { ser.println("# primero h (o z y e)"); break; }
+      xObj = x + atof(l + 1) / 1000; jog = true; break;
     case 'p':
       ser.print("# pines: thA="); ser.print(digitalRead(PIN_ENC_A));
       ser.print(" thB="); ser.print(digitalRead(PIN_ENC_B));
