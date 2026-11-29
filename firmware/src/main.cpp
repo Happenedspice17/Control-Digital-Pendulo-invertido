@@ -320,6 +320,7 @@ void comando(char *l, Puerto &p) {
     case 'h':
       if (!USAR_HOMING) { ser.println("# homing desactivado"); break; }
       if (limIzq()) { ser.println("# switch ya activo: aleja el carro o revisa que esté en C + NC"); break; }
+      if (USAR_ENC_X) fijarPos(xEnc());
       fHoming = 0; xHoming = posPasos / PASOS_M; motor(true); cambiar(HOMING); break;
     case 'z': fijarPos(0); conCero = true; ser.println("# x = 0"); break;
     case 'e':
