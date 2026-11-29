@@ -123,7 +123,7 @@ Mídelo con el encoder x, con el motor apagado (`d`):
 - [ ] Monta la varilla. Déjala colgar quieta y manda `c` (cero abajo).
 - [ ] Inclínala hacia la derecha (+x) → `th` crece.
 
-Si decrece, pon `ENC_SIGNO -1`.
+Si decrece, invierte `ENC_SIGNO`. Comprobación con el swing-up: con la varilla colgando, mover el carro hacia +x debe hacer que θ aumente (≈ +9 mrad por mm, ver el log `s,`).
 
 ### 8.7 Balanceo
 1. Mide la varilla y actualiza `python/parametros.py` (`m_var`, `L_var`), luego `python python/diseno_lqr.py`. Esto regenera `gains.h`: compila y carga.

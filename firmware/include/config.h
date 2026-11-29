@@ -37,7 +37,7 @@
 // ---- Encoder ----
 #define ENC_PPR       600        // E38S6G5-600B-G24N
 #define ENC_CPR       (4 * ENC_PPR)
-#define ENC_SIGNO     -1         // invertir si theta crece al inclinar hacia -x
+#define ENC_SIGNO      1         // invertir si theta crece al inclinar hacia -x
 #define TH_EXTI       1          // 1: θ por interrupciones en PB1 (BL_T OUT) y PB14 (EXP1 pin 5), sin el filtro RC
                                  // 0: θ por TIM3 en Y-/Z- (PA6/PA7): requiere quitar C12 y C13
 #define PIN_TH_A      PB1
@@ -75,7 +75,7 @@
 #define SU_KV         5.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_XMAX       0.12f      // m: si se pasa, aborta (riel ±0.1297)
+#define SU_XMAX       0.10f      // m: si se pasa, aborta (riel ±0.1297)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
 // ---- Homing ----
