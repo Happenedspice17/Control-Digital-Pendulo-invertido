@@ -55,7 +55,7 @@
 #define A_MAX         10.0f      // m/s^2
 #define V_MAX         0.45f      // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
-#define X_SUAVE       0.20f      // m, límite por software desde el centro
+#define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    300
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
@@ -65,11 +65,11 @@
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s
-#define HOMING_MAX    0.55f      // m, si avanza esto sin tocar el switch -> FALLA
-#define X_SWITCH_IZQ  -0.25f     // m, posición del switch izq. respecto al centro
+#define HOMING_MAX    0.32f      // m, si avanza esto sin tocar el switch -> FALLA
+#define X_SWITCH_IZQ  -0.1297f   // m, switch respecto al centro: recorrido medido 259.4 mm
 
 // ---- Referencia tipo demo MathWorks ----
-#define REF_AMP       0.10f      // m
+#define REF_AMP       0.04f      // m
 #define REF_T         8.0f       // s
 
 #define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)
