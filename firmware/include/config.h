@@ -32,7 +32,7 @@
 #define DIENTES       20
 #define PASO_CORREA   0.002f
 #define PASOS_M       (PASOS_REV * MICROPASOS / (DIENTES * PASO_CORREA))
-#define MOTOR_SIGNO   1          // invertir si +x va al lado contrario
+#define MOTOR_SIGNO   -1         // invertir si +x va al lado contrario
 
 // ---- Encoder ----
 #define ENC_PPR       600        // E38S6G5-600B-G24N
@@ -63,7 +63,7 @@
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
 #define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
 #define FC_WD         0.1f       // rad/s, abajo de esto no compensa
-#define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
+#define X_SUAVE       0.15f      // m, límite por software desde el centro (+34 mm de frenado < 194 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
@@ -79,14 +79,14 @@
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
 #define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
 #define SU_TV         0.3f       // s
-#define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.1297)
+#define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.194)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s
-#define HOMING_MAX    0.32f      // m, si avanza esto sin tocar el switch -> FALLA
-#define X_SWITCH_IZQ  -0.1297f   // m, switch respecto al centro: recorrido medido 259.4 mm
+#define HOMING_MAX    0.45f      // m, si avanza esto sin tocar el switch -> FALLA
+#define X_SWITCH_IZQ  -0.1941f   // m, switch respecto al centro: recorrido medido 388.1 mm
 
 // ---- Referencia tipo demo MathWorks ----
 #define REF_AMP       0.04f      // m
