@@ -22,6 +22,9 @@ gam = b_p / J
 # Fricción del pivote para el swing-up (estimada: medir con oscilación libre)
 T_c = 0.0005      # N·m  Coulomb (rodamientos del encoder)
 b_su = 2e-5       # N·m·s/rad  viscosa
+# T_c ≈ 0.35 mN·m reproduce el ciclo límite medido (±55 mm, 1.75 s); se compensa con FC_A
+fc_a = 1.5         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
+fc_wd = 0.1        # rad/s
 
 # Implementación digital
 Ts = 1 / 500       # s   periodo de muestreo

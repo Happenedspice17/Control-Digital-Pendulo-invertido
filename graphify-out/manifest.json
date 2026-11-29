@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795934964.9214337,
-    "seen": 1795934974.4263878,
-    "ast_hash": "a1b75308e6ffdc458803057e9407ea8d",
+    "mtime": 1795935460.4362738,
+    "seen": 1795935470.6642232,
+    "ast_hash": "84952cc20abdcc8bf567bb54f4bc19b5",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1795934791.6380243,
-    "seen": 1795934974.42639,
+    "mtime": 1795935461.1569664,
+    "seen": 1795935470.664225,
     "ast_hash": "6ec618960d691650b59df2dcb35e3616",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795934964.9219358,
-    "seen": 1795934974.4263914,
-    "ast_hash": "ddbb6efad13df3ebbed43140224a3dfb",
+    "mtime": 1795935460.4357445,
+    "seen": 1795935470.6642263,
+    "ast_hash": "045a10cacf8022e6c8da0940a1ccd7dd",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -192,15 +192,15 @@
     "semantic_hash": ""
   },
   "python/diseno_lqr.py": {
-    "mtime": 1795934790.8929768,
-    "seen": 1795934974.426397,
-    "ast_hash": "40e7f5b81b29833acd47356d0c29471f",
+    "mtime": 1795935460.4379158,
+    "seen": 1795935470.66423,
+    "ast_hash": "556fd1f95768240e46ce313e1fd82831",
     "semantic_hash": ""
   },
   "python/parametros.py": {
-    "mtime": 1795934790.890932,
-    "seen": 1795934974.426399,
-    "ast_hash": "e62a8fbeb63ffe820ea205fdb439ac04",
+    "mtime": 1795935460.4371161,
+    "seen": 1795935470.664231,
+    "ast_hash": "fe6ee1d56914cff3dcb016a372029384",
     "semantic_hash": ""
   },
   "python/telemetria.py": {

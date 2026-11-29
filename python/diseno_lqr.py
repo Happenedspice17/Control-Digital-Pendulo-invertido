@@ -55,7 +55,8 @@ print("Ganancias escritas en", gh)
 
 # Simulación no lineal con efectos digitales (cuantización, derivada, filtro, saturación)
 def f(s, u):
-    return np.array([s[1], u, s[3], p.alpha * np.sin(s[2]) - p.beta * np.cos(s[2]) * u - p.gam * s[3]])
+    return np.array([s[1], u, s[3], p.alpha * np.sin(s[2]) - p.beta * np.cos(s[2]) * u - p.gam * s[3]
+                     - p.T_c * np.tanh(s[3] / 0.01) / p.J])
 
 T_fin = 2 * p.ref_T
 n = round(T_fin / p.Ts); sub = 10; h = p.Ts / sub
@@ -77,6 +78,8 @@ for k in range(n):
         u = Kp * (th_q - th_r) + Kd * w_f
     else:
         u = -K @ np.array([s[0] - xr, s[1], th_q, w_f])
+    if abs(w_f) > p.fc_wd:
+        u -= p.fc_a * np.sign(w_f)
     u = float(np.clip(u, -p.a_max, p.a_max))
     for _ in range(sub):
         k1 = f(s, u); k2 = f(s + h / 2 * k1, u); k3 = f(s + h / 2 * k2, u); k4 = f(s + h * k3, u)

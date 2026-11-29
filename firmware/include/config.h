@@ -61,6 +61,8 @@
 #define A_MAX         15.0f      // m/s^2
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
+#define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
+#define FC_WD         0.1f       // rad/s, abajo de esto no compensa
 #define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE

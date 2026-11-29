@@ -286,6 +286,7 @@ void control() {
 #else
       a = -(K[0] * ex + K[1] * v + K[2] * th + K[3] * w);
 #endif
+      if (fabsf(w) > FC_WD) a -= w > 0 ? FC_A : -FC_A;   // compensa la fricción seca del pivote (quita el ciclo límite)
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       break;

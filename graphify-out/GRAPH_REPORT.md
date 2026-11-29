@@ -1,7 +1,7 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
 
 ## Corpus Check
-- 29 files · ~22,308 words
+- 29 files · ~22,409 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .stl 9, (none) 3, .ini 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3bc58d60`
+- Built from commit: `05f7c495`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,13 +44,13 @@
 1. `comando()` - 15 edges
 2. `Manual de ensamble` - 15 edges
 3. `control()` - 11 edges
-4. `Puesta en marcha` - 11 edges
-5. `BOM — Opciones evaluadas (referencia)` - 11 edges
+4. `BOM — Opciones evaluadas (referencia)` - 11 edges
+5. `Puesta en marcha` - 11 edges
 6. `8. Pruebas, una por una` - 9 edges
 7. `Estado` - 8 edges
-8. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
-9. `Ponytail Help` - 8 edges
-10. `Cableado y firmware` - 8 edges
+8. `Ponytail Help` - 8 edges
+9. `Cableado y firmware` - 8 edges
+10. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `cambiar()` --references--> `Estado`  [EXTRACTED]
