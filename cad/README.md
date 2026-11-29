@@ -6,14 +6,15 @@ Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje
 
 | STL | Cant. | Tornillería |
 |---|---|---|
-| `carro` | 1 | 4× M5×30 cabeza botón desde atrás de la rueda + separador 6 mm + arandela + tuerca al frente; 3× M3×10 al encoder θ |
-| `cubo` | 1 | 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla) |
+| `carro` | 1 | 4× M5×40 cabeza botón **pegada a la rueda por atrás** + separador 6 mm + arandela + tuerca al frente (la punta sale ~13 mm al frente; si sale por atrás choca con los soportes y el motor); 3× M3×10 al encoder θ |
+| `cubo` | 1 | 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla). La varilla va 6 mm más adelante que antes para librar las puntas de los M5×40 |
 | `base_clamp` | 1 | 2× M3×16 desde la cara frontal del carro |
 | `clamp_correa` | 1 | 4× M3×12 |
 | `soporte_motor_home` | 1 | **Recomendada**: soporte del motor + `pata_home` en una pieza, con base a la mesa. 4× M3×8 al motor; 4× M5×10 + tuerca T al perfil; switch con 2× M2×12 + tuerca; 4 tornillos Ø4 o prensa a la mesa. Imprimir con la base en la cama |
 | `soporte_motor` | (1) | 4× M3×8 al motor (cabeza hundida en el avellanado); 2× M5×10 + tuerca T al perfil. Solo si no usas `soporte_motor_home` |
-| `soporte_encoder_x` | 1 | 3× M3×10 al encoder x; 2× M5×10 + tuerca T (ranuras = tensor) |
-| `pata` | 1 | 2× M5×10 + tuerca T a la ranura trasera, junto al soporte del encoder x; 2 tornillos Ø4 o prensa a la mesa |
+| `soporte_encoder_pata` | 1 | **Recomendada**: soporte del encoder x + `pata` en una pieza, con base a la mesa. 3× M3×10 al encoder; 4× M5×10 + tuerca T al perfil; 4 tornillos Ø4 o prensa a la mesa. Tensor: corre la pieza entera por el perfil antes de apretar. Base en la cama |
+| `soporte_encoder_x` | (1) | 3× M3×10 al encoder x; 2× M5×10 + tuerca T (ranuras = tensor) |
+| `pata` | (1) | 2× M5×10 + tuerca T a la ranura trasera, junto al soporte del encoder x; 2 tornillos Ø4 o prensa a la mesa |
 | `pata_home` | (1) | Igual, junto al soporte del motor; switch del Chiron con 2× M2×12 + tuerca. Solo si no usas `soporte_motor_home` |
 | `polea_gt2` | 1 | Solo si no usas la polea del motor Y del Chiron agrandada a 6 mm. Entra a presión en el eje, sin tornillos |
 
