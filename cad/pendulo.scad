@@ -255,7 +255,7 @@ if (parte=="base_clamp")        translate([0,0,48]) base_clamp();
 if (parte=="clamp_correa")      clamp_correa();
 if (parte=="cubo")              rotate([90,0,0]) cubo();
 if (parte=="polea_gt2")         polea_gt2();
-if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) soporte_motor();
+if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) mirror([1,0,0]) soporte_motor();   // espejado como en fijo()
 if (parte=="soporte_encoder_x") rotate([-90,0,0]) translate([0,-yp,0]) soporte_encoder_x();
 if (parte=="pata")              translate([0,0,-z_mesa]) pata();
 if (parte=="pata_home")         translate([0,0,-z_mesa]) pata(true, xpm);
