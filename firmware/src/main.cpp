@@ -4,8 +4,8 @@
 
 #define EX_MAX 0.10f
 
-enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA };
-static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA"};
+enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA, SUBIR };
+static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR"};
 
 HardwareSerial usb(PIN_RX, PIN_TX);
 HardwareSerial esp(PIN_ESP_RX, PIN_ESP_TX);
@@ -48,7 +48,7 @@ static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
 static uint8_t hIdx = 0;
-static uint32_t tArmar = 0, nCtl = 0, tRef0 = 0;
+static uint32_t tSubir = 0, tArmar = 0, nCtl = 0, tRef0 = 0;
 
 extern "C" void SystemClock_Config(void) {
   RCC_OscInitTypeDef osc = {};
@@ -190,7 +190,7 @@ void fijarPos(float xm) {
 
 void cambiar(Estado e) {
   if (e == est) return;
-  volver = (e == LISTO && est == BALANCE);
+  volver = (e == LISTO && (est == BALANCE || est == SUBIR));
   est = e;
   jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
@@ -284,6 +284,21 @@ void control() {
       break;
     }
 
+    case SUBIR: {   // swing-up por energía (python/swingup.py)
+      if (fabsf(th) < SU_ANG) { xr = 0; cambiar(BALANCE); break; }
+      if (fabsf(x) > SU_XMAX || millis() - tSubir > SU_T_MS) {
+        ser.println(fabsf(x) > SU_XMAX ? "# swing-up: se salió del riel" : "# swing-up: no subió a tiempo");
+        cambiar(LISTO);
+        break;
+      }
+      float E = 0.5f * w * w + ALPHA_P * (cosf(th) - 1);
+      float sg = w * cosf(th) >= 0 ? 1.0f : -1.0f;
+      a = constrain(SU_KE * E * sg, -SU_AMAX, SU_AMAX) - SU_KX * x - SU_KV * v;
+      a = constrain(a, -A_MAX, A_MAX);
+      v = constrain(v + a * TS, -V_MAX, V_MAX);
+      break;
+    }
+
     default:
       v = 0;
       break;
@@ -299,7 +314,8 @@ void control() {
 void ayuda() {
   ser.println(F("# Comandos:"));
   ser.println(F("#  h  homing          z  x=0 aquí (sin homing)"));
-  ser.println(F("#  e  habilitar        d  deshabilitar"));
+  ser.println(F("#  e  empezar: colgando y al centro sube solo (swing-up); si no, LISTO"));
+  ser.println(F("#  d  deshabilitar"));
   ser.println(F("#  c  encoder: péndulo colgando = abajo"));
   ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
@@ -368,7 +384,10 @@ void comando(char *l, Puerto &p) {
       if (!conCero) { ser.println("# primero h o z"); break; }
       if (limIzq() || limDer()) { ser.println("# final de carrera activo"); break; }
       if (USAR_ENC_X) fijarPos(xEnc());   // el carro pudo moverse a mano con el motor apagado
-      motor(true); cambiar(LISTO); break;
+      motor(true);
+      if (fabsf(th) > ANG_CAIDA && fabsf(x) < 0.01f) { tSubir = millis(); cambiar(SUBIR); }   // colgando y al centro: sube solo
+      else cambiar(LISTO);
+      break;
     case 'd': cambiar(INACTIVO); break;
     case 'c': encCero(); ser.println("# encoder en cero (abajo)"); break;
     case 'w': ondaCuad = !ondaCuad; if (!ondaCuad) xr = 0; tRef0 = millis(); break;

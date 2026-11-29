@@ -4,3 +4,4 @@
 // Q = diag([500, 20, 100, 1]), R = 1, Ts = 0.002 s
 #define CTL_HZ 500
 static const float K_LQR[4] = {-21.791412f, -14.180448f, -50.796504f, -4.234723f};
+#define ALPHA_P 91.7065f   // g·m·l/J [1/s²], para la energía del swing-up

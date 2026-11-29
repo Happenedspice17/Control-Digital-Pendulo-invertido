@@ -68,6 +68,15 @@
 #define N_VEL         5          // ventana derivada theta
 #define TAU_W         0.004f     // s filtro omega
 
+// ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
+#define SU_KE         0.15f      // ganancia sobre la energía
+#define SU_AMAX       6.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         6.0f       // 1/s, amortiguador del carro
+#define SU_ANG        0.35f      // rad (20°): entra el LQR
+#define SU_XMAX       0.115f     // m: si se pasa, aborta (riel ±0.1297)
+#define SU_T_MS       20000      // ms sin subir -> aborta
+
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s

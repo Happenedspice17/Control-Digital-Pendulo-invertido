@@ -40,7 +40,8 @@ gh.write_text(
     f"// m_var = {p.m_var} kg, L_var = {p.L_var} m, a_var = {p.a_var} m, m_tip = {p.m_tip} kg\n"
     f"// Q = diag({p.Q}), R = {p.R:g}, Ts = {p.Ts:g} s\n"
     f"#define CTL_HZ {round(1 / p.Ts)}\n"
-    "static const float K_LQR[4] = {" + ", ".join(f"{k:.6f}f" for k in K) + "};\n")
+    "static const float K_LQR[4] = {" + ", ".join(f"{k:.6f}f" for k in K) + "};\n"
+    f"#define ALPHA_P {p.alpha:.4f}f   // g·m·l/J [1/s²], para la energía del swing-up\n")
 print("Ganancias escritas en", gh)
 
 # Simulación no lineal con efectos digitales (cuantización, derivada, filtro, saturación)
