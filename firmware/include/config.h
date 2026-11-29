@@ -69,13 +69,13 @@
 #define TAU_W         0.004f     // s filtro omega
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
-#define SU_KE         0.6f       // ganancia sobre la energía
-#define SU_AMAX       8.0f       // m/s^2, aceleración máx. para bombear
-#define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
-#define SU_KV         5.0f       // 1/s, amortiguador del carro
+#define SU_KE         3.0f       // ganancia sobre la energía
+#define SU_AMAX       3.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         2.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_XMAX       0.10f      // m: si se pasa, aborta (riel ±0.1297)
+#define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.1297)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
 // ---- Homing ----

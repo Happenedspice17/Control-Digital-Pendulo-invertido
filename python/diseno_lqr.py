@@ -32,6 +32,10 @@ print("K =", np.round(K, 4))
 print("|polos z| =", np.round(np.abs(pz), 4))
 print("Polos equivalentes s =", np.round(np.log(pz.astype(complex)) / p.Ts, 3))
 
+# PID en cascada equivalente (ver parametros.py)
+Kp, Kd, Kp_x, Kd_x = -K[2], -K[3], K[0] / K[2], K[1] / K[2]
+print(f"PID: Kp={Kp:.3f} Kd={Kd:.3f} | Kp_x={Kp_x:.4f} Ki_x={p.Ki_x} Kd_x={Kd_x:.4f}  (control = {p.control})")
+
 # Exportar ganancias
 gh = AQUI.parent / "firmware" / "include" / "gains.h"
 gh.write_text(
@@ -41,7 +45,12 @@ gh.write_text(
     f"// Q = diag({p.Q}), R = {p.R:g}, Ts = {p.Ts:g} s\n"
     f"#define CTL_HZ {round(1 / p.Ts)}\n"
     "static const float K_LQR[4] = {" + ", ".join(f"{k:.6f}f" for k in K) + "};\n"
-    f"#define ALPHA_P {p.alpha:.4f}f   // g·m·l/J [1/s²], para la energía del swing-up\n")
+    f"#define ALPHA_P {p.alpha:.4f}f   // g·m·l/J [1/s²], para la energía del swing-up\n"
+    f"// PID en cascada: theta_ref = -(PID_KPX*ex + PID_KIX*int(ex) + PID_KDX*v);  a = PID_KP*(th - theta_ref) + PID_KD*w\n"
+    f"#define CONTROL_PID {int(p.control == 'pid')}\n"
+    f"#define PID_KP {Kp:.6f}f\n#define PID_KD {Kd:.6f}f\n"
+    f"#define PID_KPX {Kp_x:.6f}f\n#define PID_KIX {p.Ki_x:.6f}f\n#define PID_KDX {Kd_x:.6f}f\n"
+    f"#define PID_IMAX {p.I_max:.6f}f\n")
 print("Ganancias escritas en", gh)
 
 # Simulación no lineal con efectos digitales (cuantización, derivada, filtro, saturación)
@@ -52,7 +61,7 @@ T_fin = 2 * p.ref_T
 n = round(T_fin / p.Ts); sub = 10; h = p.Ts / sub
 q = 2 * np.pi / p.enc_cpr
 s = np.array([0, 0, np.deg2rad(3), 0.0])
-hist = np.zeros(p.N_vel + 1); w_f = 0.0; lp = p.Ts / (p.Ts + p.tau_w)
+hist = np.zeros(p.N_vel + 1); w_f = 0.0; lp = p.Ts / (p.Ts + p.tau_w); I = 0.0
 log_t, log_s, log_u, log_r = np.zeros(n), np.zeros((n, 4)), np.zeros(n), np.zeros(n)
 
 for k in range(n):
@@ -61,8 +70,14 @@ for k in range(n):
     th_q = np.round(s[2] / q) * q
     hist = np.append(hist[1:], th_q)
     w_f += lp * ((hist[-1] - hist[0]) / (p.N_vel * p.Ts) - w_f)
-    e = np.array([s[0] - xr, s[1], th_q, w_f])
-    u = float(np.clip(-K @ e, -p.a_max, p.a_max))
+    if p.control == "pid":
+        ex = np.clip(s[0] - xr, -0.10, 0.10)
+        I = np.clip(I + ex * p.Ts, -p.I_max, p.I_max)
+        th_r = -(Kp_x * ex + p.Ki_x * I + Kd_x * s[1])
+        u = Kp * (th_q - th_r) + Kd * w_f
+    else:
+        u = -K @ np.array([s[0] - xr, s[1], th_q, w_f])
+    u = float(np.clip(u, -p.a_max, p.a_max))
     for _ in range(sub):
         k1 = f(s, u); k2 = f(s + h / 2 * k1, u); k3 = f(s + h / 2 * k2, u); k4 = f(s + h * k3, u)
         s = s + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)

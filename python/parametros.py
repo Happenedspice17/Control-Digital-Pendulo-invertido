@@ -47,3 +47,12 @@ ref_T = 8          # s
 # Pesos del LQR
 Q = [500, 20, 100, 1]   # más peso en x: recorrido corto
 R = 1.0
+
+# Control usado en el firmware: "pid" (cascada) o "lqr"
+#   θ_ref = −(Kp_x·e_x + Ki_x·∫e_x + Kd_x·v)      PID externo sobre la posición del carro
+#   a     =   Kp·(θ − θ_ref) + Kd·ω               PD interno sobre el ángulo
+# Kp, Kd, Kp_x y Kd_x salen del LQR (con Ki_x = 0 es el mismo controlador); Ki_x quita el
+# offset de x que deja un cero de θ mal puesto (1° ≈ 40 mm sin integral).
+control = "pid"
+Ki_x = 0.3         # 1/s·rad/m
+I_max = 0.05       # m·s  anti-windup

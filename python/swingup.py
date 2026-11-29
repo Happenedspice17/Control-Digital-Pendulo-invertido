@@ -72,7 +72,7 @@ def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.002, log=Fal
 
 
 # Ganancias elegidas (se copian a SU_* en firmware/include/config.h)
-SU = dict(k_e=0.6, a_su=8.0, k_x=20.0, k_v=5.0, ang_cap=0.35)
+SU = dict(k_e=3.0, a_su=3.0, k_x=40.0, k_v=2.0, ang_cap=0.35)
 
 def _prueba(g):
     ok, tc, xm, _ = simular(*g, 0.35)

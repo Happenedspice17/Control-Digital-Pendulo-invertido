@@ -41,6 +41,7 @@ static const float TS = 1.0f / CTL_HZ;
 static Estado est = INACTIVO;
 static bool conCero = false, ondaCuad = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
+static float iX = 0;   // integral del error de x (PID)
 static uint8_t fHoming = 0;
 static float xHoming = 0, xObj = 0;
 static bool jog = false, volver = false;
@@ -195,13 +196,13 @@ void cambiar(Estado e) {
   est = e;
   jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
-  if (e == BALANCE) { a = 0; tRef0 = millis(); }
+  if (e == BALANCE) { a = 0; iX = 0; tRef0 = millis(); }
   ser.print("# estado: ");
   ser.println(NOMBRE[e]);
 }
 
 float frenar(float vel) {
-  float dv = A_FRENO * TS;
+  float dv = (volver ? A_MAX : A_FRENO) * TS;   // al abortar BALANCE/SUBIR frena fuerte: no llegar al switch
   if (vel > dv) return vel - dv;
   if (vel < -dv) return vel + dv;
   return 0;
@@ -279,7 +280,12 @@ void control() {
       }
       if (ondaCuad) xr = ((millis() - tRef0) % (uint32_t)(REF_T * 1000) < REF_T * 500) ? REF_AMP : -REF_AMP;
       float ex = constrain(x - xr, -EX_MAX, EX_MAX);
+#if CONTROL_PID
+      iX = constrain(iX + ex * TS, -PID_IMAX, PID_IMAX);
+      a = PID_KP * (th + (PID_KPX * ex + PID_KIX * iX + PID_KDX * v)) + PID_KD * w;
+#else
       a = -(K[0] * ex + K[1] * v + K[2] * th + K[3] * w);
+#endif
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       break;
