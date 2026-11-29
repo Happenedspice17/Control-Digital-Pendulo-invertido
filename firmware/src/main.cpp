@@ -46,6 +46,8 @@ static uint8_t fHoming = 0;
 static float xHoming = 0, xObj = 0;
 static bool jog = false, volver = false;
 static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
+static float xRef = 0, xA = 0, xB = 0;   // feedforward: xr va de xA a xB en FF_T s
+static uint32_t tFF = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
 static uint8_t hIdx = 0;
@@ -196,7 +198,7 @@ void cambiar(Estado e) {
   est = e;
   jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
-  if (e == BALANCE) { a = 0; iX = 0; tRef0 = millis(); }
+  if (e == BALANCE) { a = 0; iX = 0; tRef0 = millis(); xr = xRef = xA = xB = 0; tFF = 0; }
   ser.print("# estado: ");
   ser.println(NOMBRE[e]);
 }
@@ -279,14 +281,25 @@ void control() {
         cambiar(LISTO);
         break;
       }
-      if (ondaCuad) xr = ((millis() - tRef0) % (uint32_t)(REF_T * 1000) < REF_T * 500) ? REF_AMP : -REF_AMP;
+      if (ondaCuad) xRef = ((millis() - tRef0) % (uint32_t)(REF_T * 1000) < REF_T * 500) ? REF_AMP : -REF_AMP;
+      if (xRef != xB) { xA = xr; xB = xRef; tFF = millis(); }
+      // feedforward por salida plana y = x + θ/β: trayectoria suave (polinomio grado 7) que el modelo puede seguir
+      float vr = 0, thr = 0, wr = 0, aff = 0, u = (millis() - tFF) / (1000.0f * FF_T);
+      if (FF_T > 0 && u < 1) {
+        float d = xB - xA, u2 = u * u, u3 = u2 * u, T = FF_T;
+        float s0 = u2 * u2 * (35 - 84 * u + 70 * u2 - 20 * u3);
+        float s1 = u3 * (140 - 420 * u + 420 * u2 - 140 * u3) / T;
+        float s2 = u2 * (420 - 1680 * u + 2100 * u2 - 840 * u3) / (T * T);
+        float s3 = u * (840 - 5040 * u + 8400 * u2 - 4200 * u3) / (T * T * T);
+        float s4 = (840 - 10080 * u + 25200 * u2 - 16800 * u3) / (T * T * T * T);
+        xr = xA + d * (s0 - s2 / ALPHA_P); vr = d * (s1 - s3 / ALPHA_P); aff = d * (s2 - s4 / ALPHA_P);
+        thr = BETA_P * d * s2 / ALPHA_P; wr = BETA_P * d * s3 / ALPHA_P;
+      } else {
+        xr = xB;
+      }
       float ex = constrain(x - xr, -EX_MAX, EX_MAX);
-#if CONTROL_PID
-      iX = constrain(iX + ex * TS, -PID_IMAX, PID_IMAX);
-      a = PID_KP * (th + (PID_KPX * ex + PID_KIX * iX + PID_KDX * v)) + PID_KD * w;
-#else
-      a = -(K[0] * ex + K[1] * v + K[2] * th + K[3] * w);
-#endif
+      if (CONTROL_PID) iX = constrain(iX + ex * TS, -PID_IMAX, PID_IMAX);   // PID en cascada = LQR + integral de x
+      a = aff - (K[0] * ex + K[1] * (v - vr) + K[2] * (th - thr) + K[3] * (w - wr)) - K[2] * PID_KIX * iX;
       if (fabsf(w) > FC_WD) a -= w > 0 ? FC_A : -FC_A;   // compensa la fricción seca del pivote (quita el ciclo límite)
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
@@ -405,8 +418,8 @@ void comando(char *l, Puerto &p) {
       break;
     case 'd': cambiar(INACTIVO); break;
     case 'c': encCero(); ser.println("# encoder en cero (abajo)"); break;
-    case 'w': ondaCuad = !ondaCuad; if (!ondaCuad) xr = 0; tRef0 = millis(); break;
-    case 'r': xr = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = false; break;
+    case 'w': ondaCuad = !ondaCuad; if (!ondaCuad) xRef = 0; tRef0 = millis(); break;
+    case 'r': xRef = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = false; break;
     case 't':
       p.telem = l[1] ? l[1] == '1' : !p.telem;
       if (p.telem) p.s.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm");

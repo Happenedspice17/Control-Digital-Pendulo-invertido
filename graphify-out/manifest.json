@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795992749.8898146,
-    "seen": 1795992750.557947,
-    "ast_hash": "e31ac8daf8af1a773d316d95c8fad44f",
+    "mtime": 1795994014.859342,
+    "seen": 1795994108.3693237,
+    "ast_hash": "2168ae9abf422f86f9c744193f1f90ee",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1795988218.5982685,
-    "seen": 1795989764.5864282,
-    "ast_hash": "b59c6d3fc40c0db28f7306bc68bbd0ec",
+    "mtime": 1795994014.859774,
+    "seen": 1795994108.3693259,
+    "ast_hash": "e08cb598b91b28b1536594406538907f",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795991051.673339,
-    "seen": 1795991052.3533118,
-    "ast_hash": "6730b62fd24d40a205e39141d8173f3c",
+    "mtime": 1795994014.8581784,
+    "seen": 1795994108.369327,
+    "ast_hash": "02c9fd0139f64413cf07832dda5e8616",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "python/diseno_lqr.py": {
-    "mtime": 1795988218.6022687,
-    "seen": 1795989764.5864463,
-    "ast_hash": "556fd1f95768240e46ce313e1fd82831",
+    "mtime": 1795994014.8600736,
+    "seen": 1795994108.369344,
+    "ast_hash": "30ef8f4643da4a3fc5385bd81c2bfe7f",
     "semantic_hash": ""
   },
   "python/parametros.py": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "python/requirements.txt": {
-    "mtime": 1795988218.6056788,
-    "seen": 1795989764.586476,
-    "ast_hash": "bdd3dc75d24d379870382dfe3ae69452",
+    "mtime": 1795994072.633682,
+    "seen": 1795994108.3693755,
+    "ast_hash": "fcc5297891cdae3dc51547ae09fb2db0",
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
@@ -369,6 +369,18 @@
     "mtime": 1795988218.5822687,
     "seen": 1795989764.5864964,
     "ast_hash": "00195a3464d1bd2a537daee5241b97ae",
+    "semantic_hash": ""
+  },
+  "python/modelo_ml.py": {
+    "mtime": 1795994060.870281,
+    "seen": 1795994108.369347,
+    "ast_hash": "068517e9f326aa88e258e183b0acb3b2",
+    "semantic_hash": ""
+  },
+  "python/modelo_ml.md": {
+    "mtime": 1795994064.4820797,
+    "seen": 1795994108.3693745,
+    "ast_hash": "429314e644a9f6b3d650ae8b36e1087d",
     "semantic_hash": ""
   }
 }

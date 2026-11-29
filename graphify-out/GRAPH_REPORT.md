@@ -1,18 +1,18 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
 
 ## Corpus Check
-- 40 files · ~38,796 words
+- 42 files · ~40,366 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
-- WARNING: 23 of 85 files seen (27%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 23 of 87 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 260 nodes · 319 edges · 25 communities (19 shown, 6 thin omitted)
+- 278 nodes · 350 edges · 26 communities (21 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e9bb4a90`
+- Built from commit: `234d85eb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,8 +39,9 @@
 - Cableado y firmware
 - ESP32 — Dashboard WiFi
 - Puesta en marcha
-- subir.py
+- numpy
 - data/README.md
+- Modelo de dinámica del péndulo (física + red neuronal)
 
 ## God Nodes (most connected - your core abstractions)
 1. `comando()` - 15 edges
@@ -63,7 +64,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (25 total, 6 thin omitted)
+## Communities (26 total, 5 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
 Cohesion: 0.13
@@ -91,7 +92,7 @@ Nodes (7): 1. Electrónica y control, 2. Mecánica, 3. Cableado y seguridad, 4. 
 
 ### Community 7 - "diseno_lqr.py"
 Cohesion: 0.10
-Nodes (4): regresores(), f(), _prueba(), simular()
+Nodes (5): entrar(), puerto(), f(), _prueba(), simular()
 
 ### Community 8 - "Estado"
 Cohesion: 0.29
@@ -141,25 +142,33 @@ Nodes (7): Compilar y cargar, Configuración (`src/main.cpp`), Dashboard, ESP32 
 Cohesion: 0.11
 Nodes (19): 10. Después, 1. Qué necesitas, 2. Instalar el software, 3. Bajar el código, 4. Abrir y compilar el firmware, 5. Revisar la placa antes de conectar nada, 6. Cargar el firmware con la microSD, 7. Primer contacto (+11 more)
 
+### Community 23 - "numpy"
+Cohesion: 0.17
+Nodes (9): regresores(), ajustar(), dw_modelo(), feats(), fisica_X(), leer(), r2(), regresores() (+1 more)
+
+### Community 25 - "Modelo de dinámica del péndulo (física + red neuronal)"
+Cohesion: 0.40
+Nodes (4): Conclusión, Modelo de dinámica del péndulo (física + red neuronal), Parámetros físicos (todos los datos), Validación dejando cada tramo fuera
+
 ## Knowledge Gaps
 - **10 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 169 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 177 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Manual de ensamble` connect `Manual de ensamble` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
   _Cohesion score 0.12834224598930483 - nodes in this community are weakly interconnected._
 - **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `BOM — Opciones evaluadas (referencia)` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `Puesta en marcha` connect `Puesta en marcha` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Should `diseno_lqr.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.0967741935483871 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09655172413793103 - nodes in this community are weakly interconnected._

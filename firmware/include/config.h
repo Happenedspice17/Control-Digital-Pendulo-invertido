@@ -92,6 +92,7 @@
 // ---- Referencia tipo demo MathWorks ----
 #define REF_AMP       0.04f      // m
 #define REF_T         8.0f       // s
+#define FF_T          1.0f       // s, duración del cambio de referencia con feedforward (0 = escalón sin feedforward)
 
 #define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)
 #define TELEM_DIV_ESP 5          // telemetría ESP32 (100 Hz)
