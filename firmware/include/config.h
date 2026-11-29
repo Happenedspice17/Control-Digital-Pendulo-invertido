@@ -73,6 +73,7 @@
 #define SU_AMAX       8.0f       // m/s^2, aceleración máx. para bombear
 #define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
 #define SU_KV         5.0f       // 1/s, amortiguador del carro
+#define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
 #define SU_XMAX       0.12f      // m: si se pasa, aborta (riel ±0.1297)
 #define SU_T_MS       20000      // ms sin subir -> aborta

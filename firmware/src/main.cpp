@@ -48,6 +48,7 @@ static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
 static uint8_t hIdx = 0;
+static float sgSu = 1;
 static uint32_t tSubir = 0, tArmar = 0, nCtl = 0, tRef0 = 0;
 
 extern "C" void SystemClock_Config(void) {
@@ -292,10 +293,16 @@ void control() {
         break;
       }
       float E = 0.5f * w * w + ALPHA_P * (cosf(th) - 1);
-      float sg = w * cosf(th) >= 0 ? 1.0f : -1.0f;
-      a = constrain(SU_KE * E * sg, -SU_AMAX, SU_AMAX) - SU_KX * x - SU_KV * v;
+      if (fabsf(w) > SU_WMIN) sgSu = w * cosf(th) >= 0 ? 1.0f : -1.0f;   // histéresis: con ω≈0 el ruido no cambia el signo
+      a = constrain(SU_KE * E * sgSu, -SU_AMAX, SU_AMAX) - SU_KX * x - SU_KV * v;
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
+      if (nCtl % 10 == 0) {   // debug a 50 Hz: s,t_ms,x,v,th_grados,w,E,a
+        ser.print("s,"); ser.print(millis() - tSubir); ser.print(',');
+        ser.print(x, 4); ser.print(','); ser.print(v, 3); ser.print(',');
+        ser.print(th * 57.3f, 1); ser.print(','); ser.print(w, 2); ser.print(',');
+        ser.print(E, 1); ser.print(','); ser.println(a, 1);
+      }
       break;
     }
 
@@ -385,7 +392,7 @@ void comando(char *l, Puerto &p) {
       if (limIzq() || limDer()) { ser.println("# final de carrera activo"); break; }
       if (USAR_ENC_X) fijarPos(xEnc());   // el carro pudo moverse a mano con el motor apagado
       motor(true);
-      if (fabsf(th) > ANG_CAIDA && fabsf(x) < 0.01f) { tSubir = millis(); cambiar(SUBIR); }   // colgando y al centro: sube solo
+      if (fabsf(th) > ANG_CAIDA && fabsf(x) < 0.01f) { tSubir = millis(); sgSu = 1; ser.println("# s,t_ms,x,v,th,w,E,a"); cambiar(SUBIR); }   // colgando y al centro: sube solo
       else cambiar(LISTO);
       break;
     case 'd': cambiar(INACTIVO); break;

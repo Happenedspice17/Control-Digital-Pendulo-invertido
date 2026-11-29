@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795933497.9974709,
-    "seen": 1795933532.6296048,
-    "ast_hash": "bb8f3d46070be60c6720520e028c62f5",
+    "mtime": 1795934061.85362,
+    "seen": 1795934068.560363,
+    "ast_hash": "1033baf3edd626b451aae3afd645f05e",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795932990.4983437,
-    "seen": 1795933532.6296108,
-    "ast_hash": "6dc2e26f9d2c28bb801f618059e95f04",
+    "mtime": 1795934061.8531692,
+    "seen": 1795934068.5603676,
+    "ast_hash": "0d15e1cbc5bdaf8233af8d299c299cf0",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "python/swingup.py": {
-    "mtime": 1795933497.9969845,
-    "seen": 1795933532.6296222,
-    "ast_hash": "a5e22f3173fd46b12cece7c4655c598b",
+    "mtime": 1795934030.2572694,
+    "seen": 1795934068.5603764,
+    "ast_hash": "04d4fb345a97cc4630849c15a83a6ec2",
     "semantic_hash": ""
   },
   "docs/PUESTA_EN_MARCHA.md": {

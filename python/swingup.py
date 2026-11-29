@@ -31,16 +31,17 @@ def f(s, u):
                      - (p.b_su * s[3] + p.T_c * np.tanh(s[3] / 0.05)) / p.J])
 
 
-def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.02, log=False):
+def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.002, log=False, w_min=0.5, ruido=0.0):
     n = round(T_fin / p.Ts); sub = 5; h = p.Ts / sub
     q = 2 * np.pi / p.enc_cpr
     s = np.array([0.0, 0.0, th0, 0.0])
     hist = np.zeros(p.N_vel + 1) + np.round(th0 / q) * q
     w_f = 0.0; lp = p.Ts / (p.Ts + p.tau_w)
-    v = 0.0; bal = False; t_cap = None; x_max = 0.0
+    v = 0.0; bal = False; t_cap = None; x_max = 0.0; sg = 1.0
+    rng = np.random.default_rng(0)
     L = np.zeros((n, 6)) if log else None
     for k in range(n):
-        th_q = np.round(s[2] / q) * q
+        th_q = np.round((s[2] + ruido * rng.standard_normal()) / q) * q
         hist = np.append(hist[1:], th_q)
         w_f += lp * ((hist[-1] - hist[0]) / (p.N_vel * p.Ts) - w_f)
         th = (th_q + np.pi) % (2 * np.pi) - np.pi
@@ -53,7 +54,8 @@ def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.02, log=Fals
             u = -K @ e
         else:
             E = 0.5 * w_f**2 + p.alpha * (np.cos(th) - 1)
-            sg = np.sign(w_f * np.cos(th)) or 1.0
+            if abs(w_f) > w_min:                        # histéresis: con ω≈0 el ruido no cambia el signo
+                sg = np.sign(w_f * np.cos(th))
             u = np.clip(k_e * E * sg, -a_su, a_su) - k_x * s[0] - k_v * v
         u = float(np.clip(u, -p.a_max, p.a_max))
         v = float(np.clip(v + u * p.Ts, -p.v_max, p.v_max))
