@@ -128,11 +128,21 @@ Si decrece, pon `ENC_SIGNO -1`.
 ### 8.7 Balanceo
 1. Mide la varilla y actualiza `python/parametros.py` (`m_var`, `L_var`), luego `python python/diseno_lqr.py`. Esto regenera `gains.h`: compila y carga.
 2. `h`, luego `e`.
-3. Sube la varilla a mano hasta vertical y suéltala con cuidado: a los 0.3 s entra en BALANCE.
+3. Sube la varilla a mano hasta vertical y suéltala con cuidado: con el carro al centro, a los 3 s entra en BALANCE.
 4. Si se cae o se va al límite, regresa solo a LISTO. `d` para apagar.
 
 - [ ] Se sostiene 10 s.
 - [ ] `w` (onda cuadrada ±40 mm) → sigue la referencia sin caerse.
+
+### 8.8 Swing-up (sube solo desde abajo)
+Solo después de que 8.7 funcione. Usa A_MAX 15 m/s² y V_MAX 0.6 m/s: el carro pega fuerte.
+1. `h`. Deja la varilla colgando quieta.
+2. `e` → entra en SUBIR: el carro bombea energía y el LQR la atrapa arriba (en simulación, ~1.8 s y ±113 mm de carro).
+3. Si se pasa de ±120 mm o no sube en 20 s, aborta y regresa al centro.
+
+- [ ] Sube y se queda arriba.
+
+Si no llega arriba, el pivote tiene más fricción que la simulada: sube `SU_KE` o `SU_AMAX`. Si aborta por recorrido, baja `SU_AMAX` o sube `SU_KX`. Si pierde pasos ("no coinciden"), sube la Vref o baja `A_MAX`. Para simular cambios: `python python/swingup.py` (fricción en `parametros.py`: `T_c`, `b_su`).
 
 ## 9. Si algo falla
 

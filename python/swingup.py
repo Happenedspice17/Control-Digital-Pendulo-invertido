@@ -27,7 +27,8 @@ K = np.linalg.solve(p.R + Bd.T @ P @ Bd, Bd.T @ P @ Ad).ravel()
 
 
 def f(s, u):
-    return np.array([s[1], u, s[3], p.alpha * np.sin(s[2]) - p.beta * np.cos(s[2]) * u - p.gam * s[3]])
+    return np.array([s[1], u, s[3], p.alpha * np.sin(s[2]) - p.beta * np.cos(s[2]) * u
+                     - (p.b_su * s[3] + p.T_c * np.tanh(s[3] / 0.05)) / p.J])
 
 
 def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.02, log=False):
@@ -68,8 +69,8 @@ def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.02, log=Fals
     return estable, t_cap, x_max, (L[:k + 1] if log else None)
 
 
-# Ganancias elegidas (se copian a firmware/include/gains.h)
-SU = dict(k_e=0.15, a_su=6.0, k_x=40.0, k_v=6.0, ang_cap=0.35)
+# Ganancias elegidas (se copian a SU_* en firmware/include/config.h)
+SU = dict(k_e=0.6, a_su=8.0, k_x=20.0, k_v=5.0, ang_cap=0.35)
 
 def _prueba(g):
     ok, tc, xm, _ = simular(*g, 0.35)
@@ -79,7 +80,7 @@ def _prueba(g):
 if __name__ == "__main__" and "--buscar" in sys.argv:
     import itertools
     from multiprocessing import Pool
-    rejilla = list(itertools.product([0.1, 0.2, 0.4, 0.8], [4, 6, 8, 10], [10, 20, 40, 80], [2, 5, 10]))
+    rejilla = list(itertools.product([0.3, 0.6, 1.2], [6, 8, 12], [10, 20, 40], [3, 5, 10]))
     with Pool() as pool:
         res = [r for r in pool.map(_prueba, rejilla) if r]
     for r in sorted(res)[:15]:

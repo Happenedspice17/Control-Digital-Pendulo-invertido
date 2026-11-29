@@ -57,9 +57,9 @@
 #define X_DESVIO      0.005f     // m, encoder vs pasos -> pasos perdidos
 
 // ---- Control ----
-#define STEP_TICK_HZ  80000      // máx. 40 kpasos/s = 0.5 m/s
-#define A_MAX         10.0f      // m/s^2
-#define V_MAX         0.45f      // m/s
+#define STEP_TICK_HZ  100000     // máx. 50 kpasos/s = 0.625 m/s
+#define A_MAX         15.0f      // m/s^2
+#define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
 #define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
@@ -69,12 +69,12 @@
 #define TAU_W         0.004f     // s filtro omega
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
-#define SU_KE         0.15f      // ganancia sobre la energía
-#define SU_AMAX       6.0f       // m/s^2, aceleración máx. para bombear
-#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
-#define SU_KV         6.0f       // 1/s, amortiguador del carro
+#define SU_KE         0.6f       // ganancia sobre la energía
+#define SU_AMAX       8.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         5.0f       // 1/s, amortiguador del carro
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_XMAX       0.115f     // m: si se pasa, aborta (riel ±0.1297)
+#define SU_XMAX       0.12f      // m: si se pasa, aborta (riel ±0.1297)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
 // ---- Homing ----

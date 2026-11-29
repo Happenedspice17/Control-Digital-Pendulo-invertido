@@ -67,7 +67,7 @@ Monitor serie: `pio device monitor`.
 |---|---|
 | `h` | Homing con el switch izquierdo → x = 0 al centro |
 | `z` | x = 0 en la posición actual (sin homing) |
-| `e` | Habilitar motor → estado LISTO |
+| `e` | Habilitar motor → LISTO. Con la varilla colgando y el carro al centro → SUBIR (swing-up) y luego BALANCE |
 | `d` | Deshabilitar motor (se pierde x = 0: repetir `h` o `z`) |
 | `c` | Recalibrar encoder (péndulo colgando = abajo) |
 | `w` | Onda cuadrada ±`REF_AMP` (como la demo de MathWorks) |

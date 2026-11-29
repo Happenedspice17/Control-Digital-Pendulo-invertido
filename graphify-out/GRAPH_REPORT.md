@@ -1,17 +1,17 @@
-# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-28)
+# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
 
 ## Corpus Check
-- 26 files · ~17,365 words
+- 29 files · ~21,866 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .stl 9, (none) 3, .ini 2)
 
 ## Summary
-- 217 nodes · 255 edges · 22 communities (17 shown, 5 thin omitted)
+- 253 nodes · 310 edges · 24 communities (19 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1a3b754a`
+- Built from commit: `1b27a49c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,6 +23,7 @@
 - Firmware — Creality 4.2.2 (STM32F103RET6)
 - BOM_opciones.md
 - BOM final — Péndulo invertido sobre carro
+- diseno_lqr.py
 - Estado
 - Puerto
 - Manual de ensamble
@@ -36,33 +37,35 @@
 - ponytail-debt/SKILL.md
 - Cableado y firmware
 - ESP32 — Dashboard WiFi
+- Puesta en marcha
+- subir.py
 
 ## God Nodes (most connected - your core abstractions)
-1. `Manual de ensamble` - 15 edges
-2. `comando()` - 13 edges
+1. `comando()` - 15 edges
+2. `Manual de ensamble` - 15 edges
 3. `control()` - 11 edges
-4. `BOM — Opciones evaluadas (referencia)` - 11 edges
-5. `Ponytail Help` - 8 edges
-6. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
-7. `Historial de cambios y revisiones` - 7 edges
-8. `Cableado y firmware` - 7 edges
-9. `Mecánica` - 7 edges
-10. `Puerto` - 7 edges
+4. `Puesta en marcha` - 11 edges
+5. `BOM — Opciones evaluadas (referencia)` - 11 edges
+6. `8. Pruebas, una por una` - 9 edges
+7. `Estado` - 8 edges
+8. `Cableado y firmware` - 8 edges
+9. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
+10. `Ponytail Help` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `comando()` --references--> `Puerto`  [EXTRACTED]
-  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
 - `cambiar()` --references--> `Estado`  [EXTRACTED]
   firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 8 → community 0_
+- `comando()` --references--> `Puerto`  [EXTRACTED]
+  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
 
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 5 thin omitted)
+## Communities (24 total, 5 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
 Cohesion: 0.13
-Nodes (23): Ambos, ayuda(), cambiar(), comando(), control(), encCero(), encInit(), encLeer() (+15 more)
+Nodes (25): aBootloader(), Ambos, ayuda(), cambiar(), comando(), control(), encCero(), encInit() (+17 more)
 
 ### Community 1 - "BOM — Opciones evaluadas (referencia)"
 Cohesion: 0.14
@@ -77,16 +80,20 @@ Cohesion: 0.22
 Nodes (9): Cableado, Comandos serie, Compilar y cargar, Filtro RC de los conectores de final de carrera, Firmware — Creality 4.2.2 (STM32F103RCT6), Máquina de estados, Opciones en `config.h`, Puesta en marcha (+1 more)
 
 ### Community 5 - "BOM_opciones.md"
-Cohesion: 0.25
+Cohesion: 0.24
 Nodes (5): Ajustar si no coincide, Cómo va, Piezas impresas, Revisado en el modelo, Control-Digital-Pendulo-invertido
 
 ### Community 6 - "BOM final — Péndulo invertido sobre carro"
 Cohesion: 0.29
 Nodes (7): 1. Electrónica y control, 2. Mecánica, 3. Cableado y seguridad, 4. Resumen de compra, 5. Herramientas, 6. Notas, BOM final — Péndulo invertido sobre carro
 
+### Community 7 - "diseno_lqr.py"
+Cohesion: 0.12
+Nodes (3): f(), _prueba(), simular()
+
 ### Community 8 - "Estado"
-Cohesion: 0.33
-Nodes (6): Estado, BALANCE, FALLA, HOMING, INACTIVO, LISTO
+Cohesion: 0.29
+Nodes (7): Estado, BALANCE, FALLA, HOMING, INACTIVO, LISTO, SUBIR
 
 ### Community 9 - "Puerto"
 Cohesion: 0.33
@@ -122,31 +129,35 @@ Nodes (3): Boundaries, Output, Scan
 
 ### Community 20 - "Cableado y firmware"
 Cohesion: 0.10
-Nodes (20): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación y herramientas, ESP32 alimentado desde la placa, Estado actual, Historial de cambios y revisiones (+12 more)
+Nodes (21): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación y herramientas, ESP32 alimentado desde la placa, Estado actual, Historial de cambios y revisiones (+13 more)
 
 ### Community 21 - "ESP32 — Dashboard WiFi"
 Cohesion: 0.29
 Nodes (7): Compilar y cargar, Configuración (`src/main.cpp`), Dashboard, ESP32 — Dashboard WiFi, Latencia, Protocolo, Uso
 
+### Community 22 - "Puesta en marcha"
+Cohesion: 0.11
+Nodes (19): 10. Después, 1. Qué necesitas, 2. Instalar el software, 3. Bajar el código, 4. Abrir y compilar el firmware, 5. Revisar la placa antes de conectar nada, 6. Cargar el firmware con la microSD, 7. Primer contacto (+11 more)
+
 ## Knowledge Gaps
-- **9 isolated node(s):** `BALANCE`, `FALLA`, `HOMING`, `INACTIVO`, `LISTO` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 146 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 164 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Manual de ensamble` connect `Manual de ensamble` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **What connects `BALANCE`, `FALLA`, `HOMING` to the rest of the system?**
-  _9 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
+  _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
-  _Cohesion score 0.1310483870967742 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1265597147950089 - nodes in this community are weakly interconnected._
 - **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `BOM — Opciones evaluadas (referencia)` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
-- **Why does `BOM — Opciones evaluadas (referencia)` connect `BOM — Opciones evaluadas (referencia)` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `Puesta en marcha` connect `Puesta en marcha` to `BOM_opciones.md`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `diseno_lqr.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11692307692307692 - nodes in this community are weakly interconnected._

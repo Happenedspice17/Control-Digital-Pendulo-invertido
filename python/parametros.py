@@ -19,10 +19,14 @@ alpha = g * ml / J
 beta = ml / J
 gam = b_p / J
 
+# Fricción del pivote para el swing-up (estimada: medir con oscilación libre)
+T_c = 0.0005      # N·m  Coulomb (rodamientos del encoder)
+b_su = 2e-5       # N·m·s/rad  viscosa
+
 # Implementación digital
 Ts = 1 / 500       # s   periodo de muestreo
-a_max = 10         # m/s^2
-v_max = 0.45       # m/s
+a_max = 15         # m/s^2 (el swing-up no sube con 10)
+v_max = 0.6        # m/s
 x_lim = 0.09       # m   X_SUAVE: recorrido 259 mm, ± desde el centro
 enc_ppr = 600
 enc_cpr = 4 * enc_ppr

@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795896213.7352574,
-    "seen": 1795896731.9424405,
-    "ast_hash": "d8258b641910961f6f60d07705f8a9ec",
+    "mtime": 1795933497.9974709,
+    "seen": 1795933532.6296048,
+    "ast_hash": "bb8f3d46070be60c6720520e028c62f5",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1795888790.5592167,
-    "seen": 1795888814.8069336,
-    "ast_hash": "9bc0dee0d8a3d25221b8dcf03d64c55a",
+    "mtime": 1795933500.7023463,
+    "seen": 1795933532.6296084,
+    "ast_hash": "f335f986d6e244ac44f9831e9bc63176",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795896213.8145332,
-    "seen": 1795896731.9424453,
-    "ast_hash": "dafb58421c7c559ea5326da1e0e97f99",
+    "mtime": 1795932990.4983437,
+    "seen": 1795933532.6296108,
+    "ast_hash": "6dc2e26f9d2c28bb801f618059e95f04",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795896687.2407775,
-    "seen": 1795896731.942476,
-    "ast_hash": "b99a7727539e87ffcb80389885a2f27e",
+    "mtime": 1795916311.9381719,
+    "seen": 1795933532.6296468,
+    "ast_hash": "ecc1a99db7fe85802eed99340a09af45",
     "semantic_hash": ""
   },
   "docs/BOM.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "docs/CONEXIONES.md": {
-    "mtime": 1795896630.3088372,
-    "seen": 1795896731.942485,
-    "ast_hash": "133be1f76bdf65b545318e20f928ac97",
+    "mtime": 1795930094.6172667,
+    "seen": 1795933532.6296585,
+    "ast_hash": "ccff4aec7bacf16bb45ff83fef8a3948",
     "semantic_hash": ""
   },
   "esp32/README.md": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1795722593.7944283,
-    "seen": 1795724783.0885515,
-    "ast_hash": "0d3cf18e9d419c2293ccf9cf15cc9fc3",
+    "mtime": 1795932990.4960787,
+    "seen": 1795933532.6296678,
+    "ast_hash": "ff31af4519bb5f6961d1c942a8f1d9b6",
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1795896687.2398458,
-    "seen": 1795896731.942491,
-    "ast_hash": "ffeb6c101fdf9e281c2df25f8e14c6a3",
+    "mtime": 1795933523.3193092,
+    "seen": 1795933532.6296694,
+    "ast_hash": "3c31e71e5b1848875a1e689b86580ae2",
     "semantic_hash": ""
   },
   ".claude/skills/ponytail-audit/SKILL.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
-    "mtime": 1795907120.192945,
-    "seen": 1795907122.7280755,
-    "ast_hash": "027d5f93caa3ca42c51a2cc3005999e5",
+    "mtime": 1795930094.6175904,
+    "seen": 1795933532.6296608,
+    "ast_hash": "839048ae6862e745af51ac9d963b6166",
     "semantic_hash": ""
   },
   "docs/img/ensamble/paso01.png": {
@@ -192,15 +192,15 @@
     "semantic_hash": ""
   },
   "python/diseno_lqr.py": {
-    "mtime": 1795888778.0937874,
-    "seen": 1795888814.8069377,
-    "ast_hash": "2649b1dda357fa06a9995f947e59a9dd",
+    "mtime": 1795932996.7539756,
+    "seen": 1795933532.6296175,
+    "ast_hash": "5ce60b375dc1a7532830d1086ddaf694",
     "semantic_hash": ""
   },
   "python/parametros.py": {
-    "mtime": 1795888784.3668995,
-    "seen": 1795888814.8069391,
-    "ast_hash": "e234e9d7668c35a990abe86452710b72",
+    "mtime": 1795933497.996398,
+    "seen": 1795933532.6296203,
+    "ast_hash": "7f7b0689e79390a44cd6d1370f72daee",
     "semantic_hash": ""
   },
   "python/telemetria.py": {
@@ -216,9 +216,27 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1795907120.19373,
-    "seen": 1795907122.7280724,
-    "ast_hash": "b332cb952f31a4540832b9017e26d18b",
+    "mtime": 1795933530.3034794,
+    "seen": 1795933532.6296566,
+    "ast_hash": "12ded3b1445fe46338f4cb4628749010",
+    "semantic_hash": ""
+  },
+  "firmware/subir.py": {
+    "mtime": 1795923894.0593374,
+    "seen": 1795933532.6296134,
+    "ast_hash": "edbb45a1899bca073a3caf19600497ac",
+    "semantic_hash": ""
+  },
+  "python/swingup.py": {
+    "mtime": 1795933497.9969845,
+    "seen": 1795933532.6296222,
+    "ast_hash": "a5e22f3173fd46b12cece7c4655c598b",
+    "semantic_hash": ""
+  },
+  "docs/PUESTA_EN_MARCHA.md": {
+    "mtime": 1795933520.1858683,
+    "seen": 1795933532.6296628,
+    "ast_hash": "dbc08ea20a35babc60c2d34a5829120c",
     "semantic_hash": ""
   }
 }
