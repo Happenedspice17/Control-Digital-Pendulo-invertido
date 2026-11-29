@@ -7,13 +7,13 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 | # | Componente | Especificación | Cant. | Estado | Precio aprox. |
 |---|---|---|---|---|---|
-| 1 | Placa Creality 4.2.2 | STM32F103RET6, drivers integrados (1/16) | 1 | ✅ Disponible | — |
-| 2 | Motor a pasos NEMA 17 | 1.8°, ≥ 0.4 N·m | 1 | ✅ Disponible | — |
+| 1 | Placa Creality 4.2.2 | STM32F103RCT6, drivers integrados (1/16) | 1 | ✅ Disponible | — |
+| 2 | Motor a pasos NEMA 17 | LDO Speedy Power 42STH48 (48 mm), eje 5 mm | 1 | ✅ Disponible | — |
 | 3 | Fuente 24 V | ≥ 5 A (de la Chiron) | 1 | ✅ Disponible | — |
-| 4 | Finales de carrera | Microswitch, cableado NC a GND | 2 | ✅ Disponible (Chiron) | — |
-| 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm | 1 | 🛒 Comprar | $246 |
+| 4 | Final de carrera | Microswitch, cableado NC a GND (el 2º es opcional) | 1 | ✅ Disponible (Chiron) | — |
+| 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm. Uno mide θ (carro) y otro x (polea loca) | 2 | 🛒 1 comprado + 1 pedido | $246 c/u |
 | 6 | ESP32 DevKit V1 | WROOM-32, 38 pines | 1 | ✅ Disponible | — |
-| 7 | Convertidor buck | LM2596, 24 V → 5 V (alimenta ESP32) | 1 | 🛒 Comprar | $50 |
+| 7 | Convertidor buck *(opcional)* | LM2596, 24 V → 5 V. No hace falta: el ESP32 se alimenta del pin 10 (5 V) de EXP1 | 0 | — | — |
 | 8 | Tarjeta microSD | ≤ 32 GB, FAT32 (flashear la Creality) | 1 | 🛒 Si no hay | $100 |
 | 9 | ST-Link V2 *(opcional)* | Programar/depurar por SWD | 1 | 🛒 Opcional | $150 |
 
@@ -21,15 +21,12 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 
 | # | Componente | Especificación | Cant. | Estado | Precio aprox. |
 |---|---|---|---|---|---|
-| 10 | Riel | Perfil de aluminio (Chiron) | 1 | ✅ Disponible | — |
+| 10 | Riel | Perfil 2020 V-slot + 4 ruedas V Ø24 M5 (Chiron); separación entre poleas ≥ 550 mm | 1 | ✅ Disponible | — |
 | 11 | Correa Gates | GT2 6 mm, lazo cerrado | 1 | ✅ Disponible | — |
 | 12 | Polea motriz GT2 | 20 dientes, bore 5 mm | 1 | ✅ Disponible (Chiron) | — |
-| 13 | Polea loca | GT2 o lisa, con 608ZZ | 1 | ✅ Disponible (Chiron / 608ZZ) | — |
-| 14 | Rodamientos 608ZZ | 8×22×7 mm (pivote del péndulo) | 2 | ✅ Disponible | — |
-| 15 | Eje del pivote | Acero plata Ø 8 mm × 60 mm | 1 | 🛒 Comprar | $60 |
-| 16 | Acople flexible | 6 mm ↔ 8 mm (encoder ↔ eje) | 1 | 🛒 Comprar | $60 |
-| 17 | Varilla del péndulo | Aluminio Ø 6–8 mm × 400 mm | 1 | 🛒 Comprar | $100 |
-| 18 | Piezas impresas | Carro, soporte encoder, cubo del péndulo, soporte motor, tensor, clamps de correa (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |
+| 13 | Polea del encoder x | GT2 20T del motor Y del Chiron con barreno agrandado a 6 mm, o `polea_gt2` impresa. Va en el eje del encoder x, que es la polea loca | 1 | ✅ Chiron / imprimir | — |
+| 17 | Varilla del péndulo | Ø 8 mm × 400 mm (aluminio o husillo Z del Chiron), sujeta al eje del encoder | 1 | 🛒 Comprar | $100 |
+| 18 | Piezas impresas | [`cad/`](../cad/README.md): carro, cubo, soporte motor, soporte encoder x/tensor, base y clamp de correa, polea GT2 (opcional) (PETG) | 1 juego | ✅ Imprimir (A2L / Ender) | — |
 | 19 | Tornillería | M2–M5, tuercas, resortes | kit | ✅ Disponible | — |
 | 20 | Topes de goma | Extremos del riel | 2 | 🛒 Comprar | $30 |
 
@@ -60,6 +57,6 @@ Multímetro, cautín y estaño, desarmadores, llaves Allen, calibrador, impresor
 ## 6. Notas
 
 - **Encoder:** verificar al recibirlo que la salida es colector abierto (A sin 5 V fijos con el encoder alimentado). Conexión en [`CONEXIONES.md`](CONEXIONES.md).
-- **Pivote:** eje Ø8 en 2×608ZZ en el carro, varilla sujeta al eje, encoder acoplado con el acople flexible (el encoder no carga peso).
+- **Pivote:** la varilla va sujeta directo al eje de 6 mm del encoder con el cubo impreso; el rodamiento del encoder carga el péndulo (≤ 150 g está bien).
 - **Masa del carro:** mientras más ligero, más aceleración disponible del NEMA 17.
-- Medir el péndulo final (masa y largo) y actualizar `matlab/parametros.m`.
+- Medir el péndulo final (masa y largo) y actualizar `python/parametros.py`.

@@ -1,0 +1,63 @@
+"""Parámetros físicos y de implementación del péndulo invertido.
+Modelo con entrada = aceleración del carro (motor a pasos)."""
+import math
+
+g = 9.81
+
+# Péndulo: varilla uniforme + masa opcional en la punta
+m_var = 0.009    # kg  plumón (Al Ø8 x 400: 0.054; husillo Z ≈ 0.13)
+L_var = 0.15     # m   largo total de la varilla
+a_var = -0.0265  # m   debajo del eje (+) o, si es negativo, hueco entre eje y extremo inferior.
+                 #     Plumón metido 4.5 mm por arriba del cubo (tope a 31 mm del eje): -(31 - 4.5) mm
+m_tip = 0.015    # kg  cubo + 3 tornillos M3 (estimado: pésalo)
+L_tip = 0.008    # m   eje -> centro de masa del cubo
+b_p   = 0.0005   # N·m·s/rad  fricción viscosa del pivote
+
+ml = m_var * (L_var / 2 - a_var) + m_tip * L_tip                  # m·l
+J = m_var * (L_var**2 / 3 - L_var * a_var + a_var**2) + m_tip * L_tip**2
+alpha = g * ml / J
+beta = ml / J
+gam = b_p / J
+# Identificado con los logs del swing-up (3 corridas, R² = 0.998): reemplaza al modelo de masas
+alpha, beta, gam = 84.46, 8.61, 0.349
+
+# Fricción del pivote para el swing-up (estimada: medir con oscilación libre)
+T_c = 1.41 * J    # N·m  Coulomb identificado (1.41 rad/s²)
+b_su = 2e-5       # N·m·s/rad  viscosa
+# T_c ≈ 0.35 mN·m reproduce el ciclo límite medido (±55 mm, 1.75 s); se compensa con FC_A
+fc_a = 1.5         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
+fc_wd = 0.1        # rad/s
+
+# Implementación digital
+Ts = 1 / 500       # s   periodo de muestreo
+a_max = 15         # m/s^2 (el swing-up no sube con 10)
+v_max = 0.6        # m/s
+x_lim = 0.09       # m   X_SUAVE: recorrido 259 mm, ± desde el centro
+enc_ppr = 600
+enc_cpr = 4 * enc_ppr
+N_vel = 5          # ventana de derivada (muestras)
+tau_w = 0.004      # s   filtro pasa-bajas de la velocidad angular
+
+# Mecánica del carro
+pasos_rev = 200
+micropasos = 16
+dientes = 20
+paso_correa = 2e-3
+pasos_m = pasos_rev * micropasos / (dientes * paso_correa)
+
+# Referencia (onda cuadrada)
+ref_amp = 0.04     # m
+ref_T = 8          # s
+
+# Pesos del LQR
+Q = [2000, 50, 300, 3]  # ajustado con el modelo identificado: ciclo ±3 mm, captura más tolerante
+R = 1.0
+
+# Control usado en el firmware: "pid" (cascada) o "lqr"
+#   θ_ref = −(Kp_x·e_x + Ki_x·∫e_x + Kd_x·v)      PID externo sobre la posición del carro
+#   a     =   Kp·(θ − θ_ref) + Kd·ω               PD interno sobre el ángulo
+# Kp, Kd, Kp_x y Kd_x salen del LQR (con Ki_x = 0 es el mismo controlador); Ki_x quita el
+# offset de x que deja un cero de θ mal puesto (1° ≈ 40 mm sin integral).
+control = "pid"
+Ki_x = 0.3         # 1/s·rad/m
+I_max = 0.05       # m·s  anti-windup

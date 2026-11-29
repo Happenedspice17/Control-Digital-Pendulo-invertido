@@ -10,7 +10,8 @@
 #define PIN_ENC_A     PA6        // Y_STOP  -> TIM3_CH1
 #define PIN_ENC_B     PA7        // Z_STOP  -> TIM3_CH2
 #define PIN_LIM_IZQ   PA5        // X_STOP
-#define PIN_LIM_DER   PB1        // BLTouch IN
+#define PIN_LIM_DER   PB1        // BL_T OUT (pin 1 de J8); con TH_EXTI 1 lo usa el encoder θ
+#define USAR_LIM_DER  0          // 1 si conectas el switch derecho (sin él, la entrada flota = activa)
 #define LIM_ACTIVO    HIGH       // switch NC a GND: presionado/cable roto = HIGH
 
 #define PIN_HOTEND    PA1        // se fuerzan a LOW
@@ -36,27 +37,59 @@
 // ---- Encoder ----
 #define ENC_PPR       600        // E38S6G5-600B-G24N
 #define ENC_CPR       (4 * ENC_PPR)
-#define ENC_SIGNO     1          // invertir si theta crece al inclinar hacia -x
+#define ENC_SIGNO      1         // invertir si theta crece al inclinar hacia -x
+#define TH_EXTI       1          // 1: θ por interrupciones en PB1 (BL_T OUT) y PB14 (EXP1 pin 5), sin el filtro RC
+                                 // 0: θ por TIM3 en Y-/Z- (PA6/PA7): requiere quitar C12 y C13
+#define PIN_TH_A      PB1
+#define PIN_TH_B      PB14
+#define PN_TH_A       PB_1
+#define PN_TH_B       PB_14
+
+// ---- Encoder x (es la polea loca: GT2 en su eje) ----
+#define USAR_ENC_X    1          // 0 = x por pasos del motor
+#define PIN_ENCX_A    PA4        // conector filamento (runout)
+#define PIN_ENCX_B    PB0        // BL_T IN (pin 3 de J8, directo al MCU según el esquemático)
+#define PN_ENCX_A     PA_4
+#define PN_ENCX_B     PB_0
+#define ENCX_SIGNO    -1         // invertir si x del encoder va contra x por pasos
+#define ENCX_DIENTES  20         // dientes de la polea en el encoder x
+#define ENCX_M        (4 * ENC_PPR / (ENCX_DIENTES * PASO_CORREA))   // 60000 cuentas/m
+#define X_DESVIO      0.005f     // m, encoder vs pasos -> pasos perdidos
 
 // ---- Control ----
-#define STEP_TICK_HZ  80000      // máx. 40 kpasos/s = 0.5 m/s
-#define A_MAX         10.0f      // m/s^2
-#define V_MAX         0.45f      // m/s
+#define STEP_TICK_HZ  100000     // máx. 50 kpasos/s = 0.625 m/s
+#define A_MAX         15.0f      // m/s^2
+#define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
-#define X_SUAVE       0.20f      // m, límite por software desde el centro
+#define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
+#define FC_WD         0.1f       // rad/s, abajo de esto no compensa
+#define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
-#define T_ARMAR_MS    300
+#define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
 #define N_VEL         5          // ventana derivada theta
 #define TAU_W         0.004f     // s filtro omega
 
+// ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
+#define SU_KE         3.0f       // ganancia sobre la energía
+#define SU_AMAX       3.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         2.0f       // 1/s, amortiguador del carro
+#define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
+#define SU_ANG        0.35f      // rad (20°): entra el LQR
+#define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
+#define SU_TV         0.3f       // s
+#define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.1297)
+#define SU_T_MS       20000      // ms sin subir -> aborta
+
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s
-#define X_SWITCH_IZQ  -0.25f     // m, posición del switch izq. respecto al centro
+#define HOMING_MAX    0.32f      // m, si avanza esto sin tocar el switch -> FALLA
+#define X_SWITCH_IZQ  -0.1297f   // m, switch respecto al centro: recorrido medido 259.4 mm
 
 // ---- Referencia tipo demo MathWorks ----
-#define REF_AMP       0.10f      // m
+#define REF_AMP       0.04f      // m
 #define REF_T         8.0f       // s
 
 #define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)
