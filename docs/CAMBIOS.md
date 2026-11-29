@@ -124,5 +124,6 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - [x] Compilar el firmware (`pio run`).
 - [x] `x_enc` contra `x_pasos`: coinciden tras el homing (±0.4 mm).
 - [ ] Encoder θ a `BL_T` OUT + `EXP1` pin 5 (`TH_EXTI 1`) y repetir la prueba de 5 vueltas rápidas.
-- [ ] Signo de θ con la varilla montada.
+- [x] Signo de θ: inclinar hacia el encoder x bajaba de 180 a 152 → `ENC_SIGNO -1`.
+- [x] Encoder θ por EXTI: 10 vueltas rápidas → 1.5° (antes ~20°).
 - [ ] Masa y largo de la varilla → `python/parametros.py` → ganancias.
