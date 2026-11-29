@@ -43,7 +43,7 @@ static bool conCero = false, ondaCuad = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 static uint8_t fHoming = 0;
 static float xHoming = 0, xObj = 0;
-static bool jog = false;
+static bool jog = false, volver = false;
 static float v = 0, a = 0, xr = 0, w = 0, th = 0, x = 0;
 static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
@@ -190,6 +190,7 @@ void fijarPos(float xm) {
 
 void cambiar(Estado e) {
   if (e == est) return;
+  volver = (e == LISTO && est == BALANCE);
   est = e;
   jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
@@ -256,7 +257,8 @@ void control() {
         if (fabsf(e) < 0.0003f) { v = 0; jog = false; ser.print("# x="); ser.println(x, 4); }
         else v = e > 0 ? V_HOMING : -V_HOMING;
       } else {
-        float vObj = fabsf(x) > 0.002f ? (x > 0 ? -V_HOMING : V_HOMING) : 0;   // regresa solo al centro
+        if (fabsf(x) <= 0.002f) volver = false;
+        float vObj = volver ? (x > 0 ? -V_HOMING : V_HOMING) : 0;   // tras BALANCE regresa solo al centro
         v = vObj + frenar(v - vObj);
       }
       if (fabsf(th) < ANG_ARMAR && v == 0 && fabsf(x) < 0.003f) {
@@ -382,7 +384,7 @@ void comando(char *l, Puerto &p) {
     case 'i': info(); break;
     case 'm':
       if (est != LISTO) { ser.println("# primero h (o z y e)"); break; }
-      xObj = x + atof(l + 1) / 1000; jog = true; break;
+      xObj = x + atof(l + 1) / 1000; jog = true; volver = false; break;
     case 'p':
       ser.print("# pines: thA="); ser.print(digitalRead(PIN_THA_LEER));
       ser.print(" thB="); ser.print(digitalRead(PIN_THB_LEER));
