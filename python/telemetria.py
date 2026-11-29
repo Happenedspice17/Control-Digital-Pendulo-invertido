@@ -1,7 +1,7 @@
 """Captura de telemetría desde la placa (comando 't') y gráfica.
 
     python telemetria.py /dev/ttyUSB0 20     # puerto, segundos  (Windows: COM5)
-Guarda telemetria.csv: t_ms, x, v, theta, omega, a, x_ref, estado
+Guarda telemetria.csv: t_ms, x, v, theta, omega, a, x_ref, estado, dpasos_mm
 """
 import sys, time
 from pathlib import Path
@@ -25,7 +25,7 @@ with serial.Serial(puerto, 115200, timeout=0.5) as sp:
             v = [float(c) for c in l.split(",")]
         except ValueError:
             continue
-        if len(v) == 8:
+        if len(v) == 9:
             d.append(v)
     sp.write(b"t0\n")
 
@@ -33,7 +33,7 @@ d = np.array(d)
 if d.size == 0:
     sys.exit("No llegó telemetría. Revisa el puerto y que la placa esté encendida.")
 out = Path(__file__).resolve().parent / "telemetria.csv"
-np.savetxt(out, d, delimiter=",", header="t_ms,x,v,theta,omega,a,x_ref,estado", comments="")
+np.savetxt(out, d, delimiter=",", header="t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm", comments="")
 print(f"{len(d)} muestras en {out}")
 
 t = (d[:, 0] - d[0, 0]) / 1000

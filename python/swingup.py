@@ -45,7 +45,7 @@ def simular(k_e, a_su, k_x, k_v, ang_cap, T_fin=15.0, th0=np.pi - 0.002, log=Fal
         hist = np.append(hist[1:], th_q)
         w_f += lp * ((hist[-1] - hist[0]) / (p.N_vel * p.Ts) - w_f)
         th = (th_q + np.pi) % (2 * np.pi) - np.pi
-        if not bal and abs(th) < ang_cap:
+        if not bal and abs(th) < ang_cap and abs(s[0] + 0.3 * v) < 0.08:
             bal = True; t_cap = k * p.Ts
         if bal:
             if abs(th) > 0.52:

@@ -108,7 +108,7 @@ function tx(c){if(ws&&ws.readyState===1){ws.send(c);if(c!=='i')log('> '+c)}}
 function datos(s){
   for(const l of s.split('\n')){
     const f=l.split(',');
-    if(f.length!==8) continue;
+    if(f.length<8) continue;
     const v=f.map(Number);
     if(v.some(isNaN)) continue;
     const [t,x,,th,,a,xr,st]=v;

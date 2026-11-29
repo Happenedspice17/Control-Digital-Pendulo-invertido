@@ -216,7 +216,8 @@ void telemetria(Print &o) {
   o.print(w, 3);     o.print(',');
   o.print(a, 2);     o.print(',');
   o.print(xr, 3);    o.print(',');
-  o.println((int)est);
+  o.print((int)est); o.print(',');
+  o.println((posPasos / PASOS_M - xEnc()) * 1000, 2);   // mm: pasos perdidos del motor
 }
 
 void control() {
@@ -293,7 +294,7 @@ void control() {
     }
 
     case SUBIR: {   // swing-up por energía (python/swingup.py)
-      if (fabsf(th) < SU_ANG) { xr = 0; cambiar(BALANCE); break; }
+      if (fabsf(th) < SU_ANG && fabsf(x + SU_TV * v) < SU_CAP) { xr = 0; cambiar(BALANCE); break; }
       if (fabsf(x) > SU_XMAX || millis() - tSubir > SU_T_MS) {
         ser.println(fabsf(x) > SU_XMAX ? "# swing-up: se salió del riel" : "# swing-up: no subió a tiempo");
         cambiar(LISTO);
@@ -337,7 +338,7 @@ void ayuda() {
   ser.println(F("#  m<mm>  mover el carro (ej. m10, m-1), en LISTO"));
   ser.println(F("#  p  pines de los encoders y cuentas de interrupciones"));
   ser.println(F("#  B  modo carga (lo usa Upload)"));
-  ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado"));
+  ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm"));
 }
 
 // Salta al cargador de fábrica del STM32 (USART1 = el USB de la placa) para subir código con stm32flash.
@@ -408,7 +409,7 @@ void comando(char *l, Puerto &p) {
     case 'r': xr = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = false; break;
     case 't':
       p.telem = l[1] ? l[1] == '1' : !p.telem;
-      if (p.telem) p.s.println("#t_ms,x,v,theta,omega,a,x_ref,estado");
+      if (p.telem) p.s.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm");
       break;
     case 'k':
       if (!leerK(l + 1)) ser.println("# formato: k<k1>,<k2>,<k3>,<k4>");

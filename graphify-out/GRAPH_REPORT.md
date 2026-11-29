@@ -1,17 +1,17 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
 
 ## Corpus Check
-- 29 files · ~22,409 words
+- 29 files · ~22,504 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .stl 9, (none) 3, .ini 2)
 
 ## Summary
-- 253 nodes · 310 edges · 24 communities (19 shown, 5 thin omitted)
+- 253 nodes · 311 edges · 24 communities (19 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `05f7c495`
+- Built from commit: `a193cb7d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,8 +48,8 @@
 5. `Puesta en marcha` - 11 edges
 6. `8. Pruebas, una por una` - 9 edges
 7. `Estado` - 8 edges
-8. `Ponytail Help` - 8 edges
-9. `Cableado y firmware` - 8 edges
+8. `Cableado y firmware` - 8 edges
+9. `Ponytail Help` - 8 edges
 10. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -152,7 +152,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
-  _Cohesion score 0.1265597147950089 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12834224598930483 - nodes in this community are weakly interconnected._
 - **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `BOM_opciones.md`?**
   _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `BOM — Opciones evaluadas (referencia)` be split into smaller, more focused modules?**

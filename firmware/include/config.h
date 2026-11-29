@@ -61,7 +61,7 @@
 #define A_MAX         15.0f      // m/s^2
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
-#define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
+#define FC_A          1.0f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
 #define FC_WD         0.1f       // rad/s, abajo de esto no compensa
 #define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
@@ -77,6 +77,8 @@
 #define SU_KV         2.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
+#define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
+#define SU_TV         0.3f       // s
 #define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.1297)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 

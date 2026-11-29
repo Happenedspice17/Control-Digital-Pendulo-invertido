@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795935460.4362738,
-    "seen": 1795935470.6642232,
-    "ast_hash": "84952cc20abdcc8bf567bb54f4bc19b5",
+    "mtime": 1795936407.6772435,
+    "seen": 1795936424.6809206,
+    "ast_hash": "c9a135793a0fc106c342b28ef8fc0afe",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1795935461.1569664,
-    "seen": 1795935470.664225,
-    "ast_hash": "6ec618960d691650b59df2dcb35e3616",
+    "mtime": 1795936411.925815,
+    "seen": 1795936424.680923,
+    "ast_hash": "b59c6d3fc40c0db28f7306bc68bbd0ec",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795935460.4357445,
-    "seen": 1795935470.6642263,
-    "ast_hash": "045a10cacf8022e6c8da0940a1ccd7dd",
+    "mtime": 1795936407.6781907,
+    "seen": 1795936424.6809244,
+    "ast_hash": "1b16c95baecb90a2691c85f5863f0da0",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1795932990.4960787,
-    "seen": 1795933532.6296678,
-    "ast_hash": "ff31af4519bb5f6961d1c942a8f1d9b6",
+    "mtime": 1795936407.6786237,
+    "seen": 1795936424.6809583,
+    "ast_hash": "96eccf772a336f79c77b053e693a4f11",
     "semantic_hash": ""
   },
   "firmware/README.md": {
@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "python/parametros.py": {
-    "mtime": 1795935460.4371161,
-    "seen": 1795935470.664231,
-    "ast_hash": "fe6ee1d56914cff3dcb016a372029384",
+    "mtime": 1795936407.6765554,
+    "seen": 1795936424.6809306,
+    "ast_hash": "c83414f4cbfbfbc414ba6084e7c9b293",
     "semantic_hash": ""
   },
   "python/telemetria.py": {
-    "mtime": 1795888778.0953586,
-    "seen": 1795888814.8069403,
-    "ast_hash": "07f3e35ffa986b71e36560f9803ab08a",
+    "mtime": 1795936411.2365963,
+    "seen": 1795936424.6809332,
+    "ast_hash": "c325f94191d63021d6f38400c00429e7",
     "semantic_hash": ""
   },
   "python/requirements.txt": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1795933530.3034794,
-    "seen": 1795933532.6296566,
-    "ast_hash": "12ded3b1445fe46338f4cb4628749010",
+    "mtime": 1795936423.9913518,
+    "seen": 1795936424.680952,
+    "ast_hash": "f3bf47d7d1a20fc2504d4732435029fa",
     "semantic_hash": ""
   },
   "firmware/subir.py": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "python/swingup.py": {
-    "mtime": 1795934964.9205656,
-    "seen": 1795934974.4264007,
-    "ast_hash": "683b015f5a3b5db55e92c61de49d653d",
+    "mtime": 1795936407.6787944,
+    "seen": 1795936424.6809318,
+    "ast_hash": "fe494ce1783b2869971a09005e2f3ac3",
     "semantic_hash": ""
   },
   "docs/PUESTA_EN_MARCHA.md": {

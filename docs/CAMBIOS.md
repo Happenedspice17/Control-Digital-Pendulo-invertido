@@ -7,7 +7,7 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron.
 - **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC), ESP32 alimentado desde `EXP1`.
 - **Probado en la placa:** carga por SD y por USB, switch, encoder x (escala y signo), homing y recorrido (259.4 mm), encoder θ por EXTI (PB1/PB14).
-- **Falta:** primer balanceo estable y probar el swing-up (`e` con la varilla colgando; simulado: sube en ~1.8 s con ±113 mm, requiere A_MAX 15 y V_MAX 0.6, depende de la fricción real del pivote).
+- **Logrado:** balanceo y swing-up desde abajo (`e` con la varilla colgando, ~2 s). Modelo identificado con los logs (α 84.5, β 8.61, fricción seca 1.41 rad/s²), PID en cascada, compensación de fricción y captura solo si |x + 0.3·v| < 80 mm.
 - **Software:** firmware PlatformIO con el target `genericSTM32F103RC`. Diseño LQR y simulación en Python.
 - **Piezas a imprimir:** `carro`, `cubo`, `base_clamp`, `clamp_correa`, `soporte_motor`, `soporte_encoder_x`, y opcionalmente `polea_gt2` (ver [`cad/README.md`](../cad/README.md)).
 

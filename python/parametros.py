@@ -18,12 +18,14 @@ J = m_var * (L_var**2 / 3 - L_var * a_var + a_var**2) + m_tip * L_tip**2
 alpha = g * ml / J
 beta = ml / J
 gam = b_p / J
+# Identificado con los logs del swing-up (3 corridas, R² = 0.998): reemplaza al modelo de masas
+alpha, beta, gam = 84.46, 8.61, 0.349
 
 # Fricción del pivote para el swing-up (estimada: medir con oscilación libre)
-T_c = 0.0005      # N·m  Coulomb (rodamientos del encoder)
+T_c = 1.41 * J    # N·m  Coulomb identificado (1.41 rad/s²)
 b_su = 2e-5       # N·m·s/rad  viscosa
 # T_c ≈ 0.35 mN·m reproduce el ciclo límite medido (±55 mm, 1.75 s); se compensa con FC_A
-fc_a = 1.5         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
+fc_a = 1.0         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
 fc_wd = 0.1        # rad/s
 
 # Implementación digital
@@ -48,7 +50,7 @@ ref_amp = 0.04     # m
 ref_T = 8          # s
 
 # Pesos del LQR
-Q = [500, 20, 100, 1]   # más peso en x: recorrido corto
+Q = [2000, 50, 300, 3]  # ajustado con el modelo identificado: ciclo ±3 mm, captura más tolerante
 R = 1.0
 
 # Control usado en el firmware: "pid" (cascada) o "lqr"
