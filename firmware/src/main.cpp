@@ -118,6 +118,7 @@ int32_t encLeer() {
 static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 static uint8_t abX = 0;
 
+volatile uint32_t nIrqA = 0, nIrqB = 0;
 void isrEncX() {
   abX = ((abX << 2) | (digitalReadFast(PN_ENCX_A) << 1) | digitalReadFast(PN_ENCX_B)) & 0xF;
   encX += QUAD[abX];
@@ -127,8 +128,8 @@ void encXInit() {
   pinMode(PIN_ENCX_A, INPUT_PULLUP);
   pinMode(PIN_ENCX_B, INPUT_PULLUP);
   abX = (digitalReadFast(PN_ENCX_A) << 1) | digitalReadFast(PN_ENCX_B);
-  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_A), isrEncX, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_B), isrEncX, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_A), [] { nIrqA++; isrEncX(); }, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENCX_B), [] { nIrqB++; isrEncX(); }, CHANGE);
 }
 
 float xEnc() { return ENCX_SIGNO * encX / (float)ENCX_M; }
@@ -263,6 +264,7 @@ void ayuda() {
   ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
   ser.println(F("#  k<k1>,<k2>,<k3>,<k4>  ganancias LQR en vivo"));
+  ser.println(F("#  p  pines de los encoders y cuentas de interrupciones"));
   ser.println(F("#  B  modo carga (lo usa Upload)"));
   ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado"));
 }
@@ -337,6 +339,15 @@ void comando(char *l, Puerto &p) {
       infoK();
       break;
     case 'i': info(); break;
+    case 'p':
+      ser.print("# pines: thA="); ser.print(digitalRead(PIN_ENC_A));
+      ser.print(" thB="); ser.print(digitalRead(PIN_ENC_B));
+      ser.print(" xA="); ser.print(digitalRead(PIN_ENCX_A));
+      ser.print(" xB="); ser.print(digitalRead(PIN_ENCX_B));
+      ser.print(" irqA="); ser.print(nIrqA);
+      ser.print(" irqB="); ser.print(nIrqB);
+      ser.print(" cnt="); ser.println(encX);
+      break;
     case '?': ayuda(); break;
     case 'B':
       if (est == INACTIVO || est == FALLA) aBootloader();
