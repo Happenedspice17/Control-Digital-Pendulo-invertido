@@ -63,7 +63,7 @@
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
 #define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
-#define T_ARMAR_MS    300
+#define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
 #define N_VEL         5          // ventana derivada theta
 #define TAU_W         0.004f     // s filtro omega

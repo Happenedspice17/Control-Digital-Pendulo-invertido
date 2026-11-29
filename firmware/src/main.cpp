@@ -255,8 +255,11 @@ void control() {
         float e = xObj - x;
         if (fabsf(e) < 0.0003f) { v = 0; jog = false; ser.print("# x="); ser.println(x, 4); }
         else v = e > 0 ? V_HOMING : -V_HOMING;
-      } else v = frenar(v);
-      if (fabsf(th) < ANG_ARMAR && v == 0) {
+      } else {
+        float vObj = fabsf(x) > 0.002f ? (x > 0 ? -V_HOMING : V_HOMING) : 0;   // regresa solo al centro
+        v = vObj + frenar(v - vObj);
+      }
+      if (fabsf(th) < ANG_ARMAR && v == 0 && fabsf(x) < 0.003f) {
         if (!tArmar) tArmar = millis();
         if (millis() - tArmar > T_ARMAR_MS) cambiar(BALANCE);
       } else {
