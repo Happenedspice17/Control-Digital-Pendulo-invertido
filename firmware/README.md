@@ -54,7 +54,7 @@ pio run
 1. Copiar `.pio/build/creality422/firmware.bin` a la raíz de la SD con **nombre nuevo cada vez** (ej. `pend01.bin`, `pend02.bin`).
 2. Insertar SD, encender, esperar ~10 s.
 
-**Opción B — ST-Link V2 (header SWD):** `pio run -t upload`. Si se borra el bootloader, cambiar `board_build.offset` a `0x0`.
+**Opción B — ST-Link V2 (header SWD):** `pio run -t upload`. Si se borra el bootloader, cambiar `board_build.flash_offset` a `0x0`.
 
 Monitor serie: `pio device monitor`.
 
