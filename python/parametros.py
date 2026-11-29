@@ -5,11 +5,12 @@ import math
 g = 9.81
 
 # Péndulo: varilla uniforme + masa opcional en la punta
-m_var = 0.054    # kg  (Al Ø8 x 400; husillo Z ≈ 0.13)
-L_var = 0.40     # m   largo total de la varilla
-a_var = 0.012    # m   parte de la varilla que queda debajo del eje (cubo)
-m_tip = 0.00     # kg
-L_tip = 0.388    # m   eje -> masa de la punta
+m_var = 0.009    # kg  plumón (Al Ø8 x 400: 0.054; husillo Z ≈ 0.13)
+L_var = 0.15     # m   largo total de la varilla
+a_var = -0.0265  # m   debajo del eje (+) o, si es negativo, hueco entre eje y extremo inferior.
+                 #     Plumón metido 4.5 mm por arriba del cubo (tope a 31 mm del eje): -(31 - 4.5) mm
+m_tip = 0.015    # kg  cubo + 3 tornillos M3 (estimado: pésalo)
+L_tip = 0.008    # m   eje -> centro de masa del cubo
 b_p   = 0.0005   # N·m·s/rad  fricción viscosa del pivote
 
 ml = m_var * (L_var / 2 - a_var) + m_tip * L_tip                  # m·l
@@ -22,7 +23,7 @@ gam = b_p / J
 Ts = 1 / 500       # s   periodo de muestreo
 a_max = 10         # m/s^2
 v_max = 0.45       # m/s
-x_lim = 0.20       # m   recorrido útil ± desde el centro
+x_lim = 0.09       # m   X_SUAVE: recorrido 259 mm, ± desde el centro
 enc_ppr = 600
 enc_cpr = 4 * enc_ppr
 N_vel = 5          # ventana de derivada (muestras)
@@ -36,9 +37,9 @@ paso_correa = 2e-3
 pasos_m = pasos_rev * micropasos / (dientes * paso_correa)
 
 # Referencia (onda cuadrada)
-ref_amp = 0.10     # m
+ref_amp = 0.04     # m
 ref_T = 8          # s
 
 # Pesos del LQR
-Q = [200, 10, 100, 1]
+Q = [500, 20, 100, 1]   # más peso en x: recorrido corto
 R = 1.0
