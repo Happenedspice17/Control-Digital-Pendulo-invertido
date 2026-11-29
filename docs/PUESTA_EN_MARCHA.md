@@ -49,7 +49,7 @@ Con la placa **sin sensores ni motor conectados** y alimentada por USB:
 
 1. En el conector `X-`, entre señal y GND, debe haber **≈ 3.3 V**. Lo mismo en `Y-`, `Z-` y la S de `J1`. Así identificas cuál pin es la señal y cuál GND (el orden sale de Marlin y no se ve en las fotos).
 2. En `BL_T`, entre V y G, debe haber **≈ 5 V**. De ahí se alimentan los encoders (`J1` V da solo 3.3 V).
-3. Encoders: con el encoder alimentado y suelto, sus cables A y B **no** deben tener 5 V propios (deben ser de colector abierto). Si marcan 5 V sin conectar a la placa, no los conectes: los pines PA4, PA6, PA7 y PB0 no toleran 5 V.
+3. Encoders: con el encoder alimentado y suelto, sus cables A y B **no** deben tener 5 V propios (deben ser de colector abierto). Si marcan 5 V sin conectar a la placa, no los conectes: los pines PA4, PA6, PA7 y PB1 no toleran 5 V.
 4. **Corriente del motor (Vref):** con 24 V conectados, mide entre el tornillito del potenciómetro del driver X y GND. Con TMC2208 deja **0.9–1.0 V** (≈ 1.1 A). Gira poco cada vez.
 
 ## 6. Cargar el firmware con la microSD

@@ -83,7 +83,7 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
   SW der (NC) ── 2 hilos ───╡ BLTouch  IN + GND              (PB1)     │
                             │                                          │
   ENCODER X blanco A ───────╡ Filamento señal               (PA4)     │
-            verde  B ───────╡ BLTouch  servo                (PB0)     │
+            verde  B ───────╡ BLTouch  IN                   (PB1)     │
             rojo  Vcc ──────╡ Filamento 5V                            │
             negro GND ──────╡ Filamento GND                           │
                             │                                          │
@@ -105,18 +105,18 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Encoder x | Rojo (Vcc) | BL_T V (unido con el encoder θ) | — |
 | Encoder x | Negro (GND) | J1 G | — |
 | Encoder x | Blanco (A) | J1 S | PA4 |
-| Encoder x | Verde (B) | BLTouch servo | PB0 |
+| Encoder x | Verde (B) | BLTouch IN | PB1 |
 | Encoder x | Malla | GND placa | — |
 | Switch izq. | NC + COM | X-STOP señal + GND | PA5 |
 | Switch der. | *(opcional)* NC + COM | BLTouch IN + GND | PB1 — `USAR_LIM_DER 1` |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
 
-Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen y van a `J1` G. **`J1` V da 3.3 V, no 5 V: no sirve para los encoders.** En `BL_T` (G V IN G OUT) van V → rojos, OUT → B del encoder x y G → su malla; IN + G quedan para el switch derecho si algún día lo pones.
+Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen y van a `J1` G. **`J1` V da 3.3 V, no 5 V: no sirve para los encoders.** En `BL_T` (G V IN G OUT) van V → rojos, IN → B del encoder x y G → su malla. OUT (servo, PB0) no sirve como entrada: sale por un buffer. Ya no queda pin para un switch derecho.
 
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
 2. Señal Y-STOP / Z-STOP sin nada conectado ≈ 3.3 V.
-   Encoder x: PB0 **no tolera 5 V**; repetir la prueba 1 con este encoder antes de conectarlo.
+   Encoder x: PB1 **no tolera 5 V**; repetir la prueba 1 con este encoder antes de conectarlo.
 3. Motor: medir continuidad para identificar pares de bobina (≈ 1–3 Ω).
 4. Polaridad de 24 V en la placa.
 

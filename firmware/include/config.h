@@ -10,8 +10,8 @@
 #define PIN_ENC_A     PA6        // Y_STOP  -> TIM3_CH1
 #define PIN_ENC_B     PA7        // Z_STOP  -> TIM3_CH2
 #define PIN_LIM_IZQ   PA5        // X_STOP
-#define PIN_LIM_DER   PB1        // BLTouch IN
-#define USAR_LIM_DER  0          // 1 si conectas el switch derecho (sin él, la entrada flota = activa)
+#define PIN_LIM_DER   PB1        // BLTouch IN: ahora lo usa el encoder x (B)
+#define USAR_LIM_DER  0          // no usar: PB1 es del encoder x
 #define LIM_ACTIVO    HIGH       // switch NC a GND: presionado/cable roto = HIGH
 
 #define PIN_HOTEND    PA1        // se fuerzan a LOW
@@ -42,9 +42,9 @@
 // ---- Encoder x (es la polea loca: GT2 en su eje) ----
 #define USAR_ENC_X    1          // 0 = x por pasos del motor
 #define PIN_ENCX_A    PA4        // conector filamento (runout)
-#define PIN_ENCX_B    PB0        // BLTouch servo (no tolera 5 V)
+#define PIN_ENCX_B    PB1        // BLTouch IN (OUT/PB0 sale por un buffer: no se puede leer)
 #define PN_ENCX_A     PA_4
-#define PN_ENCX_B     PB_0
+#define PN_ENCX_B     PB_1
 #define ENCX_SIGNO    1          // invertir si x del encoder va contra x por pasos
 #define ENCX_DIENTES  20         // dientes de la polea en el encoder x
 #define ENCX_M        (4 * ENC_PPR / (ENCX_DIENTES * PASO_CORREA))   // 60000 cuentas/m

@@ -227,7 +227,7 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 | Rojos (+5 V) de los **dos** encoders, unidos | `BL_T` V (5 V). **No** a `J1` V: da 3.3 V |
 | Negros (0 V) de los **dos** encoders, unidos | `J1` G (3 pines junto a `X-`; atrás dice `V G S`) |
 | Encoder θ: A / B / malla | `Y-` S / `Z-` S / `Z-` G |
-| Encoder x: A / B / malla | `J1` S / `BL_T` OUT / `BL_T` G |
+| Encoder x: A / B / malla | `J1` S / `BL_T` IN / `BL_T` G |
 | Switch izquierdo | `X-` |
 | ESP32: VIN / GND / RX2 / TX2 | `EXP1` pin 10 / 9 / 3 / 4 |
 | 24 V | Borne de entrada, con el paro en serie en el + |
@@ -237,7 +237,7 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 3. **Encoder θ** viaja con el carro: deja un lazo de cable con holgura para todo el recorrido y amárralo con cincho al carro. El cable sale hacia arriba y atrás, lejos del péndulo.
 4. **Encoder x** y **motor**: amárralos al perfil.
 5. **Malla** de los encoders a GND solo del lado de la placa.
-6. **Ningún pin de señal tolera 5 V** (PB0 menos que ninguno): antes de conectar los encoders, aliméntalos con A y B sueltos y comprueba que no haya 5 V fijos en A ni en B (salida de colector abierto).
+6. **Ningún pin de señal tolera 5 V** (PB1 menos que ninguno): antes de conectar los encoders, aliméntalos con A y B sueltos y comprueba que no haya 5 V fijos en A ni en B (salida de colector abierto).
 7. El **ESP32** se alimenta del pin 10 de `EXP1`, así que también se apaga al presionar el paro.
 
 ---
