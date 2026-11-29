@@ -37,7 +37,7 @@
 // ---- Encoder ----
 #define ENC_PPR       600        // E38S6G5-600B-G24N
 #define ENC_CPR       (4 * ENC_PPR)
-#define ENC_SIGNO      1         // invertir si theta crece al inclinar hacia -x
+#define ENC_SIGNO     -1         // colgando: punta hacia +x -> th de 180 a ~170; acelerar a +x -> th a -170
 #define TH_EXTI       1          // 1: θ por interrupciones en PB1 (BL_T OUT) y PB14 (EXP1 pin 5), sin el filtro RC
                                  // 0: θ por TIM3 en Y-/Z- (PA6/PA7): requiere quitar C12 y C13
 #define PIN_TH_A      PB1

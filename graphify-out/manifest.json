@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795989751.9900212,
-    "seen": 1795989764.586426,
-    "ast_hash": "aa7452031e62469ece1e3292827ab4f3",
+    "mtime": 1795990461.7918844,
+    "seen": 1795990462.3999467,
+    "ast_hash": "26ad09bf47ac7fec8728c7c760fcbb7e",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/PUESTA_EN_MARCHA.md": {
-    "mtime": 1795988218.5738466,
-    "seen": 1795989764.5864708,
-    "ast_hash": "bb14f8a9b5b4849a51120707c1ee2ceb",
+    "mtime": 1795990461.7940814,
+    "seen": 1795990462.3999994,
+    "ast_hash": "1c73b8e9b7b376542b2eee4321ef2d35",
     "semantic_hash": ""
   },
   "python/identificar.py": {

@@ -121,7 +121,7 @@ Mídelo con el encoder x, con el motor apagado (`d`):
 
 ### 8.6 Signo del ángulo
 - [ ] Monta la varilla. Déjala colgar quieta y manda `c` (cero abajo).
-- [ ] Inclínala hacia la derecha (+x) → `th` crece.
+- [ ] Mueve la punta de la varilla hacia +x → `th` pasa de ±180 a ~170 (positivo). Si da ~−170, invierte `ENC_SIGNO`.
 
 Si decrece, invierte `ENC_SIGNO`. Comprobación con el swing-up: con la varilla colgando, mover el carro hacia +x debe hacer que θ aumente (≈ +9 mrad por mm, ver el log `s,`).
 
