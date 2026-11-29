@@ -195,7 +195,7 @@ void control() {
   w += (TS / (TS + TAU_W)) * (wRaw - w);
   float xp = posPasos / PASOS_M;
   x = USAR_ENC_X ? xEnc() : xp;
-  if (USAR_ENC_X && conCero && est != FALLA && fabsf(x - xp) > X_DESVIO) {
+  if (USAR_ENC_X && conCero && est != FALLA && est != INACTIVO && fabsf(x - xp) > X_DESVIO) {
     ser.println("# encoder x y pasos no coinciden (pasos perdidos o correa floja)");
     cambiar(FALLA);
   }

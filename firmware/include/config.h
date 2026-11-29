@@ -45,7 +45,7 @@
 #define PIN_ENCX_B    PB0        // BL_T IN (pin 3 de J8, directo al MCU según el esquemático)
 #define PN_ENCX_A     PA_4
 #define PN_ENCX_B     PB_0
-#define ENCX_SIGNO    1          // invertir si x del encoder va contra x por pasos
+#define ENCX_SIGNO    -1         // invertir si x del encoder va contra x por pasos
 #define ENCX_DIENTES  20         // dientes de la polea en el encoder x
 #define ENCX_M        (4 * ENC_PPR / (ENCX_DIENTES * PASO_CORREA))   // 60000 cuentas/m
 #define X_DESVIO      0.005f     // m, encoder vs pasos -> pasos perdidos
