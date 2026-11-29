@@ -263,7 +263,25 @@ void ayuda() {
   ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
   ser.println(F("#  k<k1>,<k2>,<k3>,<k4>  ganancias LQR en vivo"));
+  ser.println(F("#  B  modo carga (lo usa Upload)"));
   ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado"));
+}
+
+// Salta al cargador de fábrica del STM32 (USART1 = el USB de la placa) para subir código con stm32flash.
+void aBootloader() {
+  ser.println("# bootloader: sube con la flecha Upload");
+  usb.flush();
+  motor(false);
+  delay(20);
+  __disable_irq();
+  HAL_RCC_DeInit();
+  HAL_DeInit();
+  SysTick->CTRL = 0; SysTick->LOAD = 0; SysTick->VAL = 0;
+  for (uint8_t i = 0; i < 8; i++) { NVIC->ICER[i] = 0xFFFFFFFF; NVIC->ICPR[i] = 0xFFFFFFFF; }
+  __enable_irq();
+  const uint32_t base = 0x1FFFF000;
+  __set_MSP(*(volatile uint32_t *)base);
+  ((void (*)())(*(volatile uint32_t *)(base + 4)))();
 }
 
 void infoK() {
@@ -320,6 +338,10 @@ void comando(char *l, Puerto &p) {
       break;
     case 'i': info(); break;
     case '?': ayuda(); break;
+    case 'B':
+      if (est == INACTIVO || est == FALLA) aBootloader();
+      else ser.println("# primero d");
+      break;
   }
 }
 

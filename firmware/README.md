@@ -54,7 +54,7 @@ pio run
 1. Copiar `.pio/build/creality422/firmware.bin` a la raíz de la SD con **nombre nuevo cada vez** (ej. `pend01.bin`, `pend02.bin`).
 2. Insertar SD, encender, esperar ~10 s.
 
-**Opción B — ST-Link V2 (header SWD):** `pio run -t upload`. Si se borra el bootloader, cambiar `board_build.flash_offset` a `0x0`.
+**Opción B — USB (después de la primera carga por SD):** `pio run -t upload` o la flecha Upload, con el monitor cerrado. `subir.py` manda `B` (salto al cargador de fábrica por USART1) y `stm32flash -S 0x08007000` escribe sin tocar el bootloader de Creality.
 
 Monitor serie: `pio device monitor`.
 

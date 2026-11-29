@@ -61,6 +61,8 @@ Con la placa **sin sensores ni motor conectados** y alimentada por USB:
 
 Esto borra Marlin. Para regresar a la impresora, carga el `.bin` de Marlin de la misma forma.
 
+**Desde la segunda vez, por USB:** con el firmware del péndulo ya cargado, cierra el monitor serie y usa la flecha **→ (Upload)**. `subir.py` le manda `B` a la placa, que salta al cargador de fábrica del STM32, y `stm32flash` escribe desde 0x08007000 sin tocar el bootloader de Creality. Si la carga falla a la mitad, la placa no arranca: vuelve a cargar por SD.
+
 ## 7. Primer contacto
 
 1. Conecta el USB y prende los 24 V.
