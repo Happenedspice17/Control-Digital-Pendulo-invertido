@@ -41,7 +41,7 @@ El código está en la rama **`claude/bold-faraday-6yaf77`**, no en `main`.
 3. Compila con la palomita **✓ (Build)** de la barra de abajo, o en la terminal: `pio run`.
 4. Debe terminar en **`SUCCESS`**. El archivo queda en `firmware/.pio/build/creality422/firmware.bin`.
 
-Si sale un error, copia el texto completo de la terminal y mándamelo. Aún no se ha compilado nunca, así que puede salir alguno.
+La primera compilación tarda varios minutos. Si sale un error, copia las líneas que dicen `error:` y mándamelas.
 
 ## 5. Revisar la placa antes de conectar nada
 

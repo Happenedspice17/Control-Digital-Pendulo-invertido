@@ -39,7 +39,7 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - Cuadratura x4 por interrupciones en PA4/PB0, porque ya no quedan timers con pines accesibles.
 - `x` sale del encoder. Si difiere de los pasos en más de 5 mm → FALLA (pasos perdidos o correa floja). `USAR_ENC_X 0` vuelve a usar los pasos.
 - El comando `i` muestra `x_enc` y `x_pasos`.
-- **Pendiente:** no se compiló en la nube, porque la red bloquea el registro de PlatformIO. Hay que compilarlo localmente con `pio run`.
+- **Compilado** localmente: RAM 6.3 %, flash 15.2 %. Requiere `platform = ststm32@19.7.1`: la 20.x trae el core Arduino 3.0, que cambió `HardwareSerial(rx, tx)`.
 
 ---
 
@@ -104,4 +104,5 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - [ ] Largo de la correa cerrada (≥ 1140 mm para tener ±250 mm de recorrido).
 - [ ] Orden S/G de `X-`, `Y-`, `Z-` y `J1`, y pin 1 de `EXP1`, con multímetro.
 - [ ] Salida de colector abierto de los dos encoders (sin 5 V fijos en A y B).
-- [ ] Compilar el firmware (`pio run`) y probar `x_enc` contra `x_pasos` con el comando `i`.
+- [x] Compilar el firmware (`pio run`).
+- [ ] Probar `x_enc` contra `x_pasos` con el comando `i`.
