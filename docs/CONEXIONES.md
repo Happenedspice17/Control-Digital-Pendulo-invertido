@@ -83,7 +83,7 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
   SW der (NC) ── 2 hilos ───╡ BLTouch  IN + GND              (PB1)     │
                             │                                          │
   ENCODER X blanco A ───────╡ Filamento señal               (PA4)     │
-            verde  B ───────╡ EXP1 pin 5                    (PB14)     │
+            verde  B ───────╡ BL_T IN                      (PB0)     │
             rojo  Vcc ──────╡ Filamento 5V                            │
             negro GND ──────╡ Filamento GND                           │
                             │                                          │
@@ -105,18 +105,18 @@ El encoder x es la polea loca: soporte en el extremo derecho, cuerpo atrás, pol
 | Encoder x | Rojo (Vcc) | BL_T V (unido con el encoder θ) | — |
 | Encoder x | Negro (GND) | J1 G | — |
 | Encoder x | Blanco (A) | J1 S | PA4 |
-| Encoder x | Verde (B) | EXP1 pin 5 | PB14 |
+| Encoder x | Verde (B) | BL_T IN | PB0 |
 | Encoder x | Malla | GND placa | — |
 | Switch izq. | NC + COM | X-STOP señal + GND | PA5 |
 | Switch der. | *(opcional)* NC + COM | BLTouch IN + GND | PB1 — `USAR_LIM_DER 1` |
 | Paro emergencia | NC en serie | +24 V de fuente | — |
 
-Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen y van a `J1` G. **`J1` V da 3.3 V, no 5 V: no sirve para los encoders.** En `BL_T` (G V IN G OUT) solo van V → rojos y G → malla del encoder x. **IN es PA7, el mismo pin que `Z-`** (B del encoder θ): no conectes nada ahí. OUT (servo, PB0) sale por un buffer y no sirve como entrada. El B del encoder x va al pin 5 de `EXP1` (PB14), junto al ESP32.
+Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen y van a `J1` G. **`J1` V da 3.3 V, no 5 V: no sirve para los encoders.** En `BL_T` (G V IN G OUT) van V → rojos, IN → B del encoder x y G → malla. Según el esquemático (J8): pin 1 OUT = PB1, 2 G, 3 IN = PB0, 4 V = 5 V, 5 G, todos directos al MCU. IN y OUT llevan el nombre desde el lado del BLTouch: IN es la entrada del servo (PB0) y OUT su salida (PB1). OUT queda libre para un switch derecho.
 
 ### Verificaciones antes de energizar
 1. Encoder alimentado, **A y B desconectados**: medir A→GND girando el eje. No debe haber 5 V fijos (colector abierto). Si hay 5 V fijos → divisor 10k/20k.
 2. Señal Y-STOP / Z-STOP sin nada conectado ≈ 3.3 V.
-   Encoder x: PB14 **no tolera 5 V**; repetir la prueba 1 con este encoder antes de conectarlo.
+   Encoder x: PB0 **no tolera 5 V**; repetir la prueba 1 con este encoder antes de conectarlo.
 3. Motor: medir continuidad para identificar pares de bobina (≈ 1–3 Ω).
 4. Polaridad de 24 V en la placa.
 

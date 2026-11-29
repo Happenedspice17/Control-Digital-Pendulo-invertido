@@ -10,8 +10,8 @@
 #define PIN_ENC_A     PA6        // Y_STOP  -> TIM3_CH1
 #define PIN_ENC_B     PA7        // Z_STOP  -> TIM3_CH2
 #define PIN_LIM_IZQ   PA5        // X_STOP
-#define PIN_LIM_DER   PB1        // sin conector en esta placa (BL_T IN es PA7, el mismo de Z-)
-#define USAR_LIM_DER  0
+#define PIN_LIM_DER   PB1        // BL_T OUT (pin 1 de J8)
+#define USAR_LIM_DER  0          // 1 si conectas el switch derecho (sin él, la entrada flota = activa)
 #define LIM_ACTIVO    HIGH       // switch NC a GND: presionado/cable roto = HIGH
 
 #define PIN_HOTEND    PA1        // se fuerzan a LOW
@@ -42,9 +42,9 @@
 // ---- Encoder x (es la polea loca: GT2 en su eje) ----
 #define USAR_ENC_X    1          // 0 = x por pasos del motor
 #define PIN_ENCX_A    PA4        // conector filamento (runout)
-#define PIN_ENCX_B    PB14       // EXP1 pin 5 (BL_T OUT/PB0 va por buffer; BL_T IN es PA7 = Z-)
+#define PIN_ENCX_B    PB0        // BL_T IN (pin 3 de J8, directo al MCU según el esquemático)
 #define PN_ENCX_A     PA_4
-#define PN_ENCX_B     PB_14
+#define PN_ENCX_B     PB_0
 #define ENCX_SIGNO    1          // invertir si x del encoder va contra x por pasos
 #define ENCX_DIENTES  20         // dientes de la polea en el encoder x
 #define ENCX_M        (4 * ENC_PPR / (ENCX_DIENTES * PASO_CORREA))   // 60000 cuentas/m

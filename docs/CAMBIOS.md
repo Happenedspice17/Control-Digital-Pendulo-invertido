@@ -20,7 +20,8 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - Carga por USB después de la primera vez: comando `B` (salta al cargador de fábrica del STM32) + `subir.py` con `stm32flash -S 0x08007000`.
 - Homing: no arranca si el switch ya está activo, y entra a FALLA si recorre `HOMING_MAX` (0.55 m) sin tocarlo. El primer homing chocó del lado contrario.
 - Switch de home verificado: NC, `limI=0` suelto y `1` apretado.
-- B del encoder x pasa de `BL_T` OUT a `EXP1` pin 5 (PB14). OUT (PB0) sale por un buffer: PB0 nunca veía la señal (`irqB=0` con el comando `p`). `BL_T` IN tampoco sirve: en esta placa es PA7, el mismo pin que `Z-` (config de Klipper para la 4.2.2), así que chocaba con el B del encoder θ.
+- B del encoder x: el esquemático de la 4.2.2 muestra `BL_T` (J8) como 1 OUT = PB1, 2 G, 3 IN = PB0, 4 5 V, 5 G, directos al MCU. Los nombres son desde el BLTouch, así que estaban al revés de lo que suponíamos: con el cable en OUT el firmware leía PB0, y con el cable en IN leía PB1. Queda en IN con `PIN_ENCX_B PB0`.
+- Filtro de `Y-` y `Z-` (encoder θ): 10 kΩ en serie + **100 nF** (C12 y C13) → τ ≈ 1–2 ms, se comía las cuentas al girar rápido (12° leídos en un cuarto de vuelta). Hay que quitar C12 y C13. `X-` (switch) conserva C11. El runout (PA4, encoder x A) no tiene capacitor.
 
 ### Un solo final de carrera
 - El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.
