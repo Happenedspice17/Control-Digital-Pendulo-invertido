@@ -20,7 +20,7 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - Carga por USB después de la primera vez: comando `B` (salta al cargador de fábrica del STM32) + `subir.py` con `stm32flash -S 0x08007000`.
 - Homing: no arranca si el switch ya está activo, y entra a FALLA si recorre `HOMING_MAX` (0.55 m) sin tocarlo. El primer homing chocó del lado contrario.
 - Switch de home verificado: NC, `limI=0` suelto y `1` apretado.
-- B del encoder x pasa de `BL_T` OUT (PB0) a `BL_T` IN (PB1): OUT sale por un buffer y PB0 nunca veía la señal (`irqB=0` con el comando `p`). Ya no queda pin para el switch derecho.
+- B del encoder x pasa de `BL_T` OUT a `EXP1` pin 5 (PB14). OUT (PB0) sale por un buffer: PB0 nunca veía la señal (`irqB=0` con el comando `p`). `BL_T` IN tampoco sirve: en esta placa es PA7, el mismo pin que `Z-` (config de Klipper para la 4.2.2), así que chocaba con el B del encoder θ.
 
 ### Un solo final de carrera
 - El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.

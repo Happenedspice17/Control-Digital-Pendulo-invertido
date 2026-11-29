@@ -17,7 +17,7 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | Encoder θ A | **Y-** (señal) | PA6 — TIM3_CH1 | Contador en cuadratura por hardware |
 | Encoder θ B | **Z-** (señal) | PA7 — TIM3_CH2 | |
 | Encoder x A | **J1** S (3 pines, atrás `VGS`) | PA4 — EXTI | Cuadratura x4 por interrupciones |
-| Encoder x B | **BL_T** IN | PB1 — EXTI | OUT (PB0) sale por un buffer y no se puede leer |
+| Encoder x B | **EXP1** pin 5 | PB14 — EXTI | `BL_T` OUT va por buffer y `BL_T` IN es PA7 (= Z-) |
 | V+ de los 2 encoders | **BL_T** V (5 V) | — | `J1` V da 3.3 V: no alcanza |
 | GND de los 2 encoders | **J1** G | — | Encoders NPN colector abierto |
 | Final de carrera izq. | **X-** | PA5 | Switch NC a GND. Homing |
@@ -26,7 +26,7 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | USB | micro-USB | PA9/PA10 (CH340) | 115200 baud |
 | ESP32 (dashboard) | **EXP1** pines 3 / 4 / 9 / 10 | PB10 TX / PB11 RX (USART3), GND, 5 V | 460800 baud, ver `esp32/README.md` |
 
-> **No conectar la salida del encoder a 5 V con pull-up propio:** PA6/PA7/PA4/PB1 no toleran 5 V. Usar encoder de **colector abierto (NPN)**; la placa ya tiene pull-up a 3.3 V.
+> **No conectar la salida del encoder a 5 V con pull-up propio:** PA6/PA7/PA4/PB14 no toleran 5 V. Usar encoder de **colector abierto (NPN)**; la placa ya tiene pull-up a 3.3 V.
 >
 > Verificar con multímetro antes de conectar: el pin de señal de Y-STOP/Z-STOP sin nada conectado debe marcar ≈ 3.3 V.
 
@@ -90,7 +90,7 @@ INACTIVO ──e──► LISTO ──|θ|<5° por 300 ms──► BALANCE
 3. **Prueba de encoder:** dar 10 vueltas rápidas y dejarlo colgar; `i` debe mostrar |θ| ≈ 180° (±1°). Si deriva → ver filtro RC.
 4. Ajustar Vref del driver X (~0.9–1.0 V para TMC2208 ≈ 1.1 A).
 5. `h` (homing). Verificar que se mueva hacia el switch izquierdo; si no, cambiar `MOTOR_SIGNO`. Ajustar `X_SWITCH_IZQ` = distancia real centro→switch.
-   **Encoder x:** tras el homing, `i` debe mostrar `x_enc` ≈ `x_pasos`. Si van en sentido contrario → cambiar `ENCX_SIGNO`. Si al moverse salta a FALLA por "no coinciden" → correa floja, pasos perdidos o cuentas perdidas en PA4/PB1 (mismo caso que el filtro RC). `USAR_ENC_X 0` vuelve a x por pasos.
+   **Encoder x:** tras el homing, `i` debe mostrar `x_enc` ≈ `x_pasos`. Si van en sentido contrario → cambiar `ENCX_SIGNO`. Si al moverse salta a FALLA por "no coinciden" → correa floja, pasos perdidos o cuentas perdidas en PA4/PB14 (mismo caso que el filtro RC). `USAR_ENC_X 0` vuelve a x por pasos.
 6. `e`, subir el péndulo a mano hasta vertical → entra en BALANCE.
 7. `w` para seguir la onda cuadrada; `t` y `python/telemetria.py` para registrar.
 
