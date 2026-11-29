@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795936407.6772435,
-    "seen": 1795936424.6809206,
-    "ast_hash": "c9a135793a0fc106c342b28ef8fc0afe",
+    "mtime": 1795936996.4523787,
+    "seen": 1795937951.5815516,
+    "ast_hash": "1251c01ef00da57398d6f53c5bcccbc6",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "cad/README.md": {
-    "mtime": 1795907120.193374,
-    "seen": 1795907122.7280674,
-    "ast_hash": "feac38f424bd12388eb34b9ab179a6f6",
+    "mtime": 1795937950.7157352,
+    "seen": 1795937951.5815747,
+    "ast_hash": "ed3873cbb83023288f2312c04a8ab581",
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "python/parametros.py": {
-    "mtime": 1795936407.6765554,
-    "seen": 1795936424.6809306,
-    "ast_hash": "c83414f4cbfbfbc414ba6084e7c9b293",
+    "mtime": 1795936996.4546092,
+    "seen": 1795937951.5815616,
+    "ast_hash": "d028ba4fa9fc069e311973b947f117e9",
     "semantic_hash": ""
   },
   "python/telemetria.py": {

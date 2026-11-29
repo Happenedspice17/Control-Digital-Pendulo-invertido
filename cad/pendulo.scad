@@ -223,6 +223,23 @@ module pata(home=false, xp=0) {   // xp: x de la cara exterior de la pata en el 
 }
 module hw_switch(xt) { caja(xt-11.5, xt-1.5, 2, 8.4, -58, -38); translate([xt-1.5,5.2,-48]) rotate([0,90,0]) cylinder(d=2, h=1.5); }
 xpm = -232; xpe = 226;
+// Soporte del motor + pata_home en una sola pieza (más rígido): la placa baja a la mesa y la base pasa bajo el motor
+module soporte_motor_home() {
+    difference() {
+        union() {
+            translate([xm,0,0]) mirror([1,0,0]) soporte_motor();
+            translate([xpm,0,0]) pata(true, xpm);
+            caja(xm-22, xpm+2, yp-t, yp, z_mesa, zpol-21);           // placa del motor hasta la mesa (libra los M3)
+            caja(xm+38, xpm+2, yp-t, yp, z_mesa, 10);                // une la placa con la pata
+            caja(xm+24, xpm+2, yp-t, yp, z_mesa, -12);               // cierra la ventana bajo la oreja (libra el M5)
+            caja(xm-22, xpm+2, yp-75, yp-3, z_mesa, z_mesa+5);       // base bajo el motor
+            hull() { caja(xm+30, xm+36, yp-75, yp-73, z_mesa, z_mesa+5); caja(xm+30, xm+36, yp-t-1, yp-t, z_mesa, zpol+4); }   // escuadra entre motor y pata
+            hull() { caja(xm-22, xm-18, yp-75, yp-73, z_mesa, z_mesa+5); caja(xm-22, xm-18, yp-t-1, yp-t, z_mesa, zpol-21); }  // escuadra exterior
+        }
+        for (x=[xm-12, xm+24]) translate([x, yp-60, z_mesa-1]) cylinder(d=4.5, h=7);   // a la mesa
+        cil_y(23, yp-t-1, yp+1, xm, zpol);                                               // hueco de la polea
+    }
+}
 module movil(c) {
     translate([c,0,0]) {
         carro();
@@ -232,10 +249,9 @@ module movil(c) {
     }
 }
 module fijo() {
-    translate([xm,0,0]) mirror([1,0,0]) soporte_motor();
+    soporte_motor_home();
     translate([xe,0,0]) soporte_encoder_x();
     translate([xe, yp+0.5, zpol]) rotate([-90,0,0]) polea_gt2();
-    translate([xpm,0,0]) pata(true, xpm);
     translate([xpe,0,0]) mirror([1,0,0]) pata();
 }
 module hw_movil(c) {
@@ -259,6 +275,7 @@ if (parte=="soporte_motor")     rotate([-90,0,0]) translate([0,-yp,0]) mirror([1
 if (parte=="soporte_encoder_x") rotate([-90,0,0]) translate([0,-yp,0]) soporte_encoder_x();
 if (parte=="pata")              translate([0,0,-z_mesa]) pata();
 if (parte=="pata_home")         translate([0,0,-z_mesa]) pata(true, xpm);
+if (parte=="soporte_motor_home") translate([-xm,0,-z_mesa]) soporte_motor_home();   // reemplaza soporte_motor + pata_home; imprimir con la base en la cama
 if (parte=="todo") {
     movil(0); fijo();
     %hw_movil(0); %hw_fijo();

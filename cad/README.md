@@ -10,10 +10,11 @@ Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje
 | `cubo` | 1 | 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla) |
 | `base_clamp` | 1 | 2× M3×16 desde la cara frontal del carro |
 | `clamp_correa` | 1 | 4× M3×12 |
-| `soporte_motor` | 1 | 4× M3×8 al motor (cabeza hundida en el avellanado); 2× M5×10 + tuerca T al perfil |
+| `soporte_motor_home` | 1 | **Recomendada**: soporte del motor + `pata_home` en una pieza, con base a la mesa. 4× M3×8 al motor; 4× M5×10 + tuerca T al perfil; switch con 2× M2×12 + tuerca; 4 tornillos Ø4 o prensa a la mesa. Imprimir con la base en la cama |
+| `soporte_motor` | (1) | 4× M3×8 al motor (cabeza hundida en el avellanado); 2× M5×10 + tuerca T al perfil. Solo si no usas `soporte_motor_home` |
 | `soporte_encoder_x` | 1 | 3× M3×10 al encoder x; 2× M5×10 + tuerca T (ranuras = tensor) |
 | `pata` | 1 | 2× M5×10 + tuerca T a la ranura trasera, junto al soporte del encoder x; 2 tornillos Ø4 o prensa a la mesa |
-| `pata_home` | 1 | Igual, junto al soporte del motor; switch del Chiron con 2× M2×12 + tuerca |
+| `pata_home` | (1) | Igual, junto al soporte del motor; switch del Chiron con 2× M2×12 + tuerca. Solo si no usas `soporte_motor_home` |
 | `polea_gt2` | 1 | Solo si no usas la polea del motor Y del Chiron agrandada a 6 mm. Entra a presión en el eje, sin tornillos |
 
 PETG, 4 perímetros, 40 % de relleno. La `polea_gt2` con capa de 0.12 mm.
