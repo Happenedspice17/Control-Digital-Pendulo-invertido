@@ -13,6 +13,14 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ## Cableado y firmware
 
+### Primeras pruebas en la placa
+- `J1` V da **3.3 V**, no 5 V: con eso los encoders no arrancan (ninguno contaba). Los rojos pasan a `BL_T` V (5 V, medido); los negros se quedan en `J1` G.
+- Carga: `board_build.offset` no existe en este core; la opción correcta es `board_build.flash_offset = 0x7000`. Sin ella el firmware quedaba enlazado en 0x08000000 y no arrancaba desde el bootloader de Creality.
+- `platform = ststm32@19.7.1`: la 20.x trae el core 3.0, que rompe `HardwareSerial(rx, tx)`.
+- Carga por USB después de la primera vez: comando `B` (salta al cargador de fábrica del STM32) + `subir.py` con `stm32flash -S 0x08007000`.
+- Homing: no arranca si el switch ya está activo, y entra a FALLA si recorre `HOMING_MAX` (0.55 m) sin tocarlo. El primer homing chocó del lado contrario.
+- Switch de home verificado: NC, `limI=0` suelto y `1` apretado.
+
 ### Un solo final de carrera
 - El switch derecho ahora es opcional: `USAR_LIM_DER` en `config.h`, en 0 por defecto. Sin switch, la entrada PB1 flotaba, se leía como activada y la placa entraba a FALLA al arrancar.
 - Ese extremo lo cuidan el límite por software (±200 mm), el encoder x y un tope de hule.
