@@ -325,6 +325,7 @@ void comando(char *l, Puerto &p) {
     case 'e':
       if (!conCero) { ser.println("# primero h o z"); break; }
       if (limIzq() || limDer()) { ser.println("# final de carrera activo"); break; }
+      if (USAR_ENC_X) fijarPos(xEnc());   // el carro pudo moverse a mano con el motor apagado
       motor(true); cambiar(LISTO); break;
     case 'd': cambiar(INACTIVO); break;
     case 'c': encCero(); ser.println("# encoder en cero (abajo)"); break;
