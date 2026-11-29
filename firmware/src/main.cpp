@@ -334,6 +334,8 @@ void leerSerie() {
 }
 
 void setup() {
+  usb.begin(BAUD);
+  usb.println("# arranque 1/3");
   for (uint32_t p : {PIN_HOTEND, PIN_CAMA, PIN_FAN}) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
   pinMode(PIN_EN, OUTPUT);
   motor(false);
@@ -342,11 +344,11 @@ void setup() {
   pinMode(PIN_LIM_IZQ, INPUT_PULLUP);
   pinMode(PIN_LIM_DER, INPUT_PULLUP);
 
-  usb.begin(BAUD);
   esp.begin(BAUD_ESP);
   encInit();
   encCero();
   encXInit();
+  usb.println("# arranque 2/3");
 
   tStep = new HardwareTimer(TIM2);
   tStep->setOverflow(STEP_TICK_HZ, HERTZ_FORMAT);
@@ -359,6 +361,7 @@ void setup() {
   tCtl->attachInterrupt(isrCtl);
   tCtl->setInterruptPriority(2, 0);
   tCtl->resume();
+  usb.println("# arranque 3/3");
 
   ser.println("# Péndulo invertido - Creality 4.2.2");
   ser.println("# Arranque con el péndulo colgando (abajo) y quieto");
