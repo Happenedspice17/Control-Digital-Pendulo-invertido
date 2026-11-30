@@ -156,7 +156,7 @@ svg text{font:12px system-ui;fill:var(--txt)}
 
   <section class="card">
     <div class="lbl"><span>Exportar a Python / MATLAB</span></div>
-    <small>Genera un script con el modelo identificado y las ganancias actuales: polos, función de transferencia θ/a, LQR continuo y discreto, lugar de las raíces, Bode con márgenes, respuesta a un empujón y a un escalón. Si hay una corrida grabada, también baja el CSV y el script la grafica y la compara contra la simulación del balance. Guarda los dos archivos en la misma carpeta.</small>
+    <small>Genera un script con el modelo identificado y las ganancias actuales: polos, función de transferencia θ/a, LQR continuo y discreto, lugar de las raíces, Bode con márgenes, respuesta a un empujón, a un impulso (golpe) y a un escalón, con la aceleración que pide contra el tope del motor. Si hay una corrida grabada, también baja el CSV y el script la grafica y la compara contra la simulación del balance. Guarda los dos archivos en la misma carpeta.</small>
     <div class="row"><button onclick="exportar('py')">Python (.py)</button><button onclick="exportar('m')">MATLAB (.m)</button></div>
   </section>
 
@@ -459,12 +459,21 @@ plt.figure('Bode del lazo L(s)')
 ct.bode_plot(L, display_margins=True) if hasattr(ct, 'bode_plot') else ct.bode(L)
 
 T = np.arange(0, 3, 0.005)
+Bw = np.array([[0], [0], [0], [1]])     # golpe al péndulo: impulso en la aceleración angular (ω salta 1 rad/s)
 emp = ct.initial_response(ct.ss(Acl, B, np.eye(4), 0), T, [0, 0, np.deg2rad(5), 0])
+imp = ct.impulse_response(ct.ss(Acl, Bw, np.eye(4), 0), T)
 esc = ct.forced_response(ct.ss(Acl, B * K[0, 0], np.eye(4), 0), T, 0.04 * np.ones_like(T))
-fig, ax = plt.subplots(2, 2, sharex=True, num='Respuestas simuladas', figsize=(10, 6))
-for j, (res, nom) in enumerate([(emp, 'empujón: θ0 = 5°'), (esc, 'escalón de 4 cm en la referencia')]):
-    ax[0, j].plot(res.time, 1000 * res.states[0]); ax[0, j].set_title(nom); ax[0, j].set_ylabel('x [mm]')
-    ax[1, j].plot(res.time, np.rad2deg(res.states[2])); ax[1, j].set_ylabel('θ [°]'); ax[1, j].set_xlabel('t [s]')
+casos = [(emp, 'empujón: θ0 = 5°', 0), (imp, 'impulso: golpe de Δω = 1 rad/s', 0), (esc, 'escalón de 4 cm en la referencia', 0.04)]
+fig, ax = plt.subplots(3, 3, sharex=True, num='Respuestas simuladas', figsize=(13, 7))
+for j, (res, nom, r) in enumerate(casos):
+    X = np.squeeze(res.states); a = -(K @ X)[0] + K[0, 0] * r   # aceleración que pide el control
+    ax[0, j].plot(res.time, 1000 * X[0]); ax[0, j].set_title(nom); ax[0, j].set_ylabel('x [mm]')
+    ax[1, j].plot(res.time, np.rad2deg(X[2])); ax[1, j].set_ylabel('θ [°]')
+    ax[2, j].plot(res.time, a); ax[2, j].axhline(10, ls='--', c='r'); ax[2, j].axhline(-10, ls='--', c='r')
+    ax[2, j].set_ylabel('a [m/s²]'); ax[2, j].set_xlabel('t [s]')
+    if j == 1:
+        print(f'Impulso: un golpe de 1 rad/s pide hasta {abs(a).max():.1f} m/s²; con el tope de 10 m/s² del motor '
+              f'el modelo lineal aguanta golpes de ~{10 / abs(a).max():.1f} rad/s sin saturar')
 for a_ in ax.flat: a_.grid(True)
 
 if CSV:
@@ -522,13 +531,21 @@ title('Lugar de las raíces de L(s) = K(sI - A)^{-1}B')
 figure('Name', 'Bode del lazo L(s)'); margin(L)   % planta inestable: el margen de ganancia es cuánto pueden BAJAR las ganancias
 
 t = (0:0.005:3)';
-ye = initial(ss(Acl, B, eye(4), 0), [0; 0; deg2rad(5); 0], t);
-ys = lsim(ss(Acl, B*K(1), eye(4), 0), 0.04*ones(size(t)), t);
+Bw = [0; 0; 0; 1];                   % golpe al péndulo: impulso en la aceleración angular (omega salta 1 rad/s)
+Y = {initial(ss(Acl, B, eye(4), 0), [0; 0; deg2rad(5); 0], t), impulse(ss(Acl, Bw, eye(4), 0), t), ...
+     lsim(ss(Acl, B*K(1), eye(4), 0), 0.04*ones(size(t)), t)};
+nom = {'empujón: \\theta_0 = 5°', 'impulso: golpe de \\Delta\\omega = 1 rad/s', 'escalón de 4 cm en la referencia'};
+ref = [0 0 0.04];
 figure('Name', 'Respuestas simuladas')
-subplot(2,2,1); plot(t, 1000*ye(:,1)); title('empujón: \\theta_0 = 5°'); ylabel('x [mm]'); grid on
-subplot(2,2,3); plot(t, rad2deg(ye(:,3))); ylabel('\\theta [°]'); xlabel('t [s]'); grid on
-subplot(2,2,2); plot(t, 1000*ys(:,1)); title('escalón de 4 cm en la referencia'); ylabel('x [mm]'); grid on
-subplot(2,2,4); plot(t, rad2deg(ys(:,3))); ylabel('\\theta [°]'); xlabel('t [s]'); grid on
+for j = 1:3
+  y = Y{j}; a = -(K*y')' + K(1)*ref(j);   % aceleración que pide el control
+  subplot(3,3,j); plot(t, 1000*y(:,1)); title(nom{j}); ylabel('x [mm]'); grid on
+  subplot(3,3,3+j); plot(t, rad2deg(y(:,3))); ylabel('\\theta [°]'); grid on
+  subplot(3,3,6+j); plot(t, a); yline(10, 'r--'); yline(-10, 'r--'); ylabel('a [m/s^2]'); xlabel('t [s]'); grid on
+  if j == 2
+    fprintf('Impulso: un golpe de 1 rad/s pide hasta %.1f m/s^2; con el tope de 10 m/s^2 el modelo lineal aguanta golpes de ~%.1f rad/s sin saturar\\n', max(abs(a)), 10/max(abs(a)));
+  end
+end
 
 if ~isempty(archivo)
   M = readmatrix(archivo);
