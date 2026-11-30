@@ -1,7 +1,7 @@
-# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-29)
+# Graph Report - Control-Digital-Pendulo-invertido  (2026-11-30)
 
 ## Corpus Check
-- 42 files · ~40,366 words
+- 42 files · ~40,380 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
 - WARNING: 23 of 87 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `234d85eb`
+- Built from commit: `54867ad9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,10 +56,10 @@
 10. `Firmware — Creality 4.2.2 (STM32F103RCT6)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `cambiar()` --references--> `Estado`  [EXTRACTED]
-  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 8 → community 0_
 - `comando()` --references--> `Puerto`  [EXTRACTED]
   firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 9 → community 0_
+- `cambiar()` --references--> `Estado`  [EXTRACTED]
+  firmware/src/main.cpp → firmware/src/main.cpp  _Bridges community 8 → community 0_
 
 ## Import Cycles
 - None detected.
@@ -151,7 +151,7 @@ Cohesion: 0.40
 Nodes (4): Conclusión, Modelo de dinámica del péndulo (física + red neuronal), Parámetros físicos (todos los datos), Validación dejando cada tramo fuera
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+5 more)
+- **10 isolated node(s):** `BALANCE`, `FALLA`, `HOMING`, `INACTIVO`, `LISTO` (+5 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 177 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -160,7 +160,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Manual de ensamble` connect `Manual de ensamble` to `BOM_opciones.md`?**
   _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
+- **What connects `BALANCE`, `FALLA`, `HOMING` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
   _Cohesion score 0.12834224598930483 - nodes in this community are weakly interconnected._

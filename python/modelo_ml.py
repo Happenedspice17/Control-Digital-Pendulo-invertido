@@ -25,25 +25,27 @@ HOR = 0.2   # s, horizonte (el péndulo es inestable: a 0.5 s el error crece ~10
 def leer(f):
     """Devuelve tramos [(t s, v, θ rad, nombre)] de un CSV de data/ o de un log crudo."""
     txt = f.read_text(errors="ignore").splitlines()
-    filas, grados = [], "theta_deg" in (txt[0] if txt else "")
+    sub, tel, grados = [], [], "theta_deg" in (txt[0] if txt else "")   # "s," y telemetría van por separado: se intercalan
     for l in txt:
         p = l.strip().split(",")
         try:
             if p[0] == "s" and len(p) == 8:
-                t, x, v, th = map(float, p[1:5]); filas.append((t, v, np.deg2rad(th), 5))
+                t, x, v, th = map(float, p[1:5]); sub.append((t, v, np.deg2rad(th), 5))
             elif len(p) == 9:
-                c = list(map(float, p)); filas.append((c[0], c[2], c[3], c[7]))
+                c = list(map(float, p)); tel.append((c[0], c[2], c[3], c[7]))
             elif len(p) in (7, 8):
-                c = list(map(float, p)); filas.append((c[0], c[2], np.deg2rad(c[3]) if grados else c[3], 5 if grados else c[7]))
+                c = list(map(float, p)); tel.append((c[0], c[2], np.deg2rad(c[3]) if grados else c[3], 5 if grados else c[7]))
         except ValueError:
             continue
-    tramos, ini = [], 0
-    for i in range(1, len(filas) + 1):   # corta en huecos de tiempo o fuera de BALANCE/SUBIR
-        if i == len(filas) or filas[i][0] - filas[i - 1][0] > 100 or filas[i][0] < filas[i - 1][0] or filas[i][3] != filas[i - 1][3]:
-            d = np.array(filas[ini:i])
-            if len(d) > 40 and d[0, 3] in (3, 5):
-                tramos.append((d[:, 0] / 1000, d[:, 1], d[:, 2], f"{f.name}#{len(tramos)}"))
-            ini = i
+    tramos = []
+    for filas in (sub, tel):
+        ini = 0
+        for i in range(1, len(filas) + 1):   # corta en huecos de tiempo o fuera de BALANCE/SUBIR
+            if i == len(filas) or not 0 < filas[i][0] - filas[i - 1][0] <= 100 or filas[i][3] != filas[i - 1][3]:
+                d = np.array(filas[ini:i])
+                if len(d) > 40 and d[0, 3] in (3, 5):
+                    tramos.append((d[:, 0] / 1000, d[:, 1], d[:, 2], f"{f.name}#{len(tramos)}"))
+                ini = i
     return tramos
 
 
