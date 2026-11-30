@@ -84,7 +84,7 @@
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
 // ---- Identificación de la varilla (comando y, botón Calibrar del dashboard) ----
-#define ID_AMP        0.02f      // m, amplitud del vaivén
+#define ID_AMP        0.01f      // m, amplitud del vaivén (columpio de ~30°; con 2 cm llega a ~60°)
 #define ID_F0         0.5f       // Hz, barrido de ID_F0 a ID_F1 (pasa por la frecuencia natural colgando)
 #define ID_F1         3.0f
 #define ID_T          10.0f      // s de barrido

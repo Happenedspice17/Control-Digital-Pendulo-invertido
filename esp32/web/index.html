@@ -70,7 +70,7 @@ small{color:var(--sub)}
 
   <section class="card">
     <div class="lbl"><span>Calibrar varilla</span></div>
-    <small>Después de cambiar la varilla o la masa: déjala colgando quieta y toca Calibrar (~1 min). El carro hace homing, la mece ±2 cm y calcula todo.</small>
+    <small>Después de cambiar la varilla o la masa: déjala colgando quieta y toca Calibrar (~1 min). El carro hace homing, la mece ±1 cm y calcula todo.</small>
     <div class="row"><button id="bcal" onclick="calibrar()">Calibrar</button><button onclick="if(confirm('¿Borrar la calibración y volver a los valores de fábrica?'))tx('!borrar')">De fábrica</button></div>
     <small id="calpaso"></small>
     <div id="calres"></div>
@@ -310,6 +310,10 @@ function simSU(pl,su,K,al_c,fca){
   return{ok:false,x:xm};
 }
 async function calcular(R,prog){
+  // en reposo (inicio y final) θ debe marcar ±180°: si no, el cero de θ estaba mal o se movió durante la prueba
+  const rep=L=>{const m=L.reduce((s,r)=>s+Math.cos(r.th),0)/L.length,n=L.reduce((s,r)=>s+Math.sin(r.th),0)/L.length;return 180-Math.abs(Math.atan2(n,m))*180/Math.PI};
+  const d0=rep(R.slice(0,30)),d1=rep(R.slice(-100));
+  if(Math.max(d0,d1)>5)throw new Error('en reposo θ marcó '+d0.toFixed(0)+'° y '+d1.toFixed(0)+'° fuera de la vertical (debe ser ~0°). Revisa que la varilla no gire dentro del cubo y que el acople del encoder esté apretado; luego repite.');
   const id=identificar(R);if(!id)throw new Error('pocos datos de la varilla');
   const K=lqr(id.al,id.be,id.ga),fca=Math.min(2,CAL.FC_REF*(id.c/id.be)/(CAL.C_REF/CAL.B_REF)),E0=Math.min(60,CAL.E0_REF*id.c/CAL.C_REF);
   const esc=[0.7,1,1.5].map(k=>({...id,c:id.c*k})),G=[];

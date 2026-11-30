@@ -33,7 +33,7 @@ No requiere internet ni la red de la escuela; la página está embebida en el ES
 Al cambiar la varilla o la masa de la punta: dejarla colgando quieta y tocar **Calibrar** (~1 min).
 
 1. El dashboard pone el encoder en cero (`c`), hace homing (`h`) y espera a que la varilla quede quieta.
-2. La Creality mece la varilla ±2 cm con un barrido de 0.5 a 3 Hz durante 10 s y la deja oscilar libre 6 s (comando `y`, estado IDENT).
+2. La Creality mece la varilla ±1 cm con un barrido de 0.5 a 3 Hz durante 10 s y la deja oscilar libre 6 s (comando `y`, estado IDENT).
 3. El navegador identifica α, β y la fricción del pivote por mínimos cuadrados (igual que `python/identificar.py`), diseña el LQR (igual que `python/diseno_lqr.py`), escala `FC_A` y `SU_E0` con la fricción medida y busca las ganancias del swing-up simulando el firmware con el modelo identificado (96 combinaciones × 3 fricciones).
 4. Muestra el resultado. **Probar** lo manda a la Creality hasta que se reinicie; **Guardar** además lo guarda en el ESP32, que lo vuelve a mandar cada vez que arrancan. **De fábrica** borra lo guardado y regresa a los valores compilados.
 

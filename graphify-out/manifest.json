@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "esp32/web/generar.py": {
-    "mtime": 1795936411.0803044,
-    "seen": 1795989764.5864244,
-    "ast_hash": "f0519a1f06e8ecd85237fbd86fdce8ef",
+    "mtime": 1796000815.824385,
+    "seen": 1796001956.4494312,
+    "ast_hash": "cbac3db213f9f3e5c13c07ac4472bd37",
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795999270.4004328,
-    "seen": 1795999518.5510423,
-    "ast_hash": "499ba317e62d6a0268f6733dde75a0ac",
+    "mtime": 1796001934.5600584,
+    "seen": 1796001956.4494336,
+    "ast_hash": "68005152771b49d9d41b882ae6d2c8f6",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "esp32/README.md": {
-    "mtime": 1795999517.9192653,
-    "seen": 1795999518.551078,
-    "ast_hash": "9515438d1ad8af68b2cf316d7b1097a1",
+    "mtime": 1796001934.568517,
+    "seen": 1796001956.4494822,
+    "ast_hash": "d5e4168fae68d093262cfcc5f0f46c9a",
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1795999436.2800071,
-    "seen": 1795999518.5510788,
-    "ast_hash": "62ea0f55e92a23ec50a909ab423f9421",
+    "mtime": 1796001934.5621574,
+    "seen": 1796001956.449483,
+    "ast_hash": "3ff7604450345d0ab21ff7642cce9761",
     "semantic_hash": ""
   },
   "firmware/README.md": {
