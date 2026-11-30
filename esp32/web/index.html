@@ -348,7 +348,7 @@ function simSU(pl,su,K,al_c,fca){
       const ex=Math.max(-0.1,Math.min(0.1,x));iX=Math.max(-0.05,Math.min(0.05,iX+ex*T));
       a=-(K[0]*ex+K[1]*v+K[2]*th+K[3]*w)-K[2]*0.3*iX;if(Math.abs(w)>0.1)a-=w>0?fca:-fca;
     }
-    a=Math.max(-15,Math.min(15,a));const vn=Math.max(-0.6,Math.min(0.6,v+a*T)),u=(vn-s[1])/T;v=vn;
+    a=Math.max(-10,Math.min(10,a));const vn=Math.max(-0.6,Math.min(0.6,v+a*T)),u=(vn-s[1])/T;v=vn;
     const H=T/4;for(let j=0;j<4;j++){const k1=f(s,u),k2=f(s.map((x,i)=>x+H/2*k1[i]),u),k3=f(s.map((x,i)=>x+H/2*k2[i]),u),k4=f(s.map((x,i)=>x+H*k3[i]),u);s=s.map((x,i)=>x+H/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
     s[1]=v;
   }

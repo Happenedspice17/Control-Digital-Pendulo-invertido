@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1796001934.5600584,
-    "seen": 1796001956.4494336,
-    "ast_hash": "68005152771b49d9d41b882ae6d2c8f6",
+    "mtime": 1796004633.550909,
+    "seen": 1796004660.912826,
+    "ast_hash": "80e2bf0f82a824daadd0a97df582936d",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1796003622.793397,
-    "seen": 1796003675.7964702,
-    "ast_hash": "25067cb7450482935f73ae4f75758c0a",
+    "mtime": 1796004640.5850537,
+    "seen": 1796004660.9128957,
+    "ast_hash": "9a96e1701f88e3ce2ccf976240dba791",
     "semantic_hash": ""
   },
   "firmware/README.md": {

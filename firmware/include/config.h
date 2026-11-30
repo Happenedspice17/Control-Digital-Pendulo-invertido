@@ -58,7 +58,7 @@
 
 // ---- Control ----
 #define STEP_TICK_HZ  100000     // máx. 50 kpasos/s = 0.625 m/s
-#define A_MAX         15.0f      // m/s^2
+#define A_MAX         10.0f      // m/s^2; con 15 el motor perdió pasos ante un golpe (FALLA); 9.6 probado sin perder
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
 #define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
