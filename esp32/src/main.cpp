@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <WebSocketsServer.h>
+#include <Preferences.h>
 #include "pagina.h"
 
 #define AP_SSID    "Pendulo-Invertido"
@@ -15,14 +16,29 @@
 
 WebServer http(80);
 WebSocketsServer ws(81);
+Preferences prefs;   // guarda la calibración (líneas k... y P...) y la manda a la Creality al arrancar
+
+void mandarGuardados() {
+  for (const char *c : {"k", "P"}) {
+    String g = prefs.getString(c, "");
+    if (g.length()) Serial2.println(g);
+  }
+}
 
 String lote, linea;
 uint32_t tLote = 0, tDato = 0, tPedir = 0;
 
 void onWs(uint8_t id, WStype_t tipo, uint8_t *dat, size_t n) {
   if (tipo == WStype_TEXT && n > 0 && n < 64) {
-    Serial2.write(dat, n);
-    Serial2.write('\n');
+    String m((const char *)dat, n);
+    if (m == "!borrar") { prefs.clear(); Serial2.println("Pd"); ws.broadcastTXT("M# calibración borrada: valores de fábrica"); return; }
+    if (m[0] == '*') {   // *k... / *P...: mandar y guardar
+      m.remove(0, 1);
+      if (m[0] == 'k' || m[0] == 'P') prefs.putString(String(m[0]).c_str(), m);
+      String r = "M# guardado en el ESP32: " + m;
+      ws.broadcastTXT(r);
+    }
+    Serial2.println(m);
   } else if (tipo == WStype_CONNECTED) {
     Serial2.println("i");
   }
@@ -33,6 +49,8 @@ void setup() {
   Serial2.setRxBufferSize(4096);
   Serial2.begin(BAUD_LINK, SERIAL_8N1, PIN_RX2, PIN_TX2);
   pinMode(PIN_LED, OUTPUT);
+  prefs.begin("pendulo", false);
+  mandarGuardados();
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS, AP_CANAL, 0, 4);
@@ -65,6 +83,7 @@ void loop() {
     }
     if (linea.length()) {
       if (linea[0] == '#') {
+        if (linea.indexOf("Creality 4.2.2") >= 0) mandarGuardados();   // la Creality reinició
         String m = "M" + linea;
         ws.broadcastTXT(m);
         Serial.println(linea);

@@ -10,3 +10,4 @@ docs/reporte/*.aux
 docs/reporte/*.log
 docs/reporte/*.out
 docs/reporte/*.toc
+python/modelo_ml.npz

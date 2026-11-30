@@ -32,12 +32,12 @@
 #define DIENTES       20
 #define PASO_CORREA   0.002f
 #define PASOS_M       (PASOS_REV * MICROPASOS / (DIENTES * PASO_CORREA))
-#define MOTOR_SIGNO   1          // invertir si +x va al lado contrario
+#define MOTOR_SIGNO   -1         // invertir si +x va al lado contrario
 
 // ---- Encoder ----
 #define ENC_PPR       600        // E38S6G5-600B-G24N
 #define ENC_CPR       (4 * ENC_PPR)
-#define ENC_SIGNO      1         // invertir si theta crece al inclinar hacia -x
+#define ENC_SIGNO     -1         // colgando: punta hacia +x -> th de 180 a ~170; acelerar a +x -> th a -170
 #define TH_EXTI       1          // 1: θ por interrupciones en PB1 (BL_T OUT) y PB14 (EXP1 pin 5), sin el filtro RC
                                  // 0: θ por TIM3 en Y-/Z- (PA6/PA7): requiere quitar C12 y C13
 #define PIN_TH_A      PB1
@@ -58,12 +58,12 @@
 
 // ---- Control ----
 #define STEP_TICK_HZ  100000     // máx. 50 kpasos/s = 0.625 m/s
-#define A_MAX         15.0f      // m/s^2
+#define A_MAX         10.0f      // m/s^2; con 15 el motor perdió pasos ante un golpe (FALLA); 9.6 probado sin perder
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
 #define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
 #define FC_WD         0.1f       // rad/s, abajo de esto no compensa
-#define X_SUAVE       0.09f      // m, límite por software desde el centro (+34 mm de frenado < 129 mm)
+#define X_SUAVE       0.15f      // m, límite por software desde el centro (+34 mm de frenado < 194 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
@@ -72,25 +72,37 @@
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
 #define SU_KE         3.0f       // ganancia sobre la energía
-#define SU_AMAX       3.0f       // m/s^2, aceleración máx. para bombear
-#define SU_KX         40.0f      // 1/s^2, resorte que lo mantiene al centro
-#define SU_KV         2.0f       // 1/s, amortiguador del carro
+#define SU_E0         30.0f      // 1/s², energía extra abajo (baja lineal a 0 arriba): la fricción del pivote se come ~15 por medio columpio
+#define SU_AMAX       4.0f       // m/s^2, aceleración máx. para bombear
+#define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         4.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
-#define SU_TV         0.3f       // s
-#define SU_XMAX       0.11f      // m: si se pasa, aborta (riel ±0.1297)
+#define SU_CAP        0.12f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
+#define SU_TV         0.0f       // s
+#define SU_XMAX       0.14f      // m: si se pasa, aborta (riel ±0.194, frena en 12 mm)
 #define SU_T_MS       20000      // ms sin subir -> aborta
+
+// ---- Identificación de la varilla (comando y, botón Calibrar del dashboard) ----
+#define ID_AMP        0.01f      // m, amplitud del vaivén (columpio de ~30°; con 2 cm llega a ~60°)
+#define ID_F0         0.5f       // Hz, barrido de ID_F0 a ID_F1 (pasa por la frecuencia natural colgando)
+#define ID_F1         3.0f
+#define ID_T          10.0f      // s de barrido
+#define ID_T_LIBRE    6.0f       // s de oscilación libre al final (fricción)
+#define ID_XMAX       0.06f      // m, si se pasa aborta
 
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s
-#define HOMING_MAX    0.32f      // m, si avanza esto sin tocar el switch -> FALLA
-#define X_SWITCH_IZQ  -0.1297f   // m, switch respecto al centro: recorrido medido 259.4 mm
+#define HOMING_MAX    0.45f      // m, si avanza esto sin tocar el switch -> FALLA
+#define X_SWITCH_IZQ  -0.1941f   // m, switch respecto al centro: recorrido medido 388.1 mm
 
 // ---- Referencia tipo demo MathWorks ----
 #define REF_AMP       0.04f      // m
 #define REF_T         8.0f       // s
+#define REF_V         0.03f      // m/s, rampa: la referencia va y viene entre ±REF_AMP a esta velocidad
+#define RAMPA_AMP     0.08f      // m, la rampa va y viene ±8 cm (la onda sigue en ±REF_AMP)
+#define FF_T          1.0f       // s, duración del cambio de referencia con feedforward (0 = escalón sin feedforward)
 
 #define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)
 #define TELEM_DIV_ESP 5          // telemetría ESP32 (100 Hz)

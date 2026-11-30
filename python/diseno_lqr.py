@@ -46,6 +46,7 @@ gh.write_text(
     f"#define CTL_HZ {round(1 / p.Ts)}\n"
     "static const float K_LQR[4] = {" + ", ".join(f"{k:.6f}f" for k in K) + "};\n"
     f"#define ALPHA_P {p.alpha:.4f}f   // g·m·l/J [1/s²], para la energía del swing-up\n"
+    f"#define BETA_P {p.beta:.4f}f   // m·l/J [1/m], para el feedforward\n"
     f"// PID en cascada: theta_ref = -(PID_KPX*ex + PID_KIX*int(ex) + PID_KDX*v);  a = PID_KP*(th - theta_ref) + PID_KD*w\n"
     f"#define CONTROL_PID {int(p.control == 'pid')}\n"
     f"#define PID_KP {Kp:.6f}f\n#define PID_KD {Kd:.6f}f\n"

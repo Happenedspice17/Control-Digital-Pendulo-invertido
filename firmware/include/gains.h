@@ -5,6 +5,7 @@
 #define CTL_HZ 500
 static const float K_LQR[4] = {-43.170734f, -22.574451f, -62.413882f, -6.633865f};
 #define ALPHA_P 84.4600f   // g·m·l/J [1/s²], para la energía del swing-up
+#define BETA_P 8.6100f   // m·l/J [1/m], para el feedforward
 // PID en cascada: theta_ref = -(PID_KPX*ex + PID_KIX*int(ex) + PID_KDX*v);  a = PID_KP*(th - theta_ref) + PID_KD*w
 #define CONTROL_PID 1
 #define PID_KP 62.413882f
