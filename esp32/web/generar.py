@@ -12,6 +12,7 @@ dst = os.path.join(raiz, "include", "pagina.h")
 with open(src, encoding="utf-8") as f:
     html = f.read()
 
+os.makedirs(os.path.dirname(dst), exist_ok=True)   # include/ no está en git (pagina.h se genera)
 with open(dst, "w", encoding="utf-8") as f:
     f.write("#pragma once\n// Generado desde web/index.html por web/generar.py\n")
     f.write('static const char PAGINA[] PROGMEM = R"HTML(' + html + ')HTML";\n')
