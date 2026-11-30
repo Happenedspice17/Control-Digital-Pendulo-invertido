@@ -1,7 +1,7 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-11-30)
 
 ## Corpus Check
-- 42 files · ~40,380 words
+- 42 files · ~40,413 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
 - WARNING: 23 of 87 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `54867ad9`
+- Built from commit: `0d8df017`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

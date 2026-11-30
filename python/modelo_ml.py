@@ -37,6 +37,8 @@ def leer(f):
                 c = list(map(float, p)); tel.append((c[0], c[2], np.deg2rad(c[3]) if grados else c[3], 5 if grados else c[7]))
         except ValueError:
             continue
+    if sub:   # con t1 encendido el swing-up sale dos veces (líneas "s," y telemetría): no duplicar datos en la validación
+        tel = [r for r in tel if r[3] != 5]
     tramos = []
     for filas in (sub, tel):
         ini = 0
