@@ -15,6 +15,10 @@ Celular (navegador) ◄─ WiFi / WebSocket ─► ESP32 ◄─ UART 460800 ─�
 
 No requiere internet ni la red de la escuela; la página está embebida en el ESP32 (sin librerías externas).
 
+**Sin ESP32 (por el cable USB):** con la Creality conectada a la PC, abrir `esp32/web/index.html` con doble clic en **Chrome o Edge**, tocar «toca aquí para conectar USB» y elegir el puerto de la Creality (cerrar antes el monitor serie de PlatformIO). Es el mismo dashboard, a 50 Hz; «Guardar» deja la calibración en ese navegador y la manda cada vez que se conecta o la Creality reinicia.
+
+Si se usa el ESP32, alimentarlo con su propio cargador USB y no del pin 10 de EXP1: comparte los 5 V con el encoder θ y los picos del WiFi le hacen perder cuentas.
+
 ## Dashboard
 
 - Estado, θ, x, a en grande

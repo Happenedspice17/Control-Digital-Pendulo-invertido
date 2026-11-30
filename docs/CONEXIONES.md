@@ -124,10 +124,11 @@ Los rojos de los dos encoders se unen y van a `BL_T` V (5 V). Los negros se unen
 
 ## 3. ESP32 (dashboard WiFi)
 
-Se conecta al **conector de la pantalla** (EXP1, 10 pines, USART3). La pantalla de la Ender 3 V2 se desconecta. El ESP32 se alimenta del mismo conector: no hace falta buck.
+Se conecta al **conector de la pantalla** (EXP1, 10 pines, USART3). La pantalla de la Ender 3 V2 se desconecta. Es opcional: el mismo dashboard corre en la PC por el cable USB (ver `esp32/README.md`).
+
+> **No alimentar el ESP32 del pin 10.** Probado: con el ESP32 en el 5 V de la placa el encoder θ perdió ~13° al columpiar el péndulo a mano (los picos de corriente del WiFi bajan el 5 V que comparten). Alimentarlo con su propio cargador USB y conectar solo GND, pin 3 y pin 4.
 
 ```
- EXP1 pin 10 (5 V) ────────────────► ESP32 VIN
  EXP1 pin 9  (GND) ────────────────► ESP32 GND
  EXP1 pin 3  (TX placa, PB10) ─────► ESP32 GPIO16 (RX2)
  EXP1 pin 4  (RX placa, PB11) ◄───── ESP32 GPIO17 (TX2)
@@ -138,7 +139,7 @@ Se conecta al **conector de la pantalla** (EXP1, 10 pines, USART3). La pantalla 
 | GPIO16 (RX2) | pin 3 — TX PB10 | Cruzado: TX → RX |
 | GPIO17 (TX2) | pin 4 — RX PB11 | |
 | GND | pin 9 | Tierra común |
-| VIN | pin 10 — 5 V | El mismo pin que alimentaba la pantalla DWIN |
+| USB | — | Cargador propio; **no** el pin 10 (ver aviso) |
 
 - Ambos trabajan a 3.3 V: conexión directa, sin adaptador de nivel.
 - El 5 V de la placa sale de un regulador conmutado (la bobina "100" cerca de la entrada de 24 V). Alimentaba la pantalla DWIN, que consume parecido a un ESP32, así que aguanta el ESP32 y los dos encoders.

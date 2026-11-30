@@ -115,7 +115,52 @@ function conectar(){
     if(m[0]==='T') datos(m.slice(1)); else if(m[0]==='M') mensaje(m.slice(1));
   };
 }
-function tx(c){if(ws&&ws.readyState===1){ws.send(c);if(c!=='i')log('> '+c)}}
+function tx(c){
+  if(USB){
+    if(!wr)return;
+    if(c==='!borrar'){guarda('k',null);guarda('P',null);c='Pd';log('# calibración borrada: valores de fábrica')}
+    else if(c[0]==='*'){c=c.slice(1);if('kP'.includes(c[0]))guarda(c[0],c);log('# guardado en esta PC: '+c)}
+    wr.write(new TextEncoder().encode(c+'\n')).catch(()=>{});
+    if(c!=='i'&&c!=='t1')log('> '+c);
+    return;
+  }
+  if(ws&&ws.readyState===1){ws.send(c);if(c!=='i')log('> '+c)}
+}
+// Sin ESP32: abrir este archivo en Chrome/Edge en la PC y leer la Creality por el cable USB (Web Serial)
+const USB=location.protocol==='file:';
+let wr=null,tDato=0;
+function guarda(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function guardados(){for(const k of'kP'){let g=null;try{g=localStorage.getItem(k)}catch(e){}if(g)tx(g)}}
+async function usb(port){
+  if(wr)return;
+  try{
+    port=port||await navigator.serial.requestPort();
+    await port.open({baudRate:115200});
+    wr=port.writable.getWriter();
+    $('con').textContent='conectado (USB)';$('con').className='on';
+    tx('t1');tx('i');guardados();
+    const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let b='';
+    for(;;){
+      const{value,done}=await rd.read();if(done)break;
+      b+=value;const L=b.split('\n');b=L.pop();
+      for(let l of L){
+        l=l.replace('\r','');if(!l)continue;
+        if(l[0]==='#'){if(l.includes('Creality 4.2.2'))guardados();mensaje(l)}
+        else{tDato=performance.now();datos(l)}
+      }
+    }
+  }catch(e){log('# USB: '+e.message)}
+  try{wr&&wr.releaseLock();await port.close()}catch(e){}
+  wr=null;$('con').textContent='toca aquí para conectar USB';$('con').className='';
+}
+function usbInicio(){
+  const C=$('con');C.style.cursor='pointer';C.onclick=()=>usb();
+  if(!('serial'in navigator)){C.textContent='abre esta página en Chrome o Edge';return}
+  C.textContent='toca aquí para conectar USB';
+  navigator.serial.getPorts().then(P=>P.length&&usb(P[0]));
+  setInterval(()=>{if(wr&&performance.now()-tDato>1000){tDato=performance.now();tx('t1')}},1000);   // la Creality reinició: pedir telemetría otra vez
+}
 
 function datos(s){
   for(const l of s.split('\n')){
@@ -236,7 +281,7 @@ function mostrar(r){
   if(r.id.r2<0.9)h+='<p class="aviso">Ajuste pobre: la varilla se movió poco o hubo ruido. Repite la calibración.</p>';
   if(!S.ok)h+='<p class="aviso">Ninguna ganancia de swing-up atrapa en simulación: se conservan las actuales. Balancea subiéndola a mano.</p>';
   $('calres').innerHTML=h;$('calbtn').hidden=false;
-  paso('Listo. «Probar» la aplica hasta reiniciar; «Guardar» la deja en el ESP32.');
+  paso('Listo. «Probar» la aplica hasta reiniciar; «Guardar» la deja guardada.');
 }
 function verDatos(){   // para copiar y pegar desde el celular (en http no hay portapapeles)
   const T=$('caltxt');T.hidden=false;T.value='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm\n'+(window._ult||[]).join('\n');T.focus();T.select();
@@ -329,7 +374,7 @@ async function calcular(R,prog){
   return{id,K,su:mejor,P:[id.al,id.be,fca,E0,su.KE,su.AMAX,su.KX,su.KV,su.CAP]};
 }
 /*</calib>*/
-conectar();dibujar();
+USB?usbInicio():conectar();dibujar();
 </script>
 </body>
 </html>

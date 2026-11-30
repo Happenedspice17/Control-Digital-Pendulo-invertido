@@ -66,21 +66,21 @@
     "semantic_hash": ""
   },
   "docs/CONEXIONES.md": {
-    "mtime": 1795988218.5738466,
-    "seen": 1795989764.586469,
-    "ast_hash": "ccff4aec7bacf16bb45ff83fef8a3948",
+    "mtime": 1796003675.1030917,
+    "seen": 1796003675.7964623,
+    "ast_hash": "f7c8382b72ded269ea728a7b1c63eb04",
     "semantic_hash": ""
   },
   "esp32/README.md": {
-    "mtime": 1796001934.568517,
-    "seen": 1796001956.4494822,
-    "ast_hash": "d5e4168fae68d093262cfcc5f0f46c9a",
+    "mtime": 1796003664.3859427,
+    "seen": 1796003675.7964687,
+    "ast_hash": "316fc5f6bf8d10577a0f3a95d2714ea7",
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1796001934.5621574,
-    "seen": 1796001956.449483,
-    "ast_hash": "3ff7604450345d0ab21ff7642cce9761",
+    "mtime": 1796003622.793397,
+    "seen": 1796003675.7964702,
+    "ast_hash": "25067cb7450482935f73ae4f75758c0a",
     "semantic_hash": ""
   },
   "firmware/README.md": {
