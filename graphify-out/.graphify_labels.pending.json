@@ -8,6 +8,7 @@
   "6": "BOM final — Péndulo invertido sobre carro",
   "7": "diseno_lqr.py",
   "8": "Estado",
+  "9": "Puerto",
   "10": "Manual de ensamble",
   "11": "CLAUDE.md",
   "12": ".claude/CLAUDE.md",
@@ -23,5 +24,6 @@
   "22": "Puesta en marcha",
   "23": "numpy",
   "24": "data/README.md",
-  "25": "Modelo de dinámica del péndulo (física + red neuronal)"
+  "25": "Modelo de dinámica del péndulo (física + red neuronal)",
+  "26": "vistas.sh"
 }

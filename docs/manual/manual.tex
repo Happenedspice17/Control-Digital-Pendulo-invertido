@@ -1,0 +1,158 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern,microtype}
+\addto\extrasspanish{\def\%{\char37\relax}}
+\usepackage[margin=1.7cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage{amsmath,amssymb,siunitx,booktabs,tabularx,graphicx,enumitem,multicol,tikz,caption}
+\usetikzlibrary{arrows.meta}
+\sisetup{output-decimal-marker={.},per-mode=symbol}
+\graphicspath{{../reporte/fig/}{../img/ensamble/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\pagestyle{empty}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{blk/.style={draw,thick,minimum height=7mm,minimum width=12mm,align=center,font=\small},
+  sum/.style={draw,thick,circle,inner sep=0pt,minimum size=4mm},arr/.style={-{Latex[length=2mm]},thick}}
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries #1}\par\vspace{1pt}\hrule\vspace{4pt}}
+
+\begin{document}
+
+{\centering
+{\LARGE\bfseries Péndulo invertido sobre carro}\par\vspace{2pt}
+{\large Manual y resumen del proyecto · Control Digital}\par\vspace{4pt}
+Carlos Emiliano Escamilla Garibay \quad·\quad Ian Carlo Olivares Chávez \quad·\quad Mario Emiliano Rielli Carmona\par
+1 de diciembre de 2026\par}
+\vspace{6pt}
+
+\begin{minipage}[c]{0.55\textwidth}
+\includegraphics[width=\linewidth,trim=200 120 150 80,clip]{paso09.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\textwidth}\small
+Un carro sobre un riel mantiene vertical una varilla que gira libre sobre él. Es un sistema \textbf{no lineal, subactuado e inestable}: una sola entrada (la aceleración del carro) controla el ángulo y la posición. El prototipo se hizo con \textbf{piezas recicladas de dos impresoras 3D}; solo se compraron dos encoders (menos de \$1\,100 MXN en total).
+\end{minipage}
+
+\sect{Lo más importante}
+\begin{multicols}{2}\small
+\begin{itemize}
+\item \textbf{Sube solo el péndulo} desde colgando en \SI{1.8}{s} (4 de 4 intentos) con control por energía, y lo atrapa en balanceo.
+\item \textbf{Balancea por tiempo indefinido} (\SI{77}{s} medidos, hasta apagarlo) y aguanta golpes con la mano.
+\item \textbf{Control digital a \SI{500}{Hz}} en el microcontrolador de la impresora (STM32F103, sin unidad de punto flotante).
+\item \textbf{Modelo identificado con datos reales}: mínimos cuadrados sobre tres swing-ups, $R^2=0.9987$, repetible al $0.2\,\%$ y confirmado con el carro nuevo ($0.8\,\%$).
+\item \textbf{LQR discreto reescrito como PID en cascada}: lugar de raíces en $s$ y en $z$ de cada lazo, más acción integral contra el error de cero del encoder.
+\item \textbf{Feedforward por salida plana}: el carro sigue la referencia sin sobreimpulso; el pico de aceleración baja a la mitad.
+\item \textbf{Compensación de fricción del pivote}: el ciclo límite bajó de \SI{111}{mm} a 12--\SI{16}{mm}.
+\item \textbf{Segundo encoder} que detecta pasos perdidos del motor: nunca más de \SI{0.8}{mm} de diferencia.
+\item \textbf{Dashboard web} por WiFi o USB: animación en vivo, gráficas, calibración automática de la varilla y exportación a MATLAB/Python.
+\item \textbf{Diseño mecánico paramétrico} en OpenSCAD, revisado por choques en todo el recorrido; todas las piezas imprimen sin soportes.
+\end{itemize}
+\end{multicols}
+
+\sect{Hardware}
+\small
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Controlador & Placa Creality V4.2.2 (STM32F103RCT6, \SI{72}{MHz}) con driver TMC2208 integrado. Reemplaza al firmware Marlin. \\
+Actuador & Motor a pasos NEMA~17, 1/16 de micropaso, correa GT2: el motor impone la aceleración del carro, $|a|\le\SI{10}{m/s^2}$. \\
+Sensores & Encoder de 600 pulsos/vuelta en el pivote ($0.15^\circ$; su eje es el pivote) y otro igual como polea loca para medir $x$ real. \\
+Mecánica & Perfil 2020 con ruedas V, recorrido útil \SI{388.1}{mm}; varilla (plumón) de \SI{150}{mm} y \SI{8}{g}; extremos impresos en PETG con base a la mesa. \\
+Seguridad & Paro de emergencia en serie con 24~V, final de carrera normalmente cerrado, límites por software en ángulo y posición, FALLA si el motor pierde pasos. \\
+\bottomrule
+\end{tabularx}
+
+\sect{Modelo e identificación}
+\begin{minipage}[t]{0.5\textwidth}\small
+Con la aceleración del carro $a$ como entrada:
+\[
+\ddot x = a,\qquad \ddot\theta = \alpha\sin\theta - \beta\, a\cos\theta - \gamma\dot\theta - c\operatorname{sign}\dot\theta
+\]
+con $\alpha = g\beta$ (exacto para un cuerpo rígido). Linealizado, el péndulo tiene un polo inestable en $s=+9.0$ ($z=1.018$ a $T_s=\SI{2}{ms}$) y la posición ve un \textbf{cero de fase no mínima} en $+\sqrt\alpha$: para ir a la derecha el carro primero se mueve a la izquierda.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\small\centering
+\vspace{2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Masas & Swing-up & Carro nuevo \\
+\midrule
+$\alpha$ [\si{s^{-2}}] & $96.5\pm3.9$ & $84.55\pm0.19$ & 88.76 \\
+$\beta$ [\si{m^{-1}}] & $9.84\pm0.39$ & $8.618\pm0.019$ & 8.543 \\
+$l_{eq}$ [mm] & 102 & 116.0 & 117.1 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize El controlador usa la identificación (IC 95\,\%). Es estable para $0.49\beta$ a $3\beta$.}
+\end{minipage}
+
+\newpage\sect{Controlador}
+\begin{center}
+\begin{tikzpicture}[font=\small,scale=0.92,transform shape]
+\node (r) at (0,0) {$x_{ref}$};
+\node[blk] (ff) at (1.9,0) {Trayectoria\\plana};
+\node[sum] (s1) at (3.9,0) {};
+\node[blk] (cx) at (5.6,0) {PID de\\posición};
+\node[sum] (s2) at (7.3,0) {};
+\node[blk] (ct) at (8.8,0) {PD de\\ángulo};
+\node[sum] (s3) at (10.3,0) {};
+\node[blk] (pl) at (12.4,0) {Carro +\\péndulo};
+\draw[arr] (r) -- (ff); \draw[arr] (ff) -- (s1); \draw[arr] (s1) -- (cx); \draw[arr] (cx) -- node[above]{$\theta_{ref}$} (s2);
+\draw[arr] (s2) -- (ct); \draw[arr] (ct) -- (s3); \draw[arr] (s3) -- node[above]{$a$} (pl);
+\draw[arr] (ff.north) |- (10.3,1.0) node[pos=0.75,above]{$a_{ff}$, $\theta_{ff}$} -- (s3.north);
+\draw[thick] (pl.east) -- (14.1,0);
+\draw[arr] (14.1,0) |- (7.3,-1.7) node[pos=0.75,below]{$\theta$, $\omega$} -- (s2.south);
+\draw[arr] (13.8,0) |- (3.9,-2.4) node[pos=0.75,below]{$x$, $v$} -- (s1.south);
+\node[blk,font=\footnotesize] (fc) at (10.3,-0.85) {fricción};
+\draw[arr] (fc) -- (s3);
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+\begin{multicols}{2}\small
+\textbf{Diseño.} LQR discreto sobre el modelo con retenedor de orden cero, $Q=\mathrm{diag}(2000,50,300,3)$, $R=1$: $K=[-43.2,\,-22.6,\,-62.4,\,-6.63]$. Agrupando términos es un PID en cascada: lazo interno $K_p=62.4$, $K_d=6.63$ (polos en $-48$ y $-9.4$, $t_s=\SI{0.44}{s}$) y lazo externo $K_{px}=0.69$, $K_{dx}=0.36$, más $K_{ix}=0.3$ elegido con lugar de raíces. Margen: estable de $0.33$ a más de $6$ veces la ganancia nominal.
+
+\textbf{Feedforward.} $y=x+\theta/\beta$ es una salida plana: con un polinomio de grado~7 en $y$ se calculan de antemano $x$, $\theta$ y $a$ que el modelo puede seguir. La realimentación solo corrige lo que el modelo no predice.
+
+\textbf{Swing-up.} Control por energía (Åström--Furuta): acelera el carro con el signo que aumenta $E=\tfrac12\omega^2+\alpha(\cos\theta-1)$ hasta la de arriba, más un resorte virtual que lo mantiene al centro. Entra el balanceo con $|\theta|<20^\circ$.
+
+\textbf{Implementación.} $T_s=\SI{2}{ms}$ ($\omega_s/\omega_{\max}=65$); $\omega$ por diferencia de 5 muestras y filtro de \SI{4}{ms}; integral con anti-windup; compensación $a_{fc}\operatorname{sign}\omega$ de la fricción seca del pivote.
+\end{multicols}
+
+\sect{Resultados}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{experimental_nuevo.png}\\[-2pt]
+{\footnotesize Prototipo final, datos medidos. Izquierda: 4 swing-ups (las curvas casi se enciman). Derecha: onda cuadrada de $\pm\SI{40}{mm}$ con feedforward.}
+\end{center}
+\small
+\begin{tabularx}{\textwidth}{@{}Ycc@{\hspace{14pt}}Ycc@{}}
+\toprule
+Medido en el prototipo & Valor & Objetivo & Simulado (no lineal) & Valor & Objetivo \\
+\midrule
+Swing-up & \SI{1.8}{s}, 4 de 4 & --- & $|x|_{\max}$ & \SI{48.7}{mm} & $\le\SI{150}{mm}$ \\
+$\theta$ RMS en balanceo & $2.07^\circ$ & $\le5^\circ$ & Ciclo límite & \SI{9.2}{mm} & $\le\SI{10}{mm}$ \\
+Ciclo límite de $x$ & 11--\SI{16}{mm} & $\le\SI{10}{mm}$ & Error estacionario & \SI{0.2}{mm} & 0 \\
+$|a|_{\max}$ con golpe & \SI{9.6}{m/s^2} & $\le\SI{10}{m/s^2}$ & Pico de $a$ (FF / escalón) & 3.8 / \SI{6.9}{m/s^2} & --- \\
+Pasos perdidos & $\le\SI{0.8}{mm}$ & $<\SI{5}{mm}$ & Margen de ganancia & $0.33$ a $>6$ & --- \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+Lo que falta: el ciclo límite real es mayor que el simulado porque la fricción estática del pivote en balanceo es unas dos veces la medida al girar rápido, y la integral tarda \SI{5.6}{s} en cerrar el último \SI{1}{cm}. Se ajusta con la calibración automática de la varilla y con $K_{ix}$.
+
+\sect{Cómo operarlo en la demostración}
+\begin{multicols}{2}\small
+\begin{enumerate}
+\item Péndulo colgando y quieto; paro de emergencia liberado; encender la fuente de 24~V.
+\item Abrir el dashboard (WiFi del ESP32 o USB desde Chrome) o un monitor serie a \SI{115200}{baud}.
+\item \texttt{h}: \emph{homing}. El carro busca el final de carrera y regresa al centro.
+\item \texttt{e}: swing-up automático; a los \SI{2}{s} queda balanceando.
+\item \texttt{w}: onda cuadrada de $\pm\SI{40}{mm}$ con feedforward; \texttt{v}: rampa de $\pm\SI{80}{mm}$. Se puede empujar el péndulo con un dedo.
+\item \texttt{d}: apaga el motor. Ante cualquier cosa rara: \textbf{paro de emergencia}.
+\end{enumerate}
+\columnbreak
+\textbf{Otros comandos.} \texttt{y} identifica la varilla (barrido de frecuencia colgando); \texttt{P} muestra o cambia los parámetros en vivo; \texttt{k} cambia las ganancias; \texttt{i} muestra el estado.
+
+\textbf{Protecciones automáticas.} Sale de balanceo si $|\theta|>30^\circ$ o $|x|>\SI{150}{mm}$ (frena y regresa al centro). FALLA si se pisa el final de carrera, si el encoder $x$ y los pasos difieren más de \SI{5}{mm} o si el homing no encuentra el switch. El swing-up se cancela si $|x|>\SI{140}{mm}$ o si no sube en \SI{20}{s}.
+
+\textbf{Material entregado.} Reporte escrito (estimación de parámetros, diseño, simulaciones en MATLAB y construcción), programas en MATLAB y Python, firmware, dashboard, CAD y manual de ensamble en el repositorio del proyecto.
+\end{multicols}
+
+\end{document}

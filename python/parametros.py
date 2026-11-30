@@ -30,9 +30,9 @@ fc_wd = 0.1        # rad/s
 
 # Implementación digital
 Ts = 1 / 500       # s   periodo de muestreo
-a_max = 15         # m/s^2 (el swing-up no sube con 10)
+a_max = 10         # m/s^2 (A_MAX: con 15 el motor perdió pasos ante un golpe)
 v_max = 0.6        # m/s
-x_lim = 0.09       # m   X_SUAVE: recorrido 259 mm, ± desde el centro
+x_lim = 0.15       # m   X_SUAVE: recorrido 388 mm, ± desde el centro
 enc_ppr = 600
 enc_cpr = 4 * enc_ppr
 N_vel = 5          # ventana de derivada (muestras)

@@ -4,12 +4,22 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ## Estado actual
 
-- **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron.
-- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC), ESP32 alimentado desde `EXP1`.
-- **Probado en la placa:** carga por SD y por USB, switch, encoder x (escala y signo), homing y recorrido (259.4 mm), encoder θ por EXTI (PB1/PB14).
-- **Logrado:** balanceo y swing-up desde abajo (`e` con la varilla colgando, ~2 s). Modelo identificado con los logs (α 84.5, β 8.61, fricción seca 1.41 rad/s²), PID en cascada, compensación de fricción y captura solo si |x + 0.3·v| < 80 mm.
-- **Software:** firmware PlatformIO con el target `genericSTM32F103RC`. Diseño LQR y simulación en Python.
-- **Piezas a imprimir:** `carro`, `cubo`, `base_clamp`, `clamp_correa`, `soporte_motor`, `soporte_encoder_x`, y opcionalmente `polea_gt2` (ver [`cad/README.md`](../cad/README.md)).
+- **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla (plumón de 150 mm, 8 g) va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron y M5×40. Extremos de una pieza con base a la mesa (`soporte_motor_home`, `soporte_encoder_pata`). Recorrido útil **388.1 mm**.
+- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC). ESP32 opcional, con su propio cargador USB (el dashboard también corre por USB sin ESP32).
+- **Logrado:** swing-up desde abajo en 1.8 s (4 de 4), balanceo de 77 s con golpes sin perder pasos (`A_MAX` 10), onda cuadrada ±40 mm y rampa ±80 mm con feedforward por salida plana, identificación de la varilla desde el dashboard (`y`).
+- **Software:** firmware PlatformIO (`genericSTM32F103RC`). Diseño y simulación en MATLAB/Octave y Python. Modelo física + red neuronal (`python/modelo_ml.py`).
+- **Documentos:** [reporte](reporte/reporte.pdf) y [manual para entregar](manual/manual.pdf), regenerados con el prototipo final.
+
+---
+
+## Documentación final (reporte, manual, CAD)
+
+- Vistas de ensamble regeneradas del CAD actual (extremos con base, M5×40, switch) con `cad/vistas.sh` + `cad/ensamble.scad`; STL regenerados.
+- `matlab/parametros.m` y `python/parametros.py`: masas pesadas (8 g, 17 g), `a_max` 10, `x_lim` 0.15, `ff_T` 1.
+- `simulacion_nolineal.m` simula el feedforward del firmware: ciclo 9.2 mm, error 0.2 mm, pico de a 3.8 m/s² (6.9 con escalón).
+- `resultados_exp.m` grafica el log del carro nuevo (`experimental_nuevo.png`).
+- Reporte actualizado (feedforward, swing-up nuevo, re-identificación, resultados del prototipo final) y manual de 3 páginas en blanco y negro (`docs/manual/`).
+- Merge de `inspiring-cray` (`matlab/ejemplo_4_9.m`). `funny-bardeen` (diseño CadQuery anterior) se mergeó sin traer sus archivos: está reemplazado.
 
 ---
 
