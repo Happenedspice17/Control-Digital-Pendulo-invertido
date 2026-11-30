@@ -5,56 +5,113 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Péndulo Invertido</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--txt:#e6e8ee;--sub:#8b90a0;--line:#2a2e38;--acc:#4ea1ff;--ok:#3ecf8e;--warn:#f5b041;--bad:#ff5d5d;--th:#4ea1ff;--x:#3ecf8e;--xr:#8b90a0;--a:#f5b041}
+:root{--bg:#0b0d12;--card:#151821;--card2:#1b1f2a;--txt:#e8eaf0;--sub:#8b90a0;--line:#262b37;--acc:#4ea1ff;--ok:#3ecf8e;--warn:#f5b041;--bad:#ff5d5d;--vio:#a78bfa;--th:#4ea1ff;--x:#3ecf8e;--xr:#8b90a0;--a:#f5b041}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
-h1{font-size:17px;margin:0}
-#con{font-size:13px;color:var(--sub)}
-#con.on{color:var(--ok)}
-main{padding:12px 16px;display:grid;gap:12px;max-width:900px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16223a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#1d1630 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,13,18,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header svg{flex:none}
+h1{font-size:17px;margin:0;line-height:1.15}h1 small{display:block;font-size:12px;font-weight:400}
+#con{margin-left:auto;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 24px;position:relative;white-space:nowrap}
+#con::before{content:'';position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--sub)}
+#con.on{color:var(--ok);border-color:rgba(62,207,142,.4)}#con.on::before{background:var(--ok);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulso 1.6s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+main{padding:14px 16px 40px;display:grid;gap:14px;max-width:920px;margin:auto}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ttl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#c3c7d3;margin:0 2px 10px}
+.ttl i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(78,161,255,.14);color:var(--acc);font-size:13px}
+.ttl small{margin-left:auto;font-weight:400}
+#cpend{height:230px;border-radius:12px;background:linear-gradient(180deg,#121624,#0f121a)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stats div{background:#11141c;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
 .stats span{font-size:12px;color:var(--sub)}
-#est{font-weight:700;font-size:15px}
-.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR,.est-IDENT{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td{padding:3px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#est{font-weight:700;font-size:15px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+#est::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+#est.est-BALANCE::before,#est.est-SUBIR::before{animation:late 1s infinite}
+@keyframes late{50%{opacity:.25}}
+.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR,.est-IDENT{color:var(--warn)}.est-INACTIVO{color:var(--sub)}
+#que{border-left:4px solid var(--sub);transition:border-color .3s}
+#que.est-BALANCE{border-left-color:var(--ok)}#que.est-FALLA{border-left-color:var(--bad)}#que.est-LISTO,#que.est-HOMING,#que.est-SUBIR,#que.est-IDENT{border-left-color:var(--warn)}
+#qtit{font-size:17px;display:block}#qtxt{display:block;margin-top:2px;color:#c9ccd6;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td{padding:4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #calpaso{display:block;margin-top:6px}.aviso{color:var(--warn)}
 canvas{width:100%;height:120px;display:block}
 .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:4px 2px}
 .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button{background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px 6px;font-size:15px}
-button:active{background:#2e3443}
-button.on{border-color:var(--acc);color:var(--acc)}
-#stop{width:100%;background:var(--bad);border:none;color:#fff;font-weight:700;font-size:17px;padding:16px}
-.grp{font-size:12px;color:var(--sub);margin:10px 2px 6px}
-.chk li{list-style:none;margin:5px 0;font-size:14px;color:#c9ccd6}.chk label{display:flex;gap:8px;align-items:flex-start}.chk input{margin-top:3px}
-.chk code{font:13px ui-monospace,Menlo,monospace;background:#232733;border-radius:4px;padding:1px 4px}
-input[type=range]{width:100%}
+button{background:#202533;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-size:15px;cursor:pointer;transition:transform .08s,background .2s,border-color .2s}
+button:hover{background:#262c3c;border-color:#36405a}
+button:active{transform:scale(.97);background:#2e3443}
+button.on{border-color:var(--acc);color:var(--acc);background:rgba(78,161,255,.1)}
+#stop{width:100%;background:linear-gradient(180deg,#ff6b6b,#e94848);border:none;color:#fff;font-weight:800;letter-spacing:.06em;font-size:17px;padding:16px;box-shadow:0 6px 18px rgba(255,93,93,.25)}
+#stop:hover{filter:brightness(1.08)}
+#bsub{grid-column:span 2;border-color:rgba(62,207,142,.6);color:var(--ok);background:rgba(62,207,142,.08);font-weight:700}
+.grp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin:12px 2px 6px}
+.grp b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#262c3c;color:var(--txt);font-size:11px}
+.chk{padding:0;margin:8px 0}.chk li{list-style:none;margin:4px 0;font-size:14px;color:#c9ccd6;background:#11141c;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--ok)}
+.chk li:has(input:checked){opacity:.55}.chk li:has(input:checked) span{text-decoration:line-through}
+code{font:13px ui-monospace,Menlo,monospace;background:#232838;border-radius:5px;padding:1px 5px;color:#cfe1ff}
+input[type=range]{width:100%;accent-color:var(--acc)}
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.kgrid input{width:100%;background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:14px;text-align:center}
+.kgrid input{width:100%;background:#11141c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 4px;font-size:14px;text-align:center}
 .row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
 #log{height:110px;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;color:var(--sub);white-space:pre-wrap}
 small{color:var(--sub)}
-#qtit{font-size:15px}#qtxt{display:block;margin-top:4px;color:var(--txt)}
-.bar{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:6px;font-size:12px;margin:3px 0}
+.bar{display:grid;grid-template-columns:118px 1fr 64px;align-items:center;gap:8px;font-size:12px;margin:5px 0}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.trk{position:relative;height:10px;background:#232733;border-radius:5px}.trk::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--sub)}
-.fil{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}
-#cfase{height:200px}
-details{border-top:1px solid var(--line);padding:8px 0}details:first-of-type{border-top:none}
-summary{cursor:pointer;font-weight:600}details p,details li{color:#c9ccd6;font-size:14px}
-.eq{font:14px ui-monospace,Menlo,monospace;background:#232733;border-radius:8px;padding:8px;overflow-x:auto;white-space:nowrap;color:var(--txt)}
-svg text{font:12px system-ui;fill:var(--txt)}
-@media(max-width:480px){.stats b{font-size:17px}}
+.trk{position:relative;height:12px;background:#11141c;border-radius:6px}.trk::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--sub)}
+.fil{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#3b82f6,var(--acc));transition:width .15s}
+#cfase{height:210px}
+/* ¿Cómo funciona? */
+.intro{font-size:15px;color:#c9ccd6;margin:0 2px 10px}
+details.ac{background:#11141c;border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden;transition:border-color .2s}
+details.ac[open]{border-color:#34405a}
+details.ac summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px}
+details.ac summary::-webkit-details-marker{display:none}
+details.ac summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--sub);transition:transform .2s}
+details.ac[open] summary::after{transform:rotate(90deg)}
+.ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font-size:18px}
+.ic.b{background:rgba(78,161,255,.15);color:var(--acc)}.ic.g{background:rgba(62,207,142,.15);color:var(--ok)}.ic.y{background:rgba(245,176,65,.15);color:var(--warn)}.ic.v{background:rgba(167,139,250,.15);color:var(--vio)}.ic.r{background:rgba(255,93,93,.15);color:var(--bad)}
+.st b{display:block;font-size:15px}.st span{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.cuerpo{padding:2px 16px 16px;color:#c9ccd6;font-size:14px}
+.cuerpo p{margin:8px 0}
+.lead{font-size:16px;color:var(--txt)!important}
+.eqb{font:italic 22px/1.4 Georgia,'Times New Roman',serif;text-align:center;background:#0d1017;border:1px solid var(--line);border-radius:12px;padding:14px 8px;margin:10px 0;overflow-x:auto;white-space:nowrap;color:var(--txt)}
+.ov{position:relative;display:inline-block}.ov i{position:absolute;left:52%;top:-.42em;transform:translateX(-50%);font-style:normal;font-size:.75em;letter-spacing:-.08em}
+.eqb .t1{color:var(--acc)}.eqb .t2{color:var(--ok)}.eqb .t3{color:var(--sub)}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:12px}
+.leyenda span{border-radius:999px;padding:3px 10px;background:#1a1e29}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.tile{background:#151923;border:1px solid var(--line);border-radius:12px;padding:10px}
+.tile span{display:block;font-size:12px;color:var(--sub)}
+.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--txt)}
+.tile small{display:block;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;background:#262c3c;color:var(--sub)}
+.badge.ok{background:rgba(62,207,142,.15);color:var(--ok)}.badge.mal{background:rgba(245,176,65,.15);color:var(--warn)}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0;counter-reset:p}
+.pasos div{position:relative;background:#151923;border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 40px;font-size:13px}
+.pasos div::before{counter-increment:p;content:counter(p);position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(78,161,255,.18);color:var(--acc);font-weight:700;font-size:12px}
+.pasos b{display:block;color:var(--txt)}
+.ebar{height:14px;border-radius:7px;background:#0d1017;border:1px solid var(--line);overflow:hidden;margin:8px 0 2px}
+.ebar div{height:100%;width:0;background:linear-gradient(90deg,var(--vio),var(--acc),var(--ok));transition:width .2s}
+.flujo path{stroke-dasharray:6 6;animation:flujo 1s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-12}}
+.sm rect{fill:#151923;stroke:var(--line);stroke-width:1.5;transition:all .3s}.sm g.act rect{fill:rgba(62,207,142,.14);stroke:var(--ok)}.sm g.act.mal rect{fill:rgba(255,93,93,.14);stroke:var(--bad)}
+svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:18px}.eqb{font-size:17px}#cpend{height:190px}}
 </style>
 </head>
 <body>
-<header><h1>Péndulo invertido</h1><span id="con">desconectado</span></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b90a0"/></marker></defs></svg>
+<header>
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="22" width="24" height="8" rx="3" fill="#4ea1ff"/><line x1="17" y1="22" x2="22" y2="4" stroke="#e8eaf0" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="4" r="3.5" fill="#3ecf8e"/></svg>
+  <h1>Péndulo invertido<small>Control digital · LQR + swing-up · Creality 4.2.2</small></h1>
+  <span id="con">desconectado</span>
+</header>
 <main>
   <section class="card">
+    <canvas id="cpend" aria-label="Carro y péndulo en vivo"></canvas>
     <div class="stats">
       <div><span>Estado</span><b id="est">—</b></div>
       <div><span>θ [°]</span><b id="vth">—</b></div>
@@ -63,8 +120,12 @@ svg text{font:12px system-ui;fill:var(--txt)}
     </div>
   </section>
 
+  <section class="card" id="que">
+    <b id="qtit">Sin datos</b><small id="qtxt">Conecta la Creality para empezar. Mientras, arriba ves una demostración.</small>
+  </section>
+
   <section class="card">
-    <details><summary>Arranque desde cero (checklist del día)</summary>
+    <details class="ac" style="margin:0;background:none;border:none"><summary style="padding:0"><span class="ic g">✓</span><span class="st"><b>Arranque desde cero</b><span>Checklist del día de la demo, paso a paso</span></span></summary>
       <ol class="chk">
         <li><label><input type="checkbox"><span>Fuente de 24 V apagada, paro de emergencia liberado, nada sobre el riel. USB de la Creality a la PC (el ESP32 no hace falta).</span></label></li>
         <li><label><input type="checkbox"><span>PowerShell: <code>cd C:\Users\emili\Documents\control-digital-pendulo-invertido</code> y <code>git pull</code>.</span></label></li>
@@ -82,24 +143,20 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Qué está pasando</span></div>
-    <b id="qtit">Sin datos</b><small id="qtxt">Conecta la Creality para empezar.</small>
-  </section>
-
-  <section class="card">
+    <div class="ttl"><i>⏻</i>Mando</div>
     <button id="stop" onclick="tx('d')" title="Apaga el motor al instante (el carro queda libre)">DESHABILITAR</button>
-    <div class="grp">1 · Preparar</div>
+    <div class="grp"><b>1</b>Preparar</div>
     <div class="btns">
       <button onclick="tx('c')" title="Con el péndulo colgando quieto: esa posición es θ = 180°">Calibrar θ</button>
       <button onclick="tx('h')" title="Lleva el carro al final de carrera izquierdo y luego al centro: así sabe dónde está x = 0">Homing</button>
       <button onclick="tx('z')" title="Toma la posición actual del carro como x = 0, sin homing">x = 0 aquí</button>
     </div>
-    <div class="grp">2 · Operar</div>
+    <div class="grp"><b>2</b>Operar</div>
     <div class="btns">
-      <button onclick="subir()" title="Enciende el motor y empieza a grabar. Si el péndulo cuelga y el carro está al centro, lo sube solo (swing-up); si lo sostienes arriba, lo atrapa" style="grid-column:span 2;border-color:var(--ok);color:var(--ok)">Habilitar / Subir  ●</button>
+      <button id="bsub" onclick="subir()" title="Enciende el motor y empieza a grabar. Si el péndulo cuelga y el carro está al centro, lo sube solo (swing-up); si lo sostienes arriba, lo atrapa">▲ Habilitar / Subir  ●</button>
       <button onclick="tx('i')" title="Pide a la Creality su estado, ganancias y parámetros">Info</button>
     </div>
-    <div class="grp">3 · Referencia del carro (balanceando)</div>
+    <div class="grp"><b>3</b>Referencia del carro (balanceando)</div>
     <div class="btns">
       <button id="bw" onclick="modo('w')" title="La referencia salta ±4 cm cada 4 s (con feedforward para que el péndulo no se caiga)">Onda □</button>
       <button id="bv" onclick="modo('v')" title="La referencia va y viene ±4 cm a 3 cm/s (onda triangular): el carro debe seguirla con el péndulo arriba">Rampa ⟋⟍</button>
@@ -110,7 +167,8 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
-    <div class="lbl"><span style="color:var(--th)">θ [°]</span><small id="hz">0 Hz</small></div>
+    <div class="ttl"><i>∿</i>Señales (últimos 10 s)<small id="hz">0 Hz</small></div>
+    <div class="lbl"><span style="color:var(--th)">θ [°]</span></div>
     <canvas id="cth"></canvas>
     <div class="lbl"><span><span style="color:var(--x)">x</span> / <span style="color:var(--xr)">x ref</span> [mm]</span></div>
     <canvas id="cx"></canvas>
@@ -119,19 +177,19 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Ley de control en vivo  a = −(K₁·x + K₂·v + K₃·θ + K₄·ω)</span></div>
+    <div class="ttl"><i>Σ</i>Ley de control en vivo<small>a = −(K₁·x + K₂·v + K₃·θ + K₄·ω)</small></div>
     <div id="ley"></div>
     <small>Cada barra es la aceleración del carro [m/s²] que pide esa medición. El control suma las cuatro (más una pequeña compensación de fricción) 500 veces por segundo. Lo que más pesa casi siempre es θ y ω: el carro corre para meterse debajo del péndulo.</small>
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Plano de fase: θ contra ω (últimos 5 s)</span><small id="vE"></small></div>
+    <div class="ttl"><i>◎</i>Plano de fase θ–ω (últimos 5 s)<small id="vE"></small></div>
     <canvas id="cfase"></canvas>
     <small>Arriba (θ = 0°) está al centro; colgando está en las orillas (±180°). En el swing-up la curva es una espiral que crece hasta llegar al centro; balanceando es un puntito que tiembla en el centro. La energía es 0 % colgando quieto y 100 % justo lo necesario para llegar arriba.</small>
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Calibrar varilla</span></div>
+    <div class="ttl"><i>⚙</i>Calibrar varilla</div>
     <small>Después de cambiar la varilla o la masa: déjala colgando quieta y toca Calibrar (~1 min). El carro hace homing, la mece ±1 cm y calcula todo.</small>
     <div class="row"><button id="bcal" onclick="calibrar()">Calibrar</button><button onclick="if(confirm('¿Borrar la calibración y volver a los valores de fábrica?'))tx('!borrar')">De fábrica</button></div>
     <small id="calpaso"></small>
@@ -141,7 +199,7 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Ganancias LQR  K = [x, v, θ, ω]</span></div>
+    <div class="ttl"><i>K</i>Ganancias LQR<small>K = [x, v, θ, ω]</small></div>
     <div class="kgrid">
       <input id="k0" inputmode="decimal"><input id="k1" inputmode="decimal">
       <input id="k2" inputmode="decimal"><input id="k3" inputmode="decimal">
@@ -150,65 +208,132 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
+    <div class="ttl"><i>●</i>Grabación</div>
     <div class="row" style="margin-top:0"><button id="brec" onclick="grabar()">● Grabar</button><button onclick="csv()">Descargar CSV</button></div>
     <small id="nrec">0 muestras</small> <small>· «Habilitar / Subir» empieza a grabar solo; «DESHABILITAR» detiene la grabación.</small>
   </section>
 
   <section class="card">
-    <div class="lbl"><span>Exportar a Python / MATLAB</span></div>
+    <div class="ttl"><i>⇩</i>Exportar a Python / MATLAB</div>
     <small>Genera un script con el modelo identificado y las ganancias actuales: polos, función de transferencia θ/a, LQR continuo y discreto, lugar de las raíces, Bode con márgenes, respuesta a un empujón, a un impulso (golpe) y a un escalón, con la aceleración que pide contra el tope del motor. Si hay una corrida grabada, también baja el CSV y el script la grafica y la compara contra la simulación del balance. Guarda los dos archivos en la misma carpeta.</small>
     <div class="row"><button onclick="exportar('py')">Python (.py)</button><button onclick="exportar('m')">MATLAB (.m)</button></div>
   </section>
 
   <section class="card">
-    <div class="lbl"><span>¿Cómo funciona?</span></div>
-    <details><summary>El sistema</summary>
-      <svg viewBox="0 0 640 170" width="100%" role="img" aria-label="Diagrama del sistema">
-        <defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b90a0"/></marker></defs>
-        <g fill="none" stroke="#2a2e38" stroke-width="1.5">
-          <rect x="4" y="55" width="120" height="56" rx="8" fill="#232733"/><rect x="190" y="40" width="160" height="86" rx="8" fill="#232733"/>
-          <rect x="420" y="8" width="214" height="44" rx="8" fill="#232733"/><rect x="420" y="62" width="214" height="44" rx="8" fill="#232733"/><rect x="420" y="116" width="214" height="44" rx="8" fill="#232733"/>
+    <div class="ttl"><i>?</i>¿Cómo funciona?</div>
+    <p class="intro">Un péndulo de cabeza es como equilibrar una escoba en la mano: se cae solo en menos de un segundo, así que el carro tiene que corregirlo cientos de veces por segundo. Abre cada parte.</p>
+
+    <details class="ac"><summary><span class="ic b">⌁</span><span class="st"><b>El sistema</b><span>Quién mide, quién decide y quién mueve</span></span></summary><div class="cuerpo">
+      <svg viewBox="0 0 640 176" width="100%" role="img" aria-label="Diagrama del sistema">
+        <g stroke-width="1.5">
+          <rect x="4" y="58" width="122" height="60" rx="12" fill="#1a2233" stroke="#4ea1ff"/>
+          <rect x="190" y="38" width="164" height="100" rx="14" fill="#16241f" stroke="#3ecf8e"/>
+          <rect x="418" y="8" width="218" height="46" rx="12" fill="#2a2215" stroke="#f5b041"/>
+          <rect x="418" y="65" width="218" height="46" rx="12" fill="#1f1b2e" stroke="#a78bfa"/>
+          <rect x="418" y="122" width="218" height="46" rx="12" fill="#1f1b2e" stroke="#a78bfa"/>
         </g>
-        <g stroke="#8b90a0" stroke-width="1.5" fill="none" marker-end="url(#fl)">
-          <path d="M124 76H188"/><path d="M190 92H126"/><path d="M350 60L418 30"/><path d="M418 84H352"/><path d="M418 138L352 112"/>
+        <g class="flujo" stroke="#8b90a0" stroke-width="1.6" fill="none" marker-end="url(#fl)">
+          <path d="M126 78H188"/><path d="M190 100H128"/><path d="M354 64L416 32"/><path d="M416 88H356"/><path d="M416 145L356 114"/>
         </g>
-        <text x="64" y="80" text-anchor="middle">Dashboard</text><text x="64" y="97" text-anchor="middle" style="fill:#8b90a0">PC o ESP32</text>
-        <text x="270" y="68" text-anchor="middle">Creality 4.2.2</text><text x="270" y="86" text-anchor="middle" style="fill:#8b90a0">STM32, control</text><text x="270" y="102" text-anchor="middle" style="fill:#8b90a0">500 veces/s</text>
-        <text x="156" y="70" text-anchor="middle" style="fill:#8b90a0">órdenes</text><text x="156" y="108" text-anchor="middle" style="fill:#8b90a0">datos</text>
-        <text x="527" y="35" text-anchor="middle">Driver + motor a pasos → carro</text>
-        <text x="527" y="89" text-anchor="middle">Encoder θ (2400 cuentas/vuelta)</text>
-        <text x="527" y="143" text-anchor="middle">Encoder x (polea, 60 000/m)</text>
+        <text x="65" y="84" text-anchor="middle">Dashboard</text><text x="65" y="101" text-anchor="middle" class="s">PC o ESP32</text>
+        <text x="272" y="70" text-anchor="middle" style="font-weight:600">Creality 4.2.2</text><text x="272" y="89" text-anchor="middle" class="s">STM32: el cerebro</text><text x="272" y="106" text-anchor="middle" class="s">decide 500 veces/s</text>
+        <text x="157" y="71" text-anchor="middle" class="s">órdenes</text><text x="157" y="116" text-anchor="middle" class="s">datos</text>
+        <text x="527" y="36" text-anchor="middle">Motor a pasos → carro</text>
+        <text x="527" y="93" text-anchor="middle">Encoder θ · 2400 cuentas/vuelta</text>
+        <text x="527" y="150" text-anchor="middle">Encoder x · 60 000 cuentas/m</text>
       </svg>
-      <p>Todo el control corre en la Creality; el dashboard solo manda órdenes y grafica. Si se desconecta, el péndulo sigue balanceando. El encoder del péndulo mide el ángulo θ; el del carro mide x (y vigila que el motor no pierda pasos).</p>
-    </details>
-    <details><summary>El modelo físico</summary>
-      <p class="eq">θ̈ = α·sin θ − β·cos θ·a − γ·θ̇ − c·sign(θ̇)</p>
-      <p>θ = 0 es arriba. <b>α</b> es qué tan rápido se cae solo (gravedad entre largo equivalente), <b>β</b> qué tanto lo empuja acelerar el carro a, <b>γ</b> y <b>c</b> son la fricción viscosa y la seca del pivote. Para una varilla rígida α/β = g, una buena prueba de que la calibración salió bien.</p>
-      <p>Ahora: α = <b id="mAl">—</b> 1/s², β = <b id="mBe">—</b> 1/m, α/β = <b id="mG">—</b> m/s² (g = 9.81), largo equivalente g/α = <b id="mL">—</b> mm.</p>
-      <p>Más masa en la punta alarga el largo equivalente: α baja y el péndulo cae más despacio, así que es más fácil de balancear.</p>
-    </details>
-    <details><summary>Balance: control LQR</summary>
-      <p>Arriba el péndulo es inestable: si nadie hace nada se cae en menos de un segundo. El LQR elige 4 ganancias K que minimizan a la vez el error de ángulo, el de posición y el esfuerzo del motor, a partir del modelo de arriba. Las de ahora: K = <b id="mK">—</b>.</p>
-      <p>Al calibrar se prueban 36 diseños distintos contra golpes simulados (con el mismo tope de 10 m/s² del motor) y se reporta cuánto golpe aguanta.</p>
-    </details>
-    <details><summary>Swing-up: subirlo con energía</summary>
-      <p class="eq">E = ½·ω² + α·(cos θ − 1)</p>
-      <p>E vale 0 justo arriba y quieto, y −2α colgando quieto. El carro empuja en el sentido que hace crecer E, como quien se columpia, y un resorte virtual (KX, KV) lo mantiene cerca del centro. Cuando el péndulo pasa a menos de 20° de arriba y el carro está cerca del centro, el balance lo atrapa.</p>
-    </details>
-    <details><summary>Calibrar varilla</summary>
-      <p>El carro se mece ±1 cm barriendo de 0.5 a 3 Hz durante 10 s y luego deja oscilar 6 s. Con esos datos se ajustan α, β, γ y c por mínimos cuadrados, se diseña el LQR y se prueban 96 combinaciones del swing-up en simulación (con fricción 0.7×, 1× y 1.5×). «Probar» manda los valores; «Guardar» además los recuerda y los manda cada vez que te conectas.</p>
-    </details>
-    <details><summary>Estados y seguridad</summary>
-      <ul>
-        <li><b>INACTIVO</b>: motor apagado. <b>HOMING</b>: buscando el final de carrera. <b>LISTO</b>: motor encendido, esperando.</li>
-        <li><b>SUBIR</b>: swing-up. <b>BALANCE</b>: equilibrando. <b>IDENT</b>: calibrando la varilla.</li>
-        <li><b>FALLA</b>: se detuvo por seguridad: el motor perdió pasos (encoder x y pasos difieren más de 5 mm), tocó el final de carrera, o el homing no encontró el switch.</li>
-        <li>Si el péndulo pasa de 30° o el carro de ±15 cm, deja de balancear y frena (vuelve a LISTO).</li>
-      </ul>
-    </details>
+      <div class="tiles">
+        <div class="tile"><span>Decide</span><b>500 /s</b><small>cada 2 ms</small></div>
+        <div class="tile"><span>Resolución θ</span><b>0.15°</b><small>2400 cuentas/vuelta</small></div>
+        <div class="tile"><span>Resolución x</span><b>0.017 mm</b><small>60 000 cuentas/m</small></div>
+        <div class="tile"><span>Dashboard</span><b>50 /s</b><small>solo mira y manda órdenes</small></div>
+      </div>
+      <p>Todo el control vive en la Creality: si cierras esta página, el péndulo sigue arriba. El encoder x además vigila que el motor no pierda pasos.</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic g">θ</span><span class="st"><b>El modelo físico</b><span>Una ecuación que describe cómo se cae y cómo lo empuja el carro</span></span></summary><div class="cuerpo">
+      <div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center">
+        <svg viewBox="0 0 150 140" width="150" role="img" aria-label="Carro y péndulo">
+          <line x1="8" y1="118" x2="142" y2="118" stroke="#3a4152" stroke-width="3"/>
+          <rect x="45" y="100" width="56" height="18" rx="5" fill="#4ea1ff"/>
+          <line x1="73" y1="100" x2="103" y2="26" stroke="#e8eaf0" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="103" cy="26" r="8" fill="#3ecf8e"/>
+          <line x1="73" y1="100" x2="73" y2="34" stroke="#8b90a0" stroke-dasharray="3 3"/>
+          <path d="M73 66 A34 34 0 0 1 86 69" stroke="#f5b041" stroke-width="2" fill="none"/>
+          <text x="81" y="60" style="fill:#f5b041">θ</text>
+          <path d="M48 132H98" stroke="#3ecf8e" stroke-width="2" marker-end="url(#fl)"/><text x="104" y="136" style="fill:#3ecf8e">a</text>
+          <path d="M128 30V62" stroke="#4ea1ff" stroke-width="2" marker-end="url(#fl)"/><text x="133" y="50" style="fill:#4ea1ff">g</text>
+        </svg>
+        <p class="lead">θ = 0 es arriba. La gravedad lo tira hacia afuera; acelerar el carro debajo de él lo endereza.</p>
+      </div>
+      <div class="eqb"><span class="ov">θ<i>··</i></span> = <span class="t1">α·sin θ</span> − <span class="t2">β·cos θ·a</span> − <span class="t3">γ·<span class="ov">θ<i>·</i></span> − c·sign(<span class="ov">θ<i>·</i></span>)</span></div>
+      <div class="leyenda"><span style="color:var(--acc)">gravedad: se cae</span><span style="color:var(--ok)">carro: lo endereza</span><span>fricción del pivote</span></div>
+      <div class="tiles">
+        <div class="tile"><span>α · qué tan rápido cae</span><b id="mAl">—</b><small>1/s²</small></div>
+        <div class="tile"><span>β · efecto del carro</span><b id="mBe">—</b><small>1/m</small></div>
+        <div class="tile"><span>α/β · debe dar g</span><b id="mG">—</b><small><span class="badge" id="mGok">sin datos</span></small></div>
+        <div class="tile"><span>Largo equivalente</span><b id="mL">—</b><small>mm (g/α)</small></div>
+      </div>
+      <p>Más masa en la punta alarga el largo equivalente: α baja, el péndulo cae más despacio y es más fácil de balancear (por eso el cubo ayuda).</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic y">K</span><span class="st"><b>Balance: control LQR</b><span>Cuatro números que deciden cuánto mover el carro</span></span></summary><div class="cuerpo">
+      <p class="lead">Cada 2 ms: medir, multiplicar por K, sumar y acelerar el carro. Nada más.</p>
+      <div class="eqb">a = −( <span class="t1">K₁·x</span> + <span class="t1">K₂·v</span> + <span class="t2">K₃·θ</span> + <span class="t2">K₄·ω</span> )</div>
+      <div class="tiles">
+        <div class="tile"><span>K₁ · posición x</span><b id="mK0">—</b><small>regresa el carro al centro</small></div>
+        <div class="tile"><span>K₂ · velocidad v</span><b id="mK1">—</b><small>frena el carro</small></div>
+        <div class="tile"><span>K₃ · ángulo θ</span><b id="mK2">—</b><small>corre debajo del péndulo</small></div>
+        <div class="tile"><span>K₄ · giro ω</span><b id="mK3">—</b><small>se adelanta a la caída</small></div>
+      </div>
+      <p>El LQR elige K balanceando qué tanto importa cada error contra cuánto esfuerzo hace el motor, a partir del modelo. Al calibrar se prueban 36 diseños contra golpes simulados con el tope real de 10 m/s².</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic v">↻</span><span class="st"><b>Swing-up: subirlo con energía</b><span>Columpiarlo como en el parque hasta que llegue arriba</span></span></summary><div class="cuerpo">
+      <div class="eqb">E = ½·ω² + α·(cos θ − 1)</div>
+      <div class="lbl"><span>Energía ahora (0 % colgando quieto · 100 % justo para llegar arriba)</span><b id="ePct">—</b></div>
+      <div class="ebar"><div id="eBar"></div></div>
+      <div class="pasos">
+        <div><b>Columpiar</b>El carro empuja a favor del movimiento: E sube en cada vaivén.</div>
+        <div><b>No salirse</b>Un resorte virtual (KX, KV) mantiene el carro cerca del centro.</div>
+        <div><b>Atrapar</b>A menos de 20° de arriba y con el carro centrado, entra el LQR.</div>
+      </div>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic b">⚙</span><span class="st"><b>Calibrar varilla</b><span>Un minuto y el sistema se ajusta solo a cualquier varilla</span></span></summary><div class="cuerpo">
+      <div class="pasos">
+        <div><b>Mecer · 10 s</b>±1 cm, de 0.5 a 3 Hz.</div>
+        <div><b>Soltar · 6 s</b>Oscila libre: mide la fricción.</div>
+        <div><b>Ajustar</b>α, β, γ y c por mínimos cuadrados.</div>
+        <div><b>Diseñar</b>LQR + 36 pruebas de golpe + 96 swing-ups simulados.</div>
+      </div>
+      <p>«Probar» manda los valores; «Guardar» además los recuerda y los manda solo cada vez que te conectas.</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic r">!</span><span class="st"><b>Estados y seguridad</b><span>El estado actual se ilumina en el diagrama</span></span></summary><div class="cuerpo">
+      <svg class="sm" viewBox="0 0 640 150" width="100%" role="img" aria-label="Máquina de estados">
+        <g class="flujo" stroke="#8b90a0" stroke-width="1.5" fill="none" marker-end="url(#fl)">
+          <path d="M100 40H130"/><path d="M230 40H260"/><path d="M360 40H390"/><path d="M490 40H520"/><path d="M577 60V86H330V64"/><path d="M290 60V105"/>
+        </g>
+        <g id="sm-INACTIVO"><rect x="4" y="20" width="96" height="40" rx="10"/><text x="52" y="45" text-anchor="middle">INACTIVO</text></g>
+        <g id="sm-HOMING"><rect x="132" y="20" width="96" height="40" rx="10"/><text x="180" y="45" text-anchor="middle">HOMING</text></g>
+        <g id="sm-LISTO"><rect x="262" y="20" width="96" height="40" rx="10"/><text x="310" y="45" text-anchor="middle">LISTO</text></g>
+        <g id="sm-SUBIR"><rect x="392" y="20" width="96" height="40" rx="10"/><text x="440" y="45" text-anchor="middle">SUBIR</text></g>
+        <g id="sm-BALANCE"><rect x="522" y="20" width="110" height="40" rx="10"/><text x="577" y="45" text-anchor="middle">BALANCE</text></g>
+        <g id="sm-IDENT"><rect x="242" y="107" width="96" height="36" rx="10"/><text x="290" y="130" text-anchor="middle">IDENT</text></g>
+        <g id="sm-FALLA"><rect x="440" y="107" width="96" height="36" rx="10"/><text x="488" y="130" text-anchor="middle" style="fill:#ff5d5d">FALLA</text></g>
+        <text x="455" y="80" text-anchor="middle" class="s">se cae o pasa ±15 cm</text>
+      </svg>
+      <div class="tiles">
+        <div class="tile"><span>Péndulo &gt; 30°</span><b>LISTO</b><small>deja de balancear y frena</small></div>
+        <div class="tile"><span>Carro &gt; ±15 cm</span><b>LISTO</b><small>límite de software</small></div>
+        <div class="tile"><span>Pasos perdidos</span><b style="color:var(--bad)">FALLA</b><small>encoder y motor difieren 5 mm</small></div>
+        <div class="tile"><span>Final de carrera</span><b style="color:var(--bad)">FALLA</b><small>tocó el switch</small></div>
+      </div>
+    </div></details>
   </section>
 
-  <section class="card"><div id="log"></div></section>
+  <section class="card"><div class="ttl"><i>›_</i>Registro de la placa</div><div id="log"></div></section>
 </main>
 <script>
 const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'];
@@ -280,7 +405,7 @@ function datos(s){
     if(f.length<8) continue;
     const v=f.map(Number);
     if(v.some(isNaN)) continue;
-    const [t,x,vv,th,w,a,xr,st]=v;ult={x,v:vv,th,w,a,xr,st};
+    const [t,x,vv,th,w,a,xr,st]=v;ult={x,v:vv,th,w,a,xr,st};tUlt=performance.now();
     if(calRows&&st===6){calRows.push({t,v:vv,th});calRaw.push(l)}
     d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);d.w.push(w);
     if(d.t.length>N) for(const k in d) d[k].shift();
@@ -357,7 +482,7 @@ function dibujar(){
   plot('cth',[['th',css('--th')]],2);
   plot('cx',[['xr',css('--xr'),1],['x',css('--x')]],20);
   plot('ca',[['a',css('--a')]],1);
-  fase();
+  fase();pendulo();
   const now=performance.now();
   if(now-tExp>250){tExp=now;explicar()}
   if(now-tHz>1000){$('hz').textContent=Math.round(cuenta*1000/(now-tHz))+' Hz';cuenta=0;tHz=now}
@@ -381,6 +506,8 @@ const QUE={
 function explicar(){
   if(!ult)return;const n=EST[ult.st]||'',q=QUE[n]||[n,''];
   $('qtit').textContent=q[0];$('qtit').className='est-'+n;
+  $('que').className='card est-'+n;
+  document.querySelectorAll('.sm g[id]').forEach(g=>{const on=g.id==='sm-'+n;g.classList.toggle('act',on);g.classList.toggle('mal',on&&n==='FALLA')});
   $('qtxt').textContent=n==='FALLA'?(razon?'Causa: '+razon+'. ':'')+'Toca DESHABILITAR y luego Homing.':q[1]+(n==='LISTO'&&razon?' (Lo último: '+razon+'.)':'');
   if(n==='INACTIVO'||n==='HOMING')razon='';
   const K=curK||[0,1,2,3].map(i=>parseFloat($('k'+i).value)||0),th=Math.atan2(Math.sin(ult.th),Math.cos(ult.th));
@@ -390,8 +517,38 @@ function explicar(){
   {$('ley').innerHTML=[...T,['total',tot,'']].map(([l,v,m])=>{const p=Math.min(50,Math.abs(v)/10*50);
     return '<div class="bar"><span>'+l+(m?' <small>('+m+')</small>':'')+'</span><div class="trk"><div class="fil" style="'+(v>=0?'left:50%':'right:50%')+';width:'+p+'%;'+(l==='total'?'background:var(--a);':'')+(act?'':'opacity:.35')+'"></div></div><span>'+v.toFixed(2)+'</span></div>'}).join('')
     +(act?'':'<small>(fuera de BALANCE el control no usa esta ley; las barras son solo lo que pediría)</small>')}
-  const P=curP;if(P){$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=(P[0]/P[1]).toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0)}
-  if(K.some(k=>k))$('mK').textContent=K.map(k=>k.toFixed(1)).join(', ');
+  const P=curP;if(P){const g=P[0]/P[1],ok=Math.abs(g-9.81)<0.5;$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=g.toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0);
+    $('mGok').textContent=ok?'✓ cuadra con g = 9.81':'revisa la calibración';$('mGok').className='badge '+(ok?'ok':'mal')}
+  if(K.some(k=>k))K.forEach((k,i)=>$('mK'+i).textContent=k.toFixed(1));
+}
+let tUlt=0;const rastro=[];
+function pendulo(){   // carro y péndulo en vivo; sin datos recientes, una demostración colgando
+  const c=$('cpend'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  if(c.width!==W*r||c.height!==H*r){c.width=W*r;c.height=H*r}
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const vivo=ult&&performance.now()-tUlt<2000,tt=performance.now()/1000;
+  const x=vivo?ult.x:0.03*Math.sin(tt*0.9),th=vivo?ult.th:Math.PI+0.35*Math.sin(tt*4.2),xr=vivo?ult.xr:0,n=vivo?EST[ult.st]:'';
+  const X=m=>W/2+m*(W-60)/0.42,yR=H*0.56,L=Math.min(H*0.4,W*0.18);
+  const col=n==='BALANCE'?css('--ok'):n==='FALLA'?css('--bad'):n==='SUBIR'||n==='IDENT'||n==='HOMING'?css('--warn'):n==='LISTO'?css('--acc'):'#8b90a0';
+  g.fillStyle='rgba(255,93,93,.07)';g.fillRect(X(-0.2),yR-4,X(-0.15)-X(-0.2),8);g.fillRect(X(0.15),yR-4,X(0.2)-X(0.15),8);
+  g.strokeStyle='#3a4152';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(X(-0.2),yR);g.lineTo(X(0.2),yR);g.stroke();
+  g.fillStyle='#4a5266';g.fillRect(X(-0.2)-6,yR-12,6,24);g.fillRect(X(0.2),yR-12,6,24);
+  g.fillStyle='#8b90a0';g.font='11px system-ui';g.textAlign='center';
+  for(const m of[-0.15,-0.1,-0.05,0,0.05,0.1,0.15]){g.fillRect(X(m)-0.5,yR+8,1,m?4:7);if(!(m*100%10))g.fillText(Math.round(m*1000)+' mm',X(m),yR+34)}
+  g.fillStyle=css('--xr');g.beginPath();g.moveTo(X(xr),yR+9);g.lineTo(X(xr)-6,yR+18);g.lineTo(X(xr)+6,yR+18);g.fill();
+  const px=X(x),py=yR-6,tx_=px+L*Math.sin(th),ty=py-L*Math.cos(th);
+  rastro.push([tx_,ty]);if(rastro.length>40)rastro.shift();
+  for(let i=1;i<rastro.length;i++){g.strokeStyle=col;g.globalAlpha=i/rastro.length*0.35;g.lineWidth=2;g.beginPath();g.moveTo(...rastro[i-1]);g.lineTo(...rastro[i]);g.stroke()}
+  g.globalAlpha=1;
+  g.strokeStyle='rgba(139,144,160,.5)';g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.lineTo(px,py-L-6);g.stroke();g.setLineDash([]);
+  if(Math.abs(Math.atan2(Math.sin(th),Math.cos(th)))<1.2){const a0=-Math.PI/2,a1=a0+Math.atan2(Math.sin(th),Math.cos(th));g.strokeStyle=css('--warn');g.lineWidth=2;g.beginPath();g.arc(px,py,L*0.35,Math.min(a0,a1),Math.max(a0,a1));g.stroke()}
+  g.strokeStyle='#e8eaf0';g.lineWidth=4;g.beginPath();g.moveTo(px,py);g.lineTo(tx_,ty);g.stroke();
+  g.fillStyle=col;g.shadowColor=col;g.shadowBlur=14;g.beginPath();g.arc(tx_,ty,9,0,7);g.fill();g.shadowBlur=0;
+  g.fillStyle='#4ea1ff';g.beginPath();g.roundRect?g.roundRect(px-28,py-8,56,20,6):g.rect(px-28,py-8,56,20);g.fill();
+  g.fillStyle='#0b0d12';for(const dx of[-17,17]){g.beginPath();g.arc(px+dx,yR+1,4,0,7);g.fill()}
+  g.fillStyle='#e8eaf0';g.beginPath();g.arc(px,py,3.5,0,7);g.fill();
+  g.textAlign='left';g.fillStyle='#8b90a0';g.font='12px system-ui';
+  g.fillText(vivo?'en vivo':'demostración · conecta la Creality',10,18);g.textAlign='right';g.fillText('▲ x ref',W-10,18);
 }
 function fase(){
   const c=$('cfase'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
@@ -405,7 +562,8 @@ function fase(){
   for(let i=i0;i<n;i++){const px=X(d.th[i]),py=Y(d.w[i]);(i===i0||Math.abs(d.th[i]-d.th[i-1])>180)?g.moveTo(px,py):g.lineTo(px,py)}
   g.stroke();
   if(n){g.fillStyle=css('--a');g.beginPath();g.arc(X(d.th[n-1]),Y(d.w[n-1]),4,0,7);g.fill()}
-  if(ult){const al=curP?curP[0]:84.5,E=(0.5*ult.w*ult.w+al*(Math.cos(ult.th)-1)+2*al)/(2*al);$('vE').textContent='energía '+Math.round(E*100)+' %'}
+  if(ult){const al=curP?curP[0]:84.5,E=(0.5*ult.w*ult.w+al*(Math.cos(ult.th)-1)+2*al)/(2*al),pc=Math.round(E*100);
+    $('vE').textContent='energía '+pc+' %';$('ePct').textContent=pc+' %';$('eBar').style.width=Math.max(0,Math.min(100,pc))+'%'}
 }
 // ---------- Exportar a Python / MATLAB ----------
 function modelo(){
