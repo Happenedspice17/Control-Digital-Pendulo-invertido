@@ -132,5 +132,5 @@ md = [
      "con más datos variados (golpes, onda cuadrada, swing-ups) puede cambiar."), "",
     f"Archivos: {', '.join(f.name for f in archivos)}. Tramos: {len(tramos)}.", "",
 ]
-(AQUI / "modelo_ml.md").write_text("\n".join(md))
+(AQUI / "modelo_ml.md").write_text("\n".join(md), encoding="utf-8")
 print("\n".join(md))
