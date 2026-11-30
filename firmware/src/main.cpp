@@ -286,16 +286,13 @@ void control() {
         break;
       }
       if (ondaCuad) xRef = ((millis() - tRef0) % (uint32_t)(REF_T * 1000) < REF_T * 500) ? REF_AMP : -REF_AMP;
+      float Tm = rampa ? 2 * RAMPA_AMP / REF_V : FF_T;   // rampa: cada tramo va de un extremo al otro a REF_V
+      if (rampa && (xRef == 0 || millis() - tFF >= Tm * 1000.0f)) xRef = xRef == 0 ? RAMPA_AMP : -xRef;
       if (xRef != xB) { xA = xr; xB = xRef; tFF = millis(); }
       // feedforward por salida plana y = x + θ/β: trayectoria suave (polinomio grado 7) que el modelo puede seguir
-      float vr = 0, thr = 0, wr = 0, aff = 0, u = (millis() - tFF) / (1000.0f * FF_T);
-      if (rampa) {   // onda triangular desde x = 0: velocidad constante ±REF_V entre ±REF_AMP (sin aceleración: θ ref = 0)
-        float per = 4 * REF_AMP / REF_V, s = fmodf((millis() - tRef0) / 1000.0f + per / 4, per);
-        vr = s < per / 2 ? REF_V : -REF_V;
-        xr = s < per / 2 ? -REF_AMP + REF_V * s : 3 * REF_AMP - REF_V * s;
-        xRef = xA = xB = xr;
-      } else if (FF_T > 0 && u < 1) {
-        float d = xB - xA, u2 = u * u, u3 = u2 * u, T = FF_T;
+      float vr = 0, thr = 0, wr = 0, aff = 0, u = (millis() - tFF) / (1000.0f * Tm);
+      if (Tm > 0 && u < 1) {
+        float d = xB - xA, u2 = u * u, u3 = u2 * u, T = Tm;
         float s0 = u2 * u2 * (35 - 84 * u + 70 * u2 - 20 * u3);
         float s1 = u3 * (140 - 420 * u + 420 * u2 - 140 * u3) / T;
         float s2 = u2 * (420 - 1680 * u + 2100 * u2 - 840 * u3) / (T * T);
@@ -465,7 +462,7 @@ void comando(char *l, Puerto &p) {
     case 'd': cambiar(INACTIVO); break;
     case 'c': encCero(); ser.println("# encoder en cero (abajo)"); break;
     case 'w': ondaCuad = !ondaCuad; rampa = false; if (!ondaCuad) xRef = 0; tRef0 = millis(); break;
-    case 'v': rampa = !rampa; ondaCuad = false; xRef = 0; tRef0 = millis(); break;
+    case 'v': rampa = !rampa; ondaCuad = false; xRef = rampa ? RAMPA_AMP : 0; tRef0 = millis(); break;
     case 'r': xRef = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = rampa = false; break;
     case 't':
       p.telem = l[1] ? l[1] == '1' : !p.telem;

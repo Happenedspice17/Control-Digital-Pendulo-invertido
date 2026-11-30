@@ -101,6 +101,7 @@
 #define REF_AMP       0.04f      // m
 #define REF_T         8.0f       // s
 #define REF_V         0.03f      // m/s, rampa: la referencia va y viene entre ±REF_AMP a esta velocidad
+#define RAMPA_AMP     0.08f      // m, la rampa va y viene ±8 cm (la onda sigue en ±REF_AMP)
 #define FF_T          1.0f       // s, duración del cambio de referencia con feedforward (0 = escalón sin feedforward)
 
 #define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)

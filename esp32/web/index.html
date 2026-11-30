@@ -159,7 +159,7 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
     <div class="grp"><b>3</b>Referencia del carro (balanceando)</div>
     <div class="btns">
       <button id="bw" onclick="modo('w')" title="La referencia salta ±4 cm cada 4 s (con feedforward para que el péndulo no se caiga)">Onda □</button>
-      <button id="bv" onclick="modo('v')" title="La referencia va y viene ±4 cm a 3 cm/s (onda triangular): el carro debe seguirla con el péndulo arriba">Rampa ⟋⟍</button>
+      <button id="bv" onclick="modo('v')" title="La referencia va y viene ±8 cm, ida y vuelta en unos 5 s, con feedforward: el carro la sigue con el péndulo arriba">Rampa ⟋⟍</button>
       <button onclick="modo('');tx('r0');$('ref').value=0;$('vref').textContent='0 mm'" title="Regresa la referencia a x = 0">Centro</button>
     </div>
     <div class="lbl" style="margin-top:10px"><span>Referencia x a mano</span><b id="vref">0 mm</b></div>
