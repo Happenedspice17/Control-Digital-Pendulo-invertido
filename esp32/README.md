@@ -25,6 +25,9 @@ Si se usa el ESP32, alimentarlo con su propio cargador USB y no del pin 10 de EX
 - «Qué está pasando»: explica el estado actual y, si hay FALLA, la causa
 - Ley de control en vivo (cuánto pide cada término de K) y plano de fase θ–ω con la energía del swing-up
 - «¿Cómo funciona?»: diagrama, modelo con los α y β actuales, LQR, swing-up, calibración y seguridad
+- Checklist «Arranque desde cero» para el día de la demo
+- Referencias: onda cuadrada (`w`), rampa triangular ±4 cm a 3 cm/s (`v`), centro y a mano
+- «Habilitar / Subir» empieza a grabar y «DESHABILITAR» detiene; «Exportar» baja la corrida (CSV) con un script de Python o MATLAB: polos, θ/a, LQR continuo y discreto, lugar de las raíces, Bode, respuestas y real contra simulación
 - Gráficas en vivo (10 s): θ, x vs x_ref, a — ~100 muestras/s
 - Botones: **DESHABILITAR**, Homing, x = 0, Habilitar / Subir (con la varilla colgando hace el swing-up), Calibrar θ, Onda cuadrada, Info
 - **Calibrar varilla** (ver abajo)

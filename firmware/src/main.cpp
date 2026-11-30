@@ -39,7 +39,7 @@ volatile bool tickCtl = false;
 
 static const float TS = 1.0f / CTL_HZ;
 static Estado est = INACTIVO;
-static bool conCero = false, ondaCuad = false;
+static bool conCero = false, ondaCuad = false, rampa = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 // Lo que depende de la varilla: P<valores> los cambia en vivo (la calibración del dashboard los manda)
 enum { P_ALPHA, P_BETA, P_FCA, P_E0, P_KE, P_AMAX, P_KX, P_KV, P_CAP, N_P };
@@ -289,7 +289,12 @@ void control() {
       if (xRef != xB) { xA = xr; xB = xRef; tFF = millis(); }
       // feedforward por salida plana y = x + θ/β: trayectoria suave (polinomio grado 7) que el modelo puede seguir
       float vr = 0, thr = 0, wr = 0, aff = 0, u = (millis() - tFF) / (1000.0f * FF_T);
-      if (FF_T > 0 && u < 1) {
+      if (rampa) {   // onda triangular desde x = 0: velocidad constante ±REF_V entre ±REF_AMP (sin aceleración: θ ref = 0)
+        float per = 4 * REF_AMP / REF_V, s = fmodf((millis() - tRef0) / 1000.0f + per / 4, per);
+        vr = s < per / 2 ? REF_V : -REF_V;
+        xr = s < per / 2 ? -REF_AMP + REF_V * s : 3 * REF_AMP - REF_V * s;
+        xRef = xA = xB = xr;
+      } else if (FF_T > 0 && u < 1) {
         float d = xB - xA, u2 = u * u, u3 = u2 * u, T = FF_T;
         float s0 = u2 * u2 * (35 - 84 * u + 70 * u2 - 20 * u3);
         float s1 = u3 * (140 - 420 * u + 420 * u2 - 140 * u3) / T;
@@ -364,7 +369,7 @@ void ayuda() {
   ser.println(F("#  e  empezar: colgando y al centro sube solo (swing-up); si no, LISTO"));
   ser.println(F("#  d  deshabilitar"));
   ser.println(F("#  c  encoder: péndulo colgando = abajo"));
-  ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
+  ser.println(F("#  w  onda cuadrada on/off   v  rampa on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
   ser.println(F("#  k<k1>,<k2>,<k3>,<k4>  ganancias LQR en vivo"));
   ser.println(F("#  P<alpha>,<beta>,<fc_a>,<su_e0>,<su_ke>,<su_amax>,<su_kx>,<su_kv>,<su_cap>  parámetros de la varilla"));
@@ -459,8 +464,9 @@ void comando(char *l, Puerto &p) {
       break;
     case 'd': cambiar(INACTIVO); break;
     case 'c': encCero(); ser.println("# encoder en cero (abajo)"); break;
-    case 'w': ondaCuad = !ondaCuad; if (!ondaCuad) xRef = 0; tRef0 = millis(); break;
-    case 'r': xRef = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = false; break;
+    case 'w': ondaCuad = !ondaCuad; rampa = false; if (!ondaCuad) xRef = 0; tRef0 = millis(); break;
+    case 'v': rampa = !rampa; ondaCuad = false; xRef = 0; tRef0 = millis(); break;
+    case 'r': xRef = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = rampa = false; break;
     case 't':
       p.telem = l[1] ? l[1] == '1' : !p.telem;
       if (p.telem) p.s.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm");

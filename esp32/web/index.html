@@ -28,7 +28,10 @@ canvas{width:100%;height:120px;display:block}
 button{background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px 6px;font-size:15px}
 button:active{background:#2e3443}
 button.on{border-color:var(--acc);color:var(--acc)}
-#stop{grid-column:1/-1;background:var(--bad);border:none;color:#fff;font-weight:700;font-size:17px;padding:16px}
+#stop{width:100%;background:var(--bad);border:none;color:#fff;font-weight:700;font-size:17px;padding:16px}
+.grp{font-size:12px;color:var(--sub);margin:10px 2px 6px}
+.chk li{list-style:none;margin:5px 0;font-size:14px;color:#c9ccd6}.chk label{display:flex;gap:8px;align-items:flex-start}.chk input{margin-top:3px}
+.chk code{font:13px ui-monospace,Menlo,monospace;background:#232733;border-radius:4px;padding:1px 4px}
 input[type=range]{width:100%}
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kgrid input{width:100%;background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:14px;text-align:center}
@@ -61,8 +64,49 @@ svg text{font:12px system-ui;fill:var(--txt)}
   </section>
 
   <section class="card">
+    <details><summary>Arranque desde cero (checklist del día)</summary>
+      <ol class="chk">
+        <li><label><input type="checkbox"><span>Fuente de 24 V apagada, paro de emergencia liberado, nada sobre el riel. USB de la Creality a la PC (el ESP32 no hace falta).</span></label></li>
+        <li><label><input type="checkbox"><span>PowerShell: <code>cd C:\Users\emili\Documents\control-digital-pendulo-invertido</code> y <code>git pull</code>.</span></label></li>
+        <li><label><input type="checkbox"><span>Abrir este dashboard: <code>start msedge "$PWD\esp32\web\index.html"</code> (Chrome o Edge). Cerrar antes cualquier monitor serie.</span></label></li>
+        <li><label><input type="checkbox"><span>Encender 24 V. Arriba a la derecha: «conectar USB» → COM de la Creality (USB-SERIAL CH340). En el registro de abajo deben aparecer <code>#K=</code> y <code>#P=</code> (si guardaste una calibración, se manda sola).</span></label></li>
+        <li><label><input type="checkbox"><span>Péndulo colgando y quieto → <b>Calibrar θ</b>. θ debe marcar ±180.0.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Homing</b>. Estado LISTO y x ≈ 0.</span></label></li>
+        <li><label><input type="checkbox"><span>Solo si cambiaste varilla o masa (o es otra PC): <b>Calibrar</b> varilla → <b>Probar</b> → <b>Guardar</b>.</span></label></li>
+        <li><label><input type="checkbox"><span>Péndulo colgando quieto → <b>Habilitar / Subir</b>. Sube solo, queda en BALANCE y ya está grabando.</span></label></li>
+        <li><label><input type="checkbox"><span>Demo: Onda □, Rampa ⟋⟍, referencia a mano, un empujoncito. Mira «Ley de control en vivo» y el plano de fase.</span></label></li>
+        <li><label><input type="checkbox"><span>Al terminar: <b>DESHABILITAR</b> (detiene la grabación) → <b>Exportar</b> a Python o MATLAB → apagar 24 V.</span></label></li>
+      </ol>
+      <small>Si sale FALLA: DESHABILITAR → Homing → Habilitar / Subir. Si colgando quieto θ no marca ±180: Calibrar θ. Si no conecta: cierra otras pestañas o el monitor de PlatformIO y vuelve a conectar.</small>
+    </details>
+  </section>
+
+  <section class="card">
     <div class="lbl"><span>Qué está pasando</span></div>
     <b id="qtit">Sin datos</b><small id="qtxt">Conecta la Creality para empezar.</small>
+  </section>
+
+  <section class="card">
+    <button id="stop" onclick="tx('d')" title="Apaga el motor al instante (el carro queda libre)">DESHABILITAR</button>
+    <div class="grp">1 · Preparar</div>
+    <div class="btns">
+      <button onclick="tx('c')" title="Con el péndulo colgando quieto: esa posición es θ = 180°">Calibrar θ</button>
+      <button onclick="tx('h')" title="Lleva el carro al final de carrera izquierdo y luego al centro: así sabe dónde está x = 0">Homing</button>
+      <button onclick="tx('z')" title="Toma la posición actual del carro como x = 0, sin homing">x = 0 aquí</button>
+    </div>
+    <div class="grp">2 · Operar</div>
+    <div class="btns">
+      <button onclick="subir()" title="Enciende el motor y empieza a grabar. Si el péndulo cuelga y el carro está al centro, lo sube solo (swing-up); si lo sostienes arriba, lo atrapa" style="grid-column:span 2;border-color:var(--ok);color:var(--ok)">Habilitar / Subir  ●</button>
+      <button onclick="tx('i')" title="Pide a la Creality su estado, ganancias y parámetros">Info</button>
+    </div>
+    <div class="grp">3 · Referencia del carro (balanceando)</div>
+    <div class="btns">
+      <button id="bw" onclick="modo('w')" title="La referencia salta ±4 cm cada 4 s (con feedforward para que el péndulo no se caiga)">Onda □</button>
+      <button id="bv" onclick="modo('v')" title="La referencia va y viene ±4 cm a 3 cm/s (onda triangular): el carro debe seguirla con el péndulo arriba">Rampa ⟋⟍</button>
+      <button onclick="modo('');tx('r0');$('ref').value=0;$('vref').textContent='0 mm'" title="Regresa la referencia a x = 0">Centro</button>
+    </div>
+    <div class="lbl" style="margin-top:10px"><span>Referencia x a mano</span><b id="vref">0 mm</b></div>
+    <input id="ref" type="range" min="-150" max="150" step="5" value="0">
   </section>
 
   <section class="card">
@@ -86,16 +130,6 @@ svg text{font:12px system-ui;fill:var(--txt)}
     <small>Arriba (θ = 0°) está al centro; colgando está en las orillas (±180°). En el swing-up la curva es una espiral que crece hasta llegar al centro; balanceando es un puntito que tiembla en el centro. La energía es 0 % colgando quieto y 100 % justo lo necesario para llegar arriba.</small>
   </section>
 
-  <section class="card btns">
-    <button id="stop" onclick="tx('d')" title="Apaga el motor al instante (el carro queda libre)">DESHABILITAR</button>
-    <button onclick="tx('h')" title="Lleva el carro al final de carrera izquierdo y luego al centro: así sabe dónde está x = 0">Homing</button>
-    <button onclick="tx('z')" title="Toma la posición actual del carro como x = 0, sin homing">x = 0 aquí</button>
-    <button onclick="tx('e')" title="Enciende el motor. Si el péndulo cuelga y el carro está al centro, lo sube solo (swing-up); si lo sostienes arriba, lo atrapa">Habilitar / Subir</button>
-    <button onclick="tx('c')" title="Con el péndulo colgando quieto: esa posición es θ = 180°">Calibrar θ</button>
-    <button id="bw" onclick="onda()" title="Mientras balancea, mueve la referencia ±4 cm cada 4 s para ver cómo sigue al carro">Onda □</button>
-    <button onclick="tx('i')" title="Pide a la Creality su estado, ganancias y parámetros">Info</button>
-  </section>
-
   <section class="card">
     <div class="lbl"><span>Calibrar varilla</span></div>
     <small>Después de cambiar la varilla o la masa: déjala colgando quieta y toca Calibrar (~1 min). El carro hace homing, la mece ±1 cm y calcula todo.</small>
@@ -104,11 +138,6 @@ svg text{font:12px system-ui;fill:var(--txt)}
     <div id="calres"></div>
     <div class="row" id="calbtn" hidden><button onclick="aplicar(false)">Probar</button><button onclick="aplicar(true)">Guardar</button><button onclick="verDatos()">Ver datos</button></div>
     <textarea id="caltxt" readonly hidden style="width:100%;height:160px;margin-top:8px;background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:8px;font:11px ui-monospace,monospace"></textarea>
-  </section>
-
-  <section class="card">
-    <div class="lbl"><span>Referencia x</span><b id="vref">0 mm</b></div>
-    <input id="ref" type="range" min="-150" max="150" step="5" value="0">
   </section>
 
   <section class="card">
@@ -122,7 +151,13 @@ svg text{font:12px system-ui;fill:var(--txt)}
 
   <section class="card">
     <div class="row" style="margin-top:0"><button id="brec" onclick="grabar()">● Grabar</button><button onclick="csv()">Descargar CSV</button></div>
-    <small id="nrec">0 muestras</small>
+    <small id="nrec">0 muestras</small> <small>· «Habilitar / Subir» empieza a grabar solo; «DESHABILITAR» detiene la grabación.</small>
+  </section>
+
+  <section class="card">
+    <div class="lbl"><span>Exportar a Python / MATLAB</span></div>
+    <small>Genera un script con el modelo identificado y las ganancias actuales: polos, función de transferencia θ/a, LQR continuo y discreto, lugar de las raíces, Bode con márgenes, respuesta a un empujón y a un escalón. Si hay una corrida grabada, también baja el CSV y el script la grafica y la compara contra la simulación del balance. Guarda los dos archivos en la misma carpeta.</small>
+    <div class="row"><button onclick="exportar('py')">Python (.py)</button><button onclick="exportar('m')">MATLAB (.m)</button></div>
   </section>
 
   <section class="card">
@@ -179,8 +214,8 @@ svg text{font:12px system-ui;fill:var(--txt)}
 const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'];
 const VENT=10000, N=1200;
 const d={t:[],x:[],xr:[],th:[],a:[],w:[]};
-let ult=null,curK=null,razon='';
-let ws, rec=null, ondaOn=false, cuenta=0, tHz=performance.now();
+let ult=null,curK=null,razon='',stAnt=-1;
+let ws, rec=null, cuenta=0, tHz=performance.now();
 const $=id=>document.getElementById(id);
 
 function conectar(){
@@ -249,7 +284,8 @@ function datos(s){
     if(calRows&&st===6){calRows.push({t,v:vv,th});calRaw.push(l)}
     d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);d.w.push(w);
     if(d.t.length>N) for(const k in d) d[k].shift();
-    if(rec) rec.push(l);
+    if(rec){rec.push(l);if(st===0&&stAnt>0)grabar()}   // DESHABILITAR detiene la grabación
+    stAnt=st;
     cuenta++;
     $('est').textContent=EST[st]||st;$('est').className='est-'+(EST[st]||'');
   }
@@ -269,9 +305,14 @@ function mensaje(s){
 }
 function log(s){const L=$('log');L.textContent+=s+'\n';if(L.textContent.length>6000)L.textContent=L.textContent.slice(-4000);L.scrollTop=L.scrollHeight}
 
-function onda(){ondaOn=!ondaOn;$('bw').classList.toggle('on',ondaOn);tx('w')}
+let modoRef='';
+function modo(m){   // 'w' onda, 'v' rampa, '' ninguna; en el firmware cada una se prende y apaga con su letra, y r las apaga
+  if(m&&m===modoRef){tx(m);modoRef=''}else if(m){tx(m);modoRef=m}else modoRef='';
+  $('bw').classList.toggle('on',modoRef==='w');$('bv').classList.toggle('on',modoRef==='v');
+}
+function subir(){if(!rec)grabar();tx('e')}
 $('ref').oninput=e=>{$('vref').textContent=e.target.value+' mm'};
-$('ref').onchange=e=>{tx('r'+(e.target.value/1000).toFixed(3));if(ondaOn){ondaOn=false;$('bw').classList.remove('on')}};
+$('ref').onchange=e=>{tx('r'+(e.target.value/1000).toFixed(3));modo('')};
 function enviarK(){
   const k=[0,1,2,3].map(i=>parseFloat($('k'+i).value));
   if(k.some(isNaN)){log('# K inválida');return}
@@ -283,9 +324,12 @@ function grabar(){
 }
 function csv(){
   const r=rec||window._ult;if(!r||!r.length){log('# nada grabado');return}
-  const b=new Blob(['t_ms,x,v,theta,omega,a,x_ref,estado\n'+r.join('\n')],{type:'text/csv'});
-  const u=URL.createObjectURL(b),A=document.createElement('a');
-  A.href=u;A.download='pendulo_'+Date.now()+'.csv';A.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  bajar('pendulo_'+Date.now()+'.csv',CAB+'\n'+r.join('\n'));
+}
+const CAB='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm';
+function bajar(n,txt){
+  const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),A=document.createElement('a');
+  A.href=u;A.download=n;A.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 
 function plot(id,series,minSpan){
@@ -342,9 +386,10 @@ function explicar(){
   const K=curK||[0,1,2,3].map(i=>parseFloat($('k'+i).value)||0),th=Math.atan2(Math.sin(ult.th),Math.cos(ult.th));
   const T=[['x − x ref',-K[0]*(ult.x-ult.xr),((ult.x-ult.xr)*1000).toFixed(1)+' mm'],['v',-K[1]*ult.v,ult.v.toFixed(2)+' m/s'],['θ',-K[2]*th,(th*180/Math.PI).toFixed(1)+'°'],['ω',-K[3]*ult.w,ult.w.toFixed(2)+' rad/s']];
   const act=n==='BALANCE',tot=T.reduce((s,r)=>s+r[1],0);
-  $('ley').innerHTML=[...T,['total',tot,'']].map(([l,v,m])=>{const p=Math.min(50,Math.abs(v)/10*50);
+  if(!act&&Math.abs(th)>0.52){$('ley').innerHTML='<small>Se activa con el péndulo arriba: súbelo con «Habilitar / Subir» o a mano.</small>'}else
+  {$('ley').innerHTML=[...T,['total',tot,'']].map(([l,v,m])=>{const p=Math.min(50,Math.abs(v)/10*50);
     return '<div class="bar"><span>'+l+(m?' <small>('+m+')</small>':'')+'</span><div class="trk"><div class="fil" style="'+(v>=0?'left:50%':'right:50%')+';width:'+p+'%;'+(l==='total'?'background:var(--a);':'')+(act?'':'opacity:.35')+'"></div></div><span>'+v.toFixed(2)+'</span></div>'}).join('')
-    +(act?'':'<small>(fuera de BALANCE el control no usa esta ley; las barras son solo lo que pediría)</small>');
+    +(act?'':'<small>(fuera de BALANCE el control no usa esta ley; las barras son solo lo que pediría)</small>')}
   const P=curP;if(P){$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=(P[0]/P[1]).toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0)}
   if(K.some(k=>k))$('mK').textContent=K.map(k=>k.toFixed(1)).join(', ');
 }
@@ -361,6 +406,154 @@ function fase(){
   g.stroke();
   if(n){g.fillStyle=css('--a');g.beginPath();g.arc(X(d.th[n-1]),Y(d.w[n-1]),4,0,7);g.fill()}
   if(ult){const al=curP?curP[0]:84.5,E=(0.5*ult.w*ult.w+al*(Math.cos(ult.th)-1)+2*al)/(2*al);$('vE').textContent='energía '+Math.round(E*100)+' %'}
+}
+// ---------- Exportar a Python / MATLAB ----------
+function modelo(){
+  const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const P=curP||[84.46,8.61],K=curK||[0,1,2,3].map(i=>parseFloat($('k'+i).value)||0);
+  const ga=calRes?calRes.id.ga:parseFloat(g('ga'))||0.36;
+  return{al:P[0],be:P[1],ga,K};
+}
+function exportar(tipo){
+  const m=modelo(),r=rec||window._ult,base='corrida_'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,''),csvN=r&&r.length?base+'.csv':'';
+  const n=v=>(+v).toFixed(4),Ks=m.K.map(n).join(', '),fecha=new Date().toLocaleString();
+  let c;
+  if(tipo==='py')c=`'''Péndulo invertido: exportado del dashboard el ${fecha}.
+Modelo identificado, LQR, lugar de las raíces y la corrida grabada contra la simulación.
+    pip install numpy matplotlib control
+'''
+import numpy as np, matplotlib.pyplot as plt, control as ct
+
+# Modelo (θ = 0 arriba, a = aceleración del carro):  θ'' = α·sin θ − β·cos θ·a − γ·θ'
+alpha, beta, gamma = ${n(m.al)}, ${n(m.be)}, ${n(m.ga)}
+Ts = 0.002                              # periodo del control en la Creality (500 Hz)
+K = np.array([[${Ks}]])                 # a = −K·[x, v, θ, ω]: lo que corre en la placa
+Q, R = np.diag([2000, 50, 300, 3]), 1.0 # pesos del LQR que usa el dashboard
+CSV = ${csvN?"'"+csvN+"'":'None'}       # corrida grabada (None si no hay)
+
+A = np.array([[0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, alpha, -gamma]])
+B = np.array([[0], [1], [0], [-beta]])
+planta = ct.ss(A, B, np.eye(4), 0)
+print('θ(s)/a(s) =', ct.minreal(ct.tf(ct.ss(A, B, [[0, 0, 1, 0]], 0)), verbose=False))
+print('Polos en lazo abierto:', np.round(np.linalg.eigvals(A), 2), '(uno positivo: inestable)')
+Acl = A - B @ K
+print('Polos en lazo cerrado:', np.round(np.linalg.eigvals(Acl), 2))
+
+Kc, _, _ = ct.lqr(A, B, Q, R)
+Gd = ct.c2d(planta, Ts, 'zoh')
+Kd, _, _ = ct.dlqr(Gd.A, Gd.B, Q, R)
+print('K continuo:', np.round(Kc, 2), '\\nK discreto:', np.round(Kd, 2), '\\nK en la placa:', K)
+
+# Lugar de las raíces del lazo cortado a la entrada de la planta: L(s) = K (sI − A)⁻¹ B.
+# Muestra a dónde van los polos si todas las ganancias se multiplican por k; k = 1 es el diseño actual (★).
+L = ct.ss(A, B, K, 0)
+plt.figure('Lugar de las raíces')
+ct.root_locus_plot(L) if hasattr(ct, 'root_locus_plot') else ct.root_locus(L)
+p = np.linalg.eigvals(Acl)
+est, = plt.plot(p.real, p.imag, 'r*', ms=12, label='k = 1 (actual)'); plt.legend(handles=[est])
+plt.title('Lugar de las raíces de L(s) = K(sI − A)⁻¹B')
+gm, pm, wg, wp = ct.margin(L)
+print(f'Margen de fase {pm:.1f}° en {wp:.1f} rad/s; margen de ganancia {gm:.2f} ({20 * np.log10(gm):.1f} dB)')
+print('  (la planta es inestable: un margen de ganancia < 1 dice cuánto pueden BAJAR las ganancias antes de que se caiga)')
+plt.figure('Bode del lazo L(s)')
+ct.bode_plot(L, display_margins=True) if hasattr(ct, 'bode_plot') else ct.bode(L)
+
+T = np.arange(0, 3, 0.005)
+emp = ct.initial_response(ct.ss(Acl, B, np.eye(4), 0), T, [0, 0, np.deg2rad(5), 0])
+esc = ct.forced_response(ct.ss(Acl, B * K[0, 0], np.eye(4), 0), T, 0.04 * np.ones_like(T))
+fig, ax = plt.subplots(2, 2, sharex=True, num='Respuestas simuladas', figsize=(10, 6))
+for j, (res, nom) in enumerate([(emp, 'empujón: θ0 = 5°'), (esc, 'escalón de 4 cm en la referencia')]):
+    ax[0, j].plot(res.time, 1000 * res.states[0]); ax[0, j].set_title(nom); ax[0, j].set_ylabel('x [mm]')
+    ax[1, j].plot(res.time, np.rad2deg(res.states[2])); ax[1, j].set_ylabel('θ [°]'); ax[1, j].set_xlabel('t [s]')
+for a_ in ax.flat: a_.grid(True)
+
+if CSV:
+    d = np.loadtxt(CSV, delimiter=',', skiprows=1)
+    t = (d[:, 0] - d[0, 0]) / 1000
+    x, v, th, w, a, xr, est = (d[:, j] for j in range(1, 8))
+    fig, ax = plt.subplots(4, 1, sharex=True, num='Corrida grabada', figsize=(10, 8))
+    ax[0].plot(t, np.rad2deg(th)); ax[0].set_ylabel('θ [°]')
+    ax[1].plot(t, 1000 * x, label='x'); ax[1].plot(t, 1000 * xr, '--', label='x ref'); ax[1].set_ylabel('x [mm]'); ax[1].legend()
+    ax[2].plot(t, a); ax[2].set_ylabel('a [m/s²]')
+    ax[3].step(t, est, where='post'); ax[3].set_yticks(range(7), ['INACTIVO', 'HOMING', 'LISTO', 'BALANCE', 'FALLA', 'SUBIR', 'IDENT'])
+    ax[3].set_xlabel('t [s]')
+    for a_ in ax: a_.grid(True)
+    i = np.flatnonzero(est == 3)
+    if len(i) > 10:   # primer tramo de BALANCE: la simulación lineal sale del mismo estado y sigue la misma x ref
+        i0 = i[0]; fuera = np.flatnonzero(est[i0:] != 3); i1 = i0 + fuera[0] if len(fuera) else len(est)
+        tu = np.arange(t[i0], t[i1 - 1], 0.01)
+        sim = ct.forced_response(ct.ss(Acl, B * K[0, 0], np.eye(4), 0), tu - tu[0], np.interp(tu, t[i0:i1], xr[i0:i1]),
+                                 [x[i0], v[i0], th[i0], w[i0]])
+        fig, ax = plt.subplots(2, 1, sharex=True, num='Real contra simulación (BALANCE)', figsize=(10, 6))
+        ax[0].plot(t[i0:i1], 1000 * x[i0:i1], label='real'); ax[0].plot(tu, 1000 * sim.states[0], label='simulación'); ax[0].set_ylabel('x [mm]')
+        ax[1].plot(t[i0:i1], np.rad2deg(th[i0:i1]), label='real'); ax[1].plot(tu, np.rad2deg(sim.states[2]), label='simulación'); ax[1].set_ylabel('θ [°]')
+        ax[1].set_xlabel('t [s]'); ax[0].legend()
+        ax[0].set_title('Modelo lineal sin fricción ni feedforward: la diferencia es lo que el modelo no captura')
+        for a_ in ax: a_.grid(True)
+plt.show()
+`;
+  else c=`%% Péndulo invertido: exportado del dashboard el ${fecha}
+% Modelo identificado, LQR, lugar de las raíces y la corrida grabada contra la simulación.
+% Requiere Control System Toolbox (R2019a o más nuevo).
+% Modelo (theta = 0 arriba, a = aceleración del carro): theta'' = alpha*sin(theta) - beta*cos(theta)*a - gamma*theta'
+alpha = ${n(m.al)}; beta = ${n(m.be)}; gamma = ${n(m.ga)};
+Ts = 0.002;                          % periodo del control en la Creality (500 Hz)
+K = [${Ks}];   % a = -K*[x; v; theta; omega]: lo que corre en la placa
+Q = diag([2000 50 300 3]); R = 1;    % pesos del LQR que usa el dashboard
+archivo = '${csvN}';                 % corrida grabada ('' si no hay)
+
+A = [0 1 0 0; 0 0 0 0; 0 0 0 1; 0 0 alpha -gamma];
+B = [0; 1; 0; -beta];
+planta = ss(A, B, eye(4), 0);
+disp('theta(s)/a(s) ='); zpk(minreal(ss(A, B, [0 0 1 0], 0)))
+disp('Polos en lazo abierto (uno positivo: inestable):'); disp(eig(A).')
+Acl = A - B*K;
+disp('Polos en lazo cerrado:'); disp(eig(Acl).')
+Kc = lqr(A, B, Q, R)
+Gd = c2d(planta, Ts, 'zoh');
+Kd = dlqr(Gd.A, Gd.B, Q, R)
+
+% Lugar de las raíces del lazo cortado a la entrada de la planta: L(s) = K (sI - A)^-1 B.
+% Muestra a dónde van los polos si todas las ganancias se multiplican por k; k = 1 es el diseño actual (*).
+L = ss(A, B, K, 0);
+figure('Name', 'Lugar de las raíces'); rlocus(L); hold on
+p = eig(Acl); plot(real(p), imag(p), 'r*', 'MarkerSize', 12); legend('L(s)', 'k = 1 (actual)')
+title('Lugar de las raíces de L(s) = K(sI - A)^{-1}B')
+figure('Name', 'Bode del lazo L(s)'); margin(L)   % planta inestable: el margen de ganancia es cuánto pueden BAJAR las ganancias
+
+t = (0:0.005:3)';
+ye = initial(ss(Acl, B, eye(4), 0), [0; 0; deg2rad(5); 0], t);
+ys = lsim(ss(Acl, B*K(1), eye(4), 0), 0.04*ones(size(t)), t);
+figure('Name', 'Respuestas simuladas')
+subplot(2,2,1); plot(t, 1000*ye(:,1)); title('empujón: \\theta_0 = 5°'); ylabel('x [mm]'); grid on
+subplot(2,2,3); plot(t, rad2deg(ye(:,3))); ylabel('\\theta [°]'); xlabel('t [s]'); grid on
+subplot(2,2,2); plot(t, 1000*ys(:,1)); title('escalón de 4 cm en la referencia'); ylabel('x [mm]'); grid on
+subplot(2,2,4); plot(t, rad2deg(ys(:,3))); ylabel('\\theta [°]'); xlabel('t [s]'); grid on
+
+if ~isempty(archivo)
+  M = readmatrix(archivo);
+  t = (M(:,1) - M(1,1))/1000; x = M(:,2); v = M(:,3); th = M(:,4); w = M(:,5); a = M(:,6); xr = M(:,7); est = M(:,8);
+  figure('Name', 'Corrida grabada')
+  subplot(4,1,1); plot(t, rad2deg(th)); ylabel('\\theta [°]'); grid on
+  subplot(4,1,2); plot(t, 1000*x, t, 1000*xr, '--'); ylabel('x [mm]'); legend('x', 'x ref'); grid on
+  subplot(4,1,3); plot(t, a); ylabel('a [m/s^2]'); grid on
+  subplot(4,1,4); stairs(t, est); yticks(0:6); yticklabels({'INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'}); xlabel('t [s]'); grid on
+  i = find(est == 3);
+  if numel(i) > 10   % primer tramo de BALANCE: la simulación lineal sale del mismo estado y sigue la misma x ref
+    i0 = i(1); k = find(est(i0:end) ~= 3, 1);
+    if isempty(k), i1 = numel(est); else, i1 = i0 + k - 2; end
+    tu = (t(i0):0.01:t(i1))';
+    ym = lsim(ss(Acl, B*K(1), eye(4), 0), interp1(t(i0:i1), xr(i0:i1), tu), tu - tu(1), [x(i0); v(i0); th(i0); w(i0)]);
+    figure('Name', 'Real contra simulación (BALANCE)')
+    subplot(2,1,1); plot(t(i0:i1), 1000*x(i0:i1), tu, 1000*ym(:,1)); ylabel('x [mm]'); legend('real', 'simulación'); grid on
+    title('Modelo lineal sin fricción ni feedforward: la diferencia es lo que el modelo no captura')
+    subplot(2,1,2); plot(t(i0:i1), rad2deg(th(i0:i1)), tu, rad2deg(ym(:,3))); ylabel('\\theta [°]'); xlabel('t [s]'); grid on
+  end
+end
+`;
+  if(csvN)bajar(csvN,CAB+'\n'+r.join('\n'));
+  bajar(base+'.'+tipo,c);
+  log('# exportado '+base+'.'+tipo+(csvN?' + '+csvN+' ('+r.length+' muestras)':' (sin corrida grabada)'));
 }
 // ---------- Calibración de la varilla ----------
 let calRows=null,calRaw=[],calRes=null,curP=null;const espera=[];
@@ -414,6 +607,7 @@ function verDatos(){   // para copiar y pegar desde el celular (en http no hay p
 }
 function aplicar(g){
   if(!calRes)return;const p=g?'*':'';
+  if(g)try{localStorage.setItem('ga',calRes.id.ga)}catch(e){}
   tx(p+'k'+calRes.K.map(k=>k.toFixed(4)).join(','));
   tx(p+'P'+calRes.P.map(v=>+v.toFixed(4)).join(','));
 }
