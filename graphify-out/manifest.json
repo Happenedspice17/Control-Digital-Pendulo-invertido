@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "esp32/README.md": {
-    "mtime": 1796003664.3859427,
-    "seen": 1796003675.7964687,
-    "ast_hash": "316fc5f6bf8d10577a0f3a95d2714ea7",
+    "mtime": 1796005028.420242,
+    "seen": 1796005043.4785159,
+    "ast_hash": "973b33638d2e6f8ac6332aad04f3f4f4",
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1796004640.5850537,
-    "seen": 1796004660.9128957,
-    "ast_hash": "9a96e1701f88e3ce2ccf976240dba791",
+    "mtime": 1796005028.4195685,
+    "seen": 1796005043.4785175,
+    "ast_hash": "e5ffce17944ead0a07f8c0c27152d927",
     "semantic_hash": ""
   },
   "firmware/README.md": {

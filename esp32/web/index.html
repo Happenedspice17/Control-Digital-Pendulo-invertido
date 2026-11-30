@@ -7,6 +7,7 @@
 <style>
 :root{--bg:#0f1115;--card:#181b22;--txt:#e6e8ee;--sub:#8b90a0;--line:#2a2e38;--acc:#4ea1ff;--ok:#3ecf8e;--warn:#f5b041;--bad:#ff5d5d;--th:#4ea1ff;--x:#3ecf8e;--xr:#8b90a0;--a:#f5b041}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
 h1{font-size:17px;margin:0}
@@ -34,6 +35,16 @@ input[type=range]{width:100%}
 .row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
 #log{height:110px;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;color:var(--sub);white-space:pre-wrap}
 small{color:var(--sub)}
+#qtit{font-size:15px}#qtxt{display:block;margin-top:4px;color:var(--txt)}
+.bar{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:6px;font-size:12px;margin:3px 0}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.trk{position:relative;height:10px;background:#232733;border-radius:5px}.trk::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--sub)}
+.fil{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+#cfase{height:200px}
+details{border-top:1px solid var(--line);padding:8px 0}details:first-of-type{border-top:none}
+summary{cursor:pointer;font-weight:600}details p,details li{color:#c9ccd6;font-size:14px}
+.eq{font:14px ui-monospace,Menlo,monospace;background:#232733;border-radius:8px;padding:8px;overflow-x:auto;white-space:nowrap;color:var(--txt)}
+svg text{font:12px system-ui;fill:var(--txt)}
 @media(max-width:480px){.stats b{font-size:17px}}
 </style>
 </head>
@@ -50,6 +61,11 @@ small{color:var(--sub)}
   </section>
 
   <section class="card">
+    <div class="lbl"><span>Qué está pasando</span></div>
+    <b id="qtit">Sin datos</b><small id="qtxt">Conecta la Creality para empezar.</small>
+  </section>
+
+  <section class="card">
     <div class="lbl"><span style="color:var(--th)">θ [°]</span><small id="hz">0 Hz</small></div>
     <canvas id="cth"></canvas>
     <div class="lbl"><span><span style="color:var(--x)">x</span> / <span style="color:var(--xr)">x ref</span> [mm]</span></div>
@@ -58,14 +74,26 @@ small{color:var(--sub)}
     <canvas id="ca"></canvas>
   </section>
 
+  <section class="card">
+    <div class="lbl"><span>Ley de control en vivo  a = −(K₁·x + K₂·v + K₃·θ + K₄·ω)</span></div>
+    <div id="ley"></div>
+    <small>Cada barra es la aceleración del carro [m/s²] que pide esa medición. El control suma las cuatro (más una pequeña compensación de fricción) 500 veces por segundo. Lo que más pesa casi siempre es θ y ω: el carro corre para meterse debajo del péndulo.</small>
+  </section>
+
+  <section class="card">
+    <div class="lbl"><span>Plano de fase: θ contra ω (últimos 5 s)</span><small id="vE"></small></div>
+    <canvas id="cfase"></canvas>
+    <small>Arriba (θ = 0°) está al centro; colgando está en las orillas (±180°). En el swing-up la curva es una espiral que crece hasta llegar al centro; balanceando es un puntito que tiembla en el centro. La energía es 0 % colgando quieto y 100 % justo lo necesario para llegar arriba.</small>
+  </section>
+
   <section class="card btns">
-    <button id="stop" onclick="tx('d')">DESHABILITAR</button>
-    <button onclick="tx('h')">Homing</button>
-    <button onclick="tx('z')">x = 0 aquí</button>
-    <button onclick="tx('e')">Habilitar / Subir</button>
-    <button onclick="tx('c')">Calibrar θ</button>
-    <button id="bw" onclick="onda()">Onda □</button>
-    <button onclick="tx('i')">Info</button>
+    <button id="stop" onclick="tx('d')" title="Apaga el motor al instante (el carro queda libre)">DESHABILITAR</button>
+    <button onclick="tx('h')" title="Lleva el carro al final de carrera izquierdo y luego al centro: así sabe dónde está x = 0">Homing</button>
+    <button onclick="tx('z')" title="Toma la posición actual del carro como x = 0, sin homing">x = 0 aquí</button>
+    <button onclick="tx('e')" title="Enciende el motor. Si el péndulo cuelga y el carro está al centro, lo sube solo (swing-up); si lo sostienes arriba, lo atrapa">Habilitar / Subir</button>
+    <button onclick="tx('c')" title="Con el péndulo colgando quieto: esa posición es θ = 180°">Calibrar θ</button>
+    <button id="bw" onclick="onda()" title="Mientras balancea, mueve la referencia ±4 cm cada 4 s para ver cómo sigue al carro">Onda □</button>
+    <button onclick="tx('i')" title="Pide a la Creality su estado, ganancias y parámetros">Info</button>
   </section>
 
   <section class="card">
@@ -97,12 +125,61 @@ small{color:var(--sub)}
     <small id="nrec">0 muestras</small>
   </section>
 
+  <section class="card">
+    <div class="lbl"><span>¿Cómo funciona?</span></div>
+    <details><summary>El sistema</summary>
+      <svg viewBox="0 0 640 170" width="100%" role="img" aria-label="Diagrama del sistema">
+        <defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b90a0"/></marker></defs>
+        <g fill="none" stroke="#2a2e38" stroke-width="1.5">
+          <rect x="4" y="55" width="120" height="56" rx="8" fill="#232733"/><rect x="190" y="40" width="160" height="86" rx="8" fill="#232733"/>
+          <rect x="420" y="8" width="214" height="44" rx="8" fill="#232733"/><rect x="420" y="62" width="214" height="44" rx="8" fill="#232733"/><rect x="420" y="116" width="214" height="44" rx="8" fill="#232733"/>
+        </g>
+        <g stroke="#8b90a0" stroke-width="1.5" fill="none" marker-end="url(#fl)">
+          <path d="M124 76H188"/><path d="M190 92H126"/><path d="M350 60L418 30"/><path d="M418 84H352"/><path d="M418 138L352 112"/>
+        </g>
+        <text x="64" y="80" text-anchor="middle">Dashboard</text><text x="64" y="97" text-anchor="middle" style="fill:#8b90a0">PC o ESP32</text>
+        <text x="270" y="68" text-anchor="middle">Creality 4.2.2</text><text x="270" y="86" text-anchor="middle" style="fill:#8b90a0">STM32, control</text><text x="270" y="102" text-anchor="middle" style="fill:#8b90a0">500 veces/s</text>
+        <text x="156" y="70" text-anchor="middle" style="fill:#8b90a0">órdenes</text><text x="156" y="108" text-anchor="middle" style="fill:#8b90a0">datos</text>
+        <text x="527" y="35" text-anchor="middle">Driver + motor a pasos → carro</text>
+        <text x="527" y="89" text-anchor="middle">Encoder θ (2400 cuentas/vuelta)</text>
+        <text x="527" y="143" text-anchor="middle">Encoder x (polea, 60 000/m)</text>
+      </svg>
+      <p>Todo el control corre en la Creality; el dashboard solo manda órdenes y grafica. Si se desconecta, el péndulo sigue balanceando. El encoder del péndulo mide el ángulo θ; el del carro mide x (y vigila que el motor no pierda pasos).</p>
+    </details>
+    <details><summary>El modelo físico</summary>
+      <p class="eq">θ̈ = α·sin θ − β·cos θ·a − γ·θ̇ − c·sign(θ̇)</p>
+      <p>θ = 0 es arriba. <b>α</b> es qué tan rápido se cae solo (gravedad entre largo equivalente), <b>β</b> qué tanto lo empuja acelerar el carro a, <b>γ</b> y <b>c</b> son la fricción viscosa y la seca del pivote. Para una varilla rígida α/β = g, una buena prueba de que la calibración salió bien.</p>
+      <p>Ahora: α = <b id="mAl">—</b> 1/s², β = <b id="mBe">—</b> 1/m, α/β = <b id="mG">—</b> m/s² (g = 9.81), largo equivalente g/α = <b id="mL">—</b> mm.</p>
+      <p>Más masa en la punta alarga el largo equivalente: α baja y el péndulo cae más despacio, así que es más fácil de balancear.</p>
+    </details>
+    <details><summary>Balance: control LQR</summary>
+      <p>Arriba el péndulo es inestable: si nadie hace nada se cae en menos de un segundo. El LQR elige 4 ganancias K que minimizan a la vez el error de ángulo, el de posición y el esfuerzo del motor, a partir del modelo de arriba. Las de ahora: K = <b id="mK">—</b>.</p>
+      <p>Al calibrar se prueban 36 diseños distintos contra golpes simulados (con el mismo tope de 10 m/s² del motor) y se reporta cuánto golpe aguanta.</p>
+    </details>
+    <details><summary>Swing-up: subirlo con energía</summary>
+      <p class="eq">E = ½·ω² + α·(cos θ − 1)</p>
+      <p>E vale 0 justo arriba y quieto, y −2α colgando quieto. El carro empuja en el sentido que hace crecer E, como quien se columpia, y un resorte virtual (KX, KV) lo mantiene cerca del centro. Cuando el péndulo pasa a menos de 20° de arriba y el carro está cerca del centro, el balance lo atrapa.</p>
+    </details>
+    <details><summary>Calibrar varilla</summary>
+      <p>El carro se mece ±1 cm barriendo de 0.5 a 3 Hz durante 10 s y luego deja oscilar 6 s. Con esos datos se ajustan α, β, γ y c por mínimos cuadrados, se diseña el LQR y se prueban 96 combinaciones del swing-up en simulación (con fricción 0.7×, 1× y 1.5×). «Probar» manda los valores; «Guardar» además los recuerda y los manda cada vez que te conectas.</p>
+    </details>
+    <details><summary>Estados y seguridad</summary>
+      <ul>
+        <li><b>INACTIVO</b>: motor apagado. <b>HOMING</b>: buscando el final de carrera. <b>LISTO</b>: motor encendido, esperando.</li>
+        <li><b>SUBIR</b>: swing-up. <b>BALANCE</b>: equilibrando. <b>IDENT</b>: calibrando la varilla.</li>
+        <li><b>FALLA</b>: se detuvo por seguridad: el motor perdió pasos (encoder x y pasos difieren más de 5 mm), tocó el final de carrera, o el homing no encontró el switch.</li>
+        <li>Si el péndulo pasa de 30° o el carro de ±15 cm, deja de balancear y frena (vuelve a LISTO).</li>
+      </ul>
+    </details>
+  </section>
+
   <section class="card"><div id="log"></div></section>
 </main>
 <script>
 const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'];
 const VENT=10000, N=1200;
-const d={t:[],x:[],xr:[],th:[],a:[]};
+const d={t:[],x:[],xr:[],th:[],a:[],w:[]};
+let ult=null,curK=null,razon='';
 let ws, rec=null, ondaOn=false, cuenta=0, tHz=performance.now();
 const $=id=>document.getElementById(id);
 
@@ -168,9 +245,9 @@ function datos(s){
     if(f.length<8) continue;
     const v=f.map(Number);
     if(v.some(isNaN)) continue;
-    const [t,x,vv,th,,a,xr,st]=v;
+    const [t,x,vv,th,w,a,xr,st]=v;ult={x,v:vv,th,w,a,xr,st};
     if(calRows&&st===6){calRows.push({t,v:vv,th});calRaw.push(l)}
-    d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);
+    d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);d.w.push(w);
     if(d.t.length>N) for(const k in d) d[k].shift();
     if(rec) rec.push(l);
     cuenta++;
@@ -183,7 +260,9 @@ function datos(s){
 function mensaje(s){
   for(const e of espera.slice()) if(e.f(s)){espera.splice(espera.indexOf(e),1);e.ok(s)}
   if(s.startsWith('#P=')) curP=s.slice(3).split(',').map(Number);
+  for(const[k,txt]of RAZON)if(s.includes(k))razon=txt;
   if(s.startsWith('#K=')){
+    curK=s.slice(3).split(',').map(Number);
     s.slice(3).split(',').forEach((k,i)=>{const e=$('k'+i);if(e&&document.activeElement!==e)e.value=parseFloat(k)});
   }
   log(s);
@@ -234,9 +313,54 @@ function dibujar(){
   plot('cth',[['th',css('--th')]],2);
   plot('cx',[['xr',css('--xr'),1],['x',css('--x')]],20);
   plot('ca',[['a',css('--a')]],1);
+  fase();
   const now=performance.now();
+  if(now-tExp>250){tExp=now;explicar()}
   if(now-tHz>1000){$('hz').textContent=Math.round(cuenta*1000/(now-tHz))+' Hz';cuenta=0;tHz=now}
   requestAnimationFrame(dibujar);
+}
+// ---------- Explicaciones en vivo ----------
+let tExp=0;
+const RAZON=[['pasos perdidos','el motor perdió pasos: pidió más aceleración de la que puede dar (golpe muy fuerte o correa floja)'],
+  ['final de carrera','el carro tocó el final de carrera'],['HOMING_MAX','el homing recorrió todo sin encontrar el switch'],
+  ['péndulo caído','el péndulo pasó de 30°: ya no se podía recuperar'],['límite de software','el carro llegó a ±15 cm del centro'],
+  ['se salió del riel','el swing-up se acercó demasiado a la orilla del riel'],['no subió a tiempo','el swing-up no llegó arriba en 20 s'],
+  ['ident: se salió','la calibración movió el carro de más']];
+const QUE={
+  INACTIVO:['Motor apagado','El carro se mueve libre con la mano. Para empezar toca Homing (o «x = 0 aquí» con el carro al centro).'],
+  HOMING:['Buscando el origen','El carro va despacio al final de carrera izquierdo para saber dónde está, y regresa al centro.'],
+  LISTO:['Listo','Motor encendido. Con el péndulo colgando quieto toca «Habilitar / Subir» y lo sube solo; o súbelo con la mano y sostenlo derecho 3 s (a menos de 5°): ahí lo atrapa.'],
+  SUBIR:['Swing-up','El carro va y viene para meterle energía al péndulo, como al columpiarse. Mira la energía en el plano de fase: cuando llega a ~100 % lo atrapa el balance.'],
+  BALANCE:['Balanceando','500 veces por segundo mide θ, ω, x y v y mueve el carro para mantenerlo arriba. Dale un empujoncito y mira las barras de la ley de control.'],
+  FALLA:['Se detuvo por seguridad',''],
+  IDENT:['Calibrando la varilla','El carro se mece ±1 cm con una frecuencia que va subiendo, para medir cómo responde el péndulo. No lo toques.']};
+function explicar(){
+  if(!ult)return;const n=EST[ult.st]||'',q=QUE[n]||[n,''];
+  $('qtit').textContent=q[0];$('qtit').className='est-'+n;
+  $('qtxt').textContent=n==='FALLA'?(razon?'Causa: '+razon+'. ':'')+'Toca DESHABILITAR y luego Homing.':q[1]+(n==='LISTO'&&razon?' (Lo último: '+razon+'.)':'');
+  if(n==='INACTIVO'||n==='HOMING')razon='';
+  const K=curK||[0,1,2,3].map(i=>parseFloat($('k'+i).value)||0),th=Math.atan2(Math.sin(ult.th),Math.cos(ult.th));
+  const T=[['x − x ref',-K[0]*(ult.x-ult.xr),((ult.x-ult.xr)*1000).toFixed(1)+' mm'],['v',-K[1]*ult.v,ult.v.toFixed(2)+' m/s'],['θ',-K[2]*th,(th*180/Math.PI).toFixed(1)+'°'],['ω',-K[3]*ult.w,ult.w.toFixed(2)+' rad/s']];
+  const act=n==='BALANCE',tot=T.reduce((s,r)=>s+r[1],0);
+  $('ley').innerHTML=[...T,['total',tot,'']].map(([l,v,m])=>{const p=Math.min(50,Math.abs(v)/10*50);
+    return '<div class="bar"><span>'+l+(m?' <small>('+m+')</small>':'')+'</span><div class="trk"><div class="fil" style="'+(v>=0?'left:50%':'right:50%')+';width:'+p+'%;'+(l==='total'?'background:var(--a);':'')+(act?'':'opacity:.35')+'"></div></div><span>'+v.toFixed(2)+'</span></div>'}).join('')
+    +(act?'':'<small>(fuera de BALANCE el control no usa esta ley; las barras son solo lo que pediría)</small>');
+  const P=curP;if(P){$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=(P[0]/P[1]).toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0)}
+  if(K.some(k=>k))$('mK').textContent=K.map(k=>k.toFixed(1)).join(', ');
+}
+function fase(){
+  const c=$('cfase'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  if(c.width!==W*r||c.height!==H*r){c.width=W*r;c.height=H*r}
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const n=d.t.length,i0=Math.max(0,n-250);let wm=3;for(let i=i0;i<n;i++)wm=Math.max(wm,Math.abs(d.w[i]));wm*=1.1;
+  const X=th=>(th+180)/360*W,Y=w=>H/2-w/wm*H/2;
+  g.strokeStyle='#2a2e38';g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),H);g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  g.fillStyle='#8b90a0';g.font='11px system-ui';g.fillText('arriba',X(0)+4,12);g.fillText('colgando',4,12);g.fillText('θ →',W-26,H/2-4);g.fillText('ω '+wm.toFixed(1),X(0)+4,H-4);
+  g.strokeStyle=css('--th');g.lineWidth=1.5;g.beginPath();
+  for(let i=i0;i<n;i++){const px=X(d.th[i]),py=Y(d.w[i]);(i===i0||Math.abs(d.th[i]-d.th[i-1])>180)?g.moveTo(px,py):g.lineTo(px,py)}
+  g.stroke();
+  if(n){g.fillStyle=css('--a');g.beginPath();g.arc(X(d.th[n-1]),Y(d.w[n-1]),4,0,7);g.fill()}
+  if(ult){const al=curP?curP[0]:84.5,E=(0.5*ult.w*ult.w+al*(Math.cos(ult.th)-1)+2*al)/(2*al);$('vE').textContent='energía '+Math.round(E*100)+' %'}
 }
 // ---------- Calibración de la varilla ----------
 let calRows=null,calRaw=[],calRes=null,curP=null;const espera=[];
@@ -262,7 +386,7 @@ async function calibrar(){
     if(!fin.includes('fin'))throw new Error(fin.replace('# ',''));
     const datos=calRows;calRows=null;window._ult=calRaw;
     paso('Identificando…');await dormir(30);
-    calRes=await calcular(datos,p=>paso('Buscando ganancias del swing-up en simulación… '+p+' %'));
+    calRes=await calcular(datos,paso);
     mostrar(calRes);
   }catch(e){paso('Error: '+e.message);calRows=null}
   $('bcal').disabled=false;
@@ -275,6 +399,8 @@ function mostrar(r){
    +'<tr><td>Fricción seca / viscosa</td><td>'+f(r.id.c,2)+' / '+f(r.id.ga,2)+'</td></tr>'
    +'<tr><td>Ajuste R² ('+r.id.n+' muestras)</td><td>'+f(r.id.r2,3)+'</td></tr>'
    +'<tr><td>K LQR</td><td>'+r.K.map(k=>f(k,1)).join(', ')+'</td></tr>'
+   +'<tr title="Golpe simulado: el péndulo arriba recibe de pronto esta velocidad angular">'
+   +'<td>Aguanta golpes (simulado)</td><td>hasta ω '+f(r.gol.g,1)+' rad/s'+(r.gol.g>r.gol.g0+0.01?' (fórmula fija: '+f(r.gol.g0,1)+')':'')+'</td></tr>'
    +'<tr><td>FC_A / SU_E0</td><td>'+f(P[2],2)+' / '+f(P[3],1)+'</td></tr>'
    +'<tr><td>Swing-up AMAX, KX, KV, CAP</td><td>'+[P[5],P[6],P[7],P[8]].join(', ')+'</td></tr>'
    +'<tr><td>Swing-up simulado</td><td>'+(S.ok?'atrapa en '+S.n+'/'+S.de+', '+f(S.t,1)+' s, x máx '+f(S.x*1000,0)+' mm':'<span class="aviso">no atrapa</span>')+'</td></tr></table>';
@@ -315,24 +441,61 @@ function identificar(R){
   return{al:p[0],be:p[1],ga:Math.max(p[2],0),c:Math.max(p[3],0),r2:1-se/st,n:F.length};
 }
 // LQR discreto (ZOH a TS), mismo diseño que python/diseno_lqr.py
-function lqr(al,be,ga){
+function lqr(al,be,ga,Q=CAL.Q,R=CAL.R){
   const T=CAL.TS,A=[[0,1,0,0],[0,0,0,0],[0,0,0,1],[0,0,al,-ga]],B=[0,1,0,-be];
   const mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0))),mv=(X,y)=>X.map(r=>r.reduce((s,v,k)=>s+v*y[k],0));
   const I=[0,1,2,3].map(i=>[0,1,2,3].map(j=>+(i===j)));let Ad=I.map(r=>[...r]),tm=I.map(r=>[...r]),tb=B.map(x=>x*T),Bd=[...tb];
   for(let k=1;k<25;k++){tm=mm(tm,A).map(r=>r.map(x=>x*T/k));Ad=Ad.map((r,i)=>r.map((x,j)=>x+tm[i][j]));tb=mv(A,tb).map(x=>x*T/(k+1));Bd=Bd.map((x,i)=>x+tb[i])}
-  const At=Ad[0].map((_,j)=>Ad.map(r=>r[j]));let P=I.map((r,i)=>r.map(x=>x*CAL.Q[i])),K=[0,0,0,0];
+  const At=Ad[0].map((_,j)=>Ad.map(r=>r[j]));let P=I.map((r,i)=>r.map(x=>x*Q[i])),K=[0,0,0,0];
   for(let it=0;it<20000;it++){
-    const PA=mm(P,Ad),PB=mv(P,Bd),s=CAL.R+Bd.reduce((q,x,i)=>q+x*PB[i],0),BPA=[0,1,2,3].map(j=>Bd.reduce((q,x,i)=>q+x*PA[i][j],0));
+    const PA=mm(P,Ad),PB=mv(P,Bd),s=R+Bd.reduce((q,x,i)=>q+x*PB[i],0),BPA=[0,1,2,3].map(j=>Bd.reduce((q,x,i)=>q+x*PA[i][j],0));
     if(BPA.some(isNaN))break;K=BPA.map(x=>x/s);const APA=mm(At,PA);let d=0;
-    const Pn=APA.map((r,i)=>r.map((x,j)=>x+(i===j?CAL.Q[i]:0)-BPA[i]*BPA[j]/s));
+    const Pn=APA.map((r,i)=>r.map((x,j)=>x+(i===j?Q[i]:0)-BPA[i]*BPA[j]/s));
     for(let i=0;i<4;i++)for(let j=0;j<4;j++)d=Math.max(d,Math.abs(Pn[i][j]-P[i][j])/(Math.abs(P[i][j])+1));
     if(Pn.some(r=>r.some(isNaN)))break;P=Pn;if(d<1e-7)break;   // con float la iteración se degrada si se sigue después de converger
   }
   return K;
 }
+// Un paso de 2 ms de la planta (RK4 en 4 subpasos); u = aceleración real del carro
+function planta(pl,s,u,T){
+  const f=s=>[s[1],u,s[3],pl.al*Math.sin(s[2])-pl.be*Math.cos(s[2])*u-pl.ga*s[3]-pl.c*Math.tanh(s[3]/0.05)],H=T/4;
+  for(let j=0;j<4;j++){const k1=f(s),k2=f(s.map((x,i)=>x+H/2*k1[i])),k3=f(s.map((x,i)=>x+H/2*k2[i])),k4=f(s.map((x,i)=>x+H*k3[i]));s=s.map((x,i)=>x+H/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+  return s;
+}
+// Ley de balance del firmware (sin feedforward); el mismo tope de aceleración (A_MAX 10) que la Creality
+function balance(K,fca,x,v,th,w,iX){let a=-(K[0]*x+K[1]*v+K[2]*th+K[3]*w)-K[2]*0.3*iX;if(Math.abs(w)>0.1)a-=w>0?fca:-fca;return Math.max(-10,Math.min(10,a))}
+// Golpe: el péndulo arriba y quieto recibe de pronto ω0. ¿Se recupera sin pasar de 30° ni salirse del riel?
+function simGolpe(pl,K,fca,w0){
+  const T=CAL.TS,q=2*Math.PI/2400,lp=T/(T+0.004);let s=[0,0,0,w0],v=0,w=w0,iX=0;const h=[];
+  for(let i=0;i<6;i++)h.push(Math.round(w0*T*(i-5)/q));
+  for(let k=0;k<3/T;k++){
+    const c=Math.round(s[2]/q);h.shift();h.push(c);w+=lp*((h[5]-h[0])*q/(5*T)-w);
+    const th=c*q,x=s[0];if(Math.abs(th)>0.52||Math.abs(x)>0.15)return false;
+    const ex=Math.max(-0.1,Math.min(0.1,x));iX=Math.max(-0.05,Math.min(0.05,iX+ex*T));
+    const vn=Math.max(-0.6,Math.min(0.6,v+balance(K,fca,ex,v,th,w,iX)*T)),u=(vn-s[1])/T;v=vn;s=planta(pl,s,u,T);s[1]=v;
+  }
+  return Math.abs(s[2])<0.1;
+}
+function aguante(pl,K,fca){   // ω del golpe más fuerte que aguanta [rad/s], por bisección
+  if(!simGolpe(pl,K,fca,0.3))return 0;let lo=0.3,hi=8;
+  for(let i=0;i<9;i++){const m=(lo+hi)/2;if(simGolpe(pl,K,fca,m))lo=m;else hi=m}
+  return lo;
+}
+// Prueba 36 pesos del LQR contra golpes; se queda con el diseño de fábrica salvo que otro aguante claramente más
+async function ganancias(id,fca,prog){
+  const L=[];let i=0;
+  for(const R of[0.5,1,2,4])for(const qt of[150,300,600])for(const qx of[1000,2000,4000]){
+    const Q=[qx,CAL.Q[1],qt,CAL.Q[3]],K=lqr(id.al,id.be,id.ga,Q,R);
+    if(K.every(isFinite)&&K.some(k=>k))L.push({K,g:aguante(id,K,fca),base:R===CAL.R&&qx===CAL.Q[0]&&qt===CAL.Q[2]});
+    if(++i%4===0){prog&&prog(Math.round(100*i/36));await new Promise(r=>setTimeout(r,0))}
+  }
+  const best=Math.max(...L.map(o=>o.g)),base=L.find(o=>o.base),cand=L.filter(o=>o.g>=best-0.25);
+  const el=base&&cand.includes(base)?base:cand.sort((a,b)=>Math.abs(a.K[3])-Math.abs(b.K[3]))[0];   // a igual aguante, menos ganancia en ω = menos vibración
+  return{K:el.K,g:el.g,g0:base?base.g:NaN};
+}
 // Simula el firmware: swing-up (estado SUBIR) y 2 s de balance tras atrapar
 function simSU(pl,su,K,al_c,fca){
-  const T=CAL.TS,q=2*Math.PI/2400,lp=T/(T+0.004),f=(s,u)=>[s[1],u,s[3],pl.al*Math.sin(s[2])-pl.be*Math.cos(s[2])*u-pl.ga*s[3]-pl.c*Math.tanh(s[3]/0.05)];
+  const T=CAL.TS,q=2*Math.PI/2400,lp=T/(T+0.004);
   let s=[0,0,Math.PI-0.002,0],v=0,w=0,sg=1,iX=0,tc=-1,xm=0;const h=[];for(let i=0;i<6;i++)h.push(Math.round(s[2]/q));
   for(let k=0;k<22/T;k++){
     const c=Math.round(s[2]/q);h.shift();h.push(c);w+=lp*((h[5]-h[0])*q/(5*T)-w);
@@ -346,11 +509,10 @@ function simSU(pl,su,K,al_c,fca){
     }else{
       if(Math.abs(th)>0.52||Math.abs(x)>0.15)return{ok:false,x:xm};if(t-tc>2)return{ok:true,t:tc,x:xm};
       const ex=Math.max(-0.1,Math.min(0.1,x));iX=Math.max(-0.05,Math.min(0.05,iX+ex*T));
-      a=-(K[0]*ex+K[1]*v+K[2]*th+K[3]*w)-K[2]*0.3*iX;if(Math.abs(w)>0.1)a-=w>0?fca:-fca;
+      a=balance(K,fca,ex,v,th,w,iX);
     }
     a=Math.max(-10,Math.min(10,a));const vn=Math.max(-0.6,Math.min(0.6,v+a*T)),u=(vn-s[1])/T;v=vn;
-    const H=T/4;for(let j=0;j<4;j++){const k1=f(s,u),k2=f(s.map((x,i)=>x+H/2*k1[i]),u),k3=f(s.map((x,i)=>x+H/2*k2[i]),u),k4=f(s.map((x,i)=>x+H*k3[i]),u);s=s.map((x,i)=>x+H/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
-    s[1]=v;
+    s=planta(pl,s,u,T);s[1]=v;
   }
   return{ok:false,x:xm};
 }
@@ -360,7 +522,8 @@ async function calcular(R,prog){
   const d0=rep(R.slice(0,30)),d1=rep(R.slice(-100));
   if(Math.max(d0,d1)>5)throw new Error('en reposo θ marcó '+d0.toFixed(0)+'° y '+d1.toFixed(0)+'° fuera de la vertical (debe ser ~0°). Revisa que la varilla no gire dentro del cubo y que el acople del encoder esté apretado; luego repite.');
   const id=identificar(R);if(!id)throw new Error('pocos datos de la varilla');
-  const K=lqr(id.al,id.be,id.ga),fca=Math.min(2,CAL.FC_REF*(id.c/id.be)/(CAL.C_REF/CAL.B_REF)),E0=Math.min(60,CAL.E0_REF*id.c/CAL.C_REF);
+  const fca=Math.min(2,CAL.FC_REF*(id.c/id.be)/(CAL.C_REF/CAL.B_REF)),E0=Math.min(60,CAL.E0_REF*id.c/CAL.C_REF);
+  const gol=await ganancias(id,fca,p=>prog&&prog('Probando 36 ganancias de balance contra golpes… '+p+' %')),K=gol.K;
   const esc=[0.7,1,1.5].map(k=>({...id,c:id.c*k})),G=[];
   for(const AMAX of[3,4,5,6])for(const KX of[10,20,30,40])for(const KV of[2,4,6])for(const CAP of[0.08,0.12])G.push({KE:3,AMAX,KX,KV,CAP,E0});
   let mejor=null,i=0;
@@ -368,10 +531,10 @@ async function calcular(R,prog){
     const r=esc.map(pl=>simSU(pl,su,K,id.al,fca)),n=r.filter(x=>x.ok).length;
     const sc={su,n,de:esc.length,ok:n>0,t:r.filter(x=>x.ok).reduce((s,x)=>s+x.t,0)/Math.max(n,1),x:Math.max(...r.map(x=>x.x))};
     if(!mejor||sc.n>mejor.n||(sc.n===mejor.n&&sc.x<mejor.x))mejor=sc;   // más escenarios y luego más margen al riel
-    if(++i%8===0){prog&&prog(Math.round(100*i/G.length));await new Promise(r=>setTimeout(r,0))}
+    if(++i%8===0){prog&&prog('Buscando ganancias del swing-up en simulación… '+Math.round(100*i/G.length)+' %');await new Promise(r=>setTimeout(r,0))}
   }
   const su=mejor.ok?mejor.su:{KE:3,AMAX:4,KX:20,KV:4,CAP:0.12,E0,...(typeof curP!=='undefined'&&curP?{KE:curP[4],AMAX:curP[5],KX:curP[6],KV:curP[7],CAP:curP[8]}:{})};
-  return{id,K,su:mejor,P:[id.al,id.be,fca,E0,su.KE,su.AMAX,su.KX,su.KV,su.CAP]};
+  return{id,K,gol,su:mejor,P:[id.al,id.be,fca,E0,su.KE,su.AMAX,su.KX,su.KV,su.CAP]};
 }
 /*</calib>*/
 USB?usbInicio():conectar();dibujar();
