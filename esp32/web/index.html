@@ -74,7 +74,8 @@ small{color:var(--sub)}
     <div class="row"><button id="bcal" onclick="calibrar()">Calibrar</button><button onclick="if(confirm('¿Borrar la calibración y volver a los valores de fábrica?'))tx('!borrar')">De fábrica</button></div>
     <small id="calpaso"></small>
     <div id="calres"></div>
-    <div class="row" id="calbtn" hidden><button onclick="aplicar(false)">Probar</button><button onclick="aplicar(true)">Guardar</button></div>
+    <div class="row" id="calbtn" hidden><button onclick="aplicar(false)">Probar</button><button onclick="aplicar(true)">Guardar</button><button onclick="verDatos()">Ver datos</button></div>
+    <textarea id="caltxt" readonly hidden style="width:100%;height:160px;margin-top:8px;background:#232733;color:var(--txt);border:1px solid var(--line);border-radius:8px;font:11px ui-monospace,monospace"></textarea>
   </section>
 
   <section class="card">
@@ -236,6 +237,9 @@ function mostrar(r){
   if(!S.ok)h+='<p class="aviso">Ninguna ganancia de swing-up atrapa en simulación: se conservan las actuales. Balancea subiéndola a mano.</p>';
   $('calres').innerHTML=h;$('calbtn').hidden=false;
   paso('Listo. «Probar» la aplica hasta reiniciar; «Guardar» la deja en el ESP32.');
+}
+function verDatos(){   // para copiar y pegar desde el celular (en http no hay portapapeles)
+  const T=$('caltxt');T.hidden=false;T.value='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm\n'+(window._ult||[]).join('\n');T.focus();T.select();
 }
 function aplicar(g){
   if(!calRes)return;const p=g?'*':'';
