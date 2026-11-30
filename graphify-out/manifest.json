@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "esp32/src/main.cpp": {
-    "mtime": 1795936411.0803044,
-    "seen": 1795989764.586421,
-    "ast_hash": "c3ba39324ca67b5d5990bd3d17e1ef72",
+    "mtime": 1795999291.3064566,
+    "seen": 1795999518.551038,
+    "ast_hash": "99518c3238f382ff023cb3eda42991f6",
     "semantic_hash": ""
   },
   "esp32/web/generar.py": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1795994014.859342,
-    "seen": 1795994108.3693237,
-    "ast_hash": "2168ae9abf422f86f9c744193f1f90ee",
+    "mtime": 1795999270.4004328,
+    "seen": 1795999518.5510423,
+    "ast_hash": "499ba317e62d6a0268f6733dde75a0ac",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1795994014.8581784,
-    "seen": 1795994108.369327,
-    "ast_hash": "02c9fd0139f64413cf07832dda5e8616",
+    "mtime": 1795999270.3996453,
+    "seen": 1795999518.551045,
+    "ast_hash": "9becba01419256d53ad43e3bb2e055f5",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "esp32/README.md": {
-    "mtime": 1795988218.5982685,
-    "seen": 1795989764.586473,
-    "ast_hash": "65db884d3ed301afb9d893fde27c7ea5",
+    "mtime": 1795999517.9192653,
+    "seen": 1795999518.551078,
+    "ast_hash": "9515438d1ad8af68b2cf316d7b1097a1",
     "semantic_hash": ""
   },
   "esp32/web/index.html": {
-    "mtime": 1795988218.5982685,
-    "seen": 1795989764.586474,
-    "ast_hash": "96eccf772a336f79c77b053e693a4f11",
+    "mtime": 1795999436.2800071,
+    "seen": 1795999518.5510788,
+    "ast_hash": "62ea0f55e92a23ec50a909ab423f9421",
     "semantic_hash": ""
   },
   "firmware/README.md": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "data/README.md": {
-    "mtime": 1795988218.5702686,
-    "seen": 1795989764.5864644,
-    "ast_hash": "8d236d6d9caa77345e17e75c45c989c2",
+    "mtime": 1795998574.1782918,
+    "seen": 1795999518.5510714,
+    "ast_hash": "6d9120e6ed0f765073e3f76637bf54e8",
     "semantic_hash": ""
   },
   "matlab/cdif.m": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "python/modelo_ml.md": {
-    "mtime": 1795997068.0310957,
-    "seen": 1795997069.0490522,
-    "ast_hash": "429314e644a9f6b3d650ae8b36e1087d",
+    "mtime": 1795998496.9079783,
+    "seen": 1795999518.551081,
+    "ast_hash": "67b3942fa840793bd2fb75bbc6941bd0",
     "semantic_hash": ""
   }
 }

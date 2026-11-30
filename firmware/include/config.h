@@ -83,6 +83,14 @@
 #define SU_XMAX       0.14f      // m: si se pasa, aborta (riel ±0.194, frena en 12 mm)
 #define SU_T_MS       20000      // ms sin subir -> aborta
 
+// ---- Identificación de la varilla (comando y, botón Calibrar del dashboard) ----
+#define ID_AMP        0.02f      // m, amplitud del vaivén
+#define ID_F0         0.5f       // Hz, barrido de ID_F0 a ID_F1 (pasa por la frecuencia natural colgando)
+#define ID_F1         3.0f
+#define ID_T          10.0f      // s de barrido
+#define ID_T_LIBRE    6.0f       // s de oscilación libre al final (fricción)
+#define ID_XMAX       0.06f      // m, si se pasa aborta
+
 // ---- Homing ----
 #define USAR_HOMING   1
 #define V_HOMING      0.05f      // m/s

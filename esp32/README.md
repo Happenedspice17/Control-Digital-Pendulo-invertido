@@ -19,13 +19,25 @@ No requiere internet ni la red de la escuela; la página está embebida en el ES
 
 - Estado, θ, x, a en grande
 - Gráficas en vivo (10 s): θ, x vs x_ref, a — ~100 muestras/s
-- Botones: **DESHABILITAR**, Homing, x = 0, Habilitar, Calibrar θ, Onda cuadrada, Info
+- Botones: **DESHABILITAR**, Homing, x = 0, Habilitar / Subir (con la varilla colgando hace el swing-up), Calibrar θ, Onda cuadrada, Info
+- **Calibrar varilla** (ver abajo)
 - Slider de referencia (±150 mm)
 - Ganancias K editables en vivo
 - Grabar y descargar CSV (para Python)
 - Log de mensajes de la placa
 
 > El paro de emergencia **físico** sigue siendo obligatorio. El WiFi puede cortarse.
+
+## Calibrar varilla
+
+Al cambiar la varilla o la masa de la punta: dejarla colgando quieta y tocar **Calibrar** (~1 min).
+
+1. El dashboard pone el encoder en cero (`c`), hace homing (`h`) y espera a que la varilla quede quieta.
+2. La Creality mece la varilla ±2 cm con un barrido de 0.5 a 3 Hz durante 10 s y la deja oscilar libre 6 s (comando `y`, estado IDENT).
+3. El navegador identifica α, β y la fricción del pivote por mínimos cuadrados (igual que `python/identificar.py`), diseña el LQR (igual que `python/diseno_lqr.py`), escala `FC_A` y `SU_E0` con la fricción medida y busca las ganancias del swing-up simulando el firmware con el modelo identificado (96 combinaciones × 3 fricciones).
+4. Muestra el resultado. **Probar** lo manda a la Creality hasta que se reinicie; **Guardar** además lo guarda en el ESP32, que lo vuelve a mandar cada vez que arrancan. **De fábrica** borra lo guardado y regresa a los valores compilados.
+
+«Descargar CSV» después de calibrar baja los datos de la identificación.
 
 ## Latencia
 
@@ -61,5 +73,6 @@ Para editar la interfaz sin el ESP32: abrir `web/index.html` en el navegador (mo
 
 - Creality → ESP32: líneas CSV `t_ms,x,v,theta,omega,a,x_ref,estado` y mensajes que empiezan con `#`.
 - ESP32 → celular: `T` + lote de líneas CSV cada 40 ms; `M` + mensaje.
-- Celular → ESP32 → Creality: los mismos comandos del puerto USB (`h`, `e`, `d`, `r0.05`, `k-13.8,-11,-49.7,-8`, ...).
+- Celular → ESP32 → Creality: los mismos comandos del puerto USB (`h`, `e`, `d`, `r0.05`, `k-13.8,-11,-49.7,-8`, `P...`, `y`, ...).
+- `*k...` / `*P...`: el ESP32 lo manda y además lo guarda (NVS); lo reenvía al arrancar y cuando la Creality reinicia. `!borrar` borra lo guardado y manda `Pd`.
 - Si el ESP32 no recibe datos por 1 s, envía `t1` para activar la telemetría.

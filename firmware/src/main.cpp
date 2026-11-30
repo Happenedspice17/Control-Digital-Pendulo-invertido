@@ -4,8 +4,8 @@
 
 #define EX_MAX 0.10f
 
-enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA, SUBIR };
-static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR"};
+enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA, SUBIR, IDENT };
+static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR", "IDENT"};
 
 HardwareSerial usb(PIN_RX, PIN_TX);
 HardwareSerial esp(PIN_ESP_RX, PIN_ESP_TX);
@@ -41,6 +41,10 @@ static const float TS = 1.0f / CTL_HZ;
 static Estado est = INACTIVO;
 static bool conCero = false, ondaCuad = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
+// Lo que depende de la varilla: P<valores> los cambia en vivo (la calibración del dashboard los manda)
+enum { P_ALPHA, P_BETA, P_FCA, P_E0, P_KE, P_AMAX, P_KX, P_KV, P_CAP, N_P };
+static const float P_DEF[N_P] = {ALPHA_P, BETA_P, FC_A, SU_E0, SU_KE, SU_AMAX, SU_KX, SU_KV, SU_CAP};
+static float prm[N_P] = {ALPHA_P, BETA_P, FC_A, SU_E0, SU_KE, SU_AMAX, SU_KX, SU_KV, SU_CAP};
 static float iX = 0;   // integral del error de x (PID)
 static uint8_t fHoming = 0;
 static float xHoming = 0, xObj = 0;
@@ -52,7 +56,7 @@ static int32_t encTot = 0;
 static int32_t hist[N_VEL + 1];
 static uint8_t hIdx = 0;
 static float sgSu = 1;
-static uint32_t tSubir = 0, tArmar = 0, nCtl = 0, tRef0 = 0;
+static uint32_t tSubir = 0, tArmar = 0, nCtl = 0, tRef0 = 0, tId = 0;
 
 extern "C" void SystemClock_Config(void) {
   RCC_OscInitTypeDef osc = {};
@@ -194,7 +198,7 @@ void fijarPos(float xm) {
 
 void cambiar(Estado e) {
   if (e == est) return;
-  volver = (e == LISTO && (est == BALANCE || est == SUBIR));
+  volver = (e == LISTO && (est == BALANCE || est == SUBIR || est == IDENT));
   est = e;
   jog = false;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
@@ -292,30 +296,30 @@ void control() {
         float s2 = u2 * (420 - 1680 * u + 2100 * u2 - 840 * u3) / (T * T);
         float s3 = u * (840 - 5040 * u + 8400 * u2 - 4200 * u3) / (T * T * T);
         float s4 = (840 - 10080 * u + 25200 * u2 - 16800 * u3) / (T * T * T * T);
-        xr = xA + d * (s0 - s2 / ALPHA_P); vr = d * (s1 - s3 / ALPHA_P); aff = d * (s2 - s4 / ALPHA_P);
-        thr = BETA_P * d * s2 / ALPHA_P; wr = BETA_P * d * s3 / ALPHA_P;
+        xr = xA + d * (s0 - s2 / prm[P_ALPHA]); vr = d * (s1 - s3 / prm[P_ALPHA]); aff = d * (s2 - s4 / prm[P_ALPHA]);
+        thr = prm[P_BETA] * d * s2 / prm[P_ALPHA]; wr = prm[P_BETA] * d * s3 / prm[P_ALPHA];
       } else {
         xr = xB;
       }
       float ex = constrain(x - xr, -EX_MAX, EX_MAX);
       if (CONTROL_PID) iX = constrain(iX + ex * TS, -PID_IMAX, PID_IMAX);   // PID en cascada = LQR + integral de x
       a = aff - (K[0] * ex + K[1] * (v - vr) + K[2] * (th - thr) + K[3] * (w - wr)) - K[2] * PID_KIX * iX;
-      if (fabsf(w) > FC_WD) a -= w > 0 ? FC_A : -FC_A;   // compensa la fricción seca del pivote (quita el ciclo límite)
+      if (fabsf(w) > FC_WD) a -= w > 0 ? prm[P_FCA] : -prm[P_FCA];   // compensa la fricción seca del pivote (quita el ciclo límite)
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       break;
     }
 
     case SUBIR: {   // swing-up por energía (python/swingup.py)
-      if (fabsf(th) < SU_ANG && fabsf(x + SU_TV * v) < SU_CAP) { xr = 0; cambiar(BALANCE); break; }
+      if (fabsf(th) < SU_ANG && fabsf(x + SU_TV * v) < prm[P_CAP]) { xr = 0; cambiar(BALANCE); break; }
       if (fabsf(x) > SU_XMAX || millis() - tSubir > SU_T_MS) {
         ser.println(fabsf(x) > SU_XMAX ? "# swing-up: se salió del riel" : "# swing-up: no subió a tiempo");
         cambiar(LISTO);
         break;
       }
-      float E = 0.5f * w * w + ALPHA_P * (cosf(th) - 1) - SU_E0 * fabsf(th) / PI;   // extra solo por la fricción que falta recorrer: 0 arriba
+      float E = 0.5f * w * w + prm[P_ALPHA] * (cosf(th) - 1) - prm[P_E0] * fabsf(th) / PI;   // extra solo por la fricción que falta recorrer: 0 arriba
       if (fabsf(w) > SU_WMIN) sgSu = w * cosf(th) >= 0 ? 1.0f : -1.0f;   // histéresis: con ω≈0 el ruido no cambia el signo
-      a = constrain(SU_KE * E * sgSu, -SU_AMAX, SU_AMAX) - SU_KX * x - SU_KV * v;
+      a = constrain(prm[P_KE] * E * sgSu, -prm[P_AMAX], prm[P_AMAX]) - prm[P_KX] * x - prm[P_KV] * v;
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       if (nCtl % 10 == 0) {   // debug a 50 Hz: s,t_ms,x,v,th_grados,w,E,a
@@ -323,6 +327,21 @@ void control() {
         ser.print(x, 4); ser.print(','); ser.print(v, 3); ser.print(',');
         ser.print(th * 57.3f, 1); ser.print(','); ser.print(w, 2); ser.print(',');
         ser.print(E, 1); ser.print(','); ser.println(a, 1);
+      }
+      break;
+    }
+
+    case IDENT: {   // identificación de la varilla: barrido de frecuencia con ella colgando y luego oscilación libre
+      float t = (millis() - tId) / 1000.0f;
+      if (fabsf(x) > ID_XMAX) { ser.println("# ident: se salió"); cambiar(LISTO); break; }
+      if (t < ID_T) {
+        float f = ID_F0 + (ID_F1 - ID_F0) * t / ID_T, ph = TWO_PI * (ID_F0 * t + (ID_F1 - ID_F0) * t * t / (2 * ID_T));
+        float amp = ID_AMP * (t < 1 ? t : 1);   // rampa de 1 s
+        float vObj = amp * TWO_PI * f * cosf(ph) + 10 * (amp * sinf(ph) - x);
+        v = constrain(vObj, v - A_MAX * TS, v + A_MAX * TS);
+      } else {
+        v = frenar(v);
+        if (t > ID_T + ID_T_LIBRE) { ser.println("# ident: fin"); cambiar(LISTO); }
       }
       break;
     }
@@ -348,6 +367,9 @@ void ayuda() {
   ser.println(F("#  w  onda cuadrada on/off   r<m>  referencia (ej. r0.05)"));
   ser.println(F("#  t  telemetría on/off (t1/t0)  i  info   ?  ayuda"));
   ser.println(F("#  k<k1>,<k2>,<k3>,<k4>  ganancias LQR en vivo"));
+  ser.println(F("#  P<alpha>,<beta>,<fc_a>,<su_e0>,<su_ke>,<su_amax>,<su_kx>,<su_kv>,<su_cap>  parámetros de la varilla"));
+  ser.println(F("#  P  muestra los parámetros   Pd  vuelve a los de fábrica (también K)"));
+  ser.println(F("#  y  identificar la varilla: colgando quieta y al centro (después de h)"));
   ser.println(F("#  m<mm>  mover el carro (ej. m10, m-1), en LISTO"));
   ser.println(F("#  p  pines de los encoders y cuentas de interrupciones"));
   ser.println(F("#  B  modo carga (lo usa Upload)"));
@@ -376,15 +398,34 @@ void infoK() {
   for (int i = 0; i < 4; i++) { ser.print(K[i], 4); ser.print(i < 3 ? ',' : '\n'); }
 }
 
-bool leerK(char *q) {
-  float nk[4];
-  for (int i = 0; i < 4; i++) {
+bool leerN(char *q, float *dst, int n) {
+  for (int i = 0; i < n; i++) {
     char *e;
-    nk[i] = strtof(q, &e);
-    if (e == q || !isfinite(nk[i])) return false;
+    dst[i] = strtof(q, &e);
+    if (e == q || !isfinite(dst[i])) return false;
     q = (*e == ',') ? e + 1 : e;
   }
+  return *q == 0;
+}
+
+bool leerK(char *q) {
+  float nk[4];
+  if (!leerN(q, nk, 4)) return false;
   memcpy(K, nk, sizeof(K));
+  return true;
+}
+
+void infoP() {
+  ser.print("#P=");
+  for (int i = 0; i < N_P; i++) { ser.print(prm[i], 4); ser.print(i < N_P - 1 ? ',' : '\n'); }
+}
+
+bool leerP(char *q) {
+  float np[N_P];
+  if (!leerN(q, np, N_P)) return false;
+  for (int i = 0; i < N_P; i++) if (np[i] < 0) return false;
+  if (np[P_ALPHA] <= 0 || np[P_BETA] <= 0) return false;
+  memcpy(prm, np, sizeof(prm));
   return true;
 }
 
@@ -428,7 +469,20 @@ void comando(char *l, Puerto &p) {
       if (!leerK(l + 1)) ser.println("# formato: k<k1>,<k2>,<k3>,<k4>");
       infoK();
       break;
-    case 'i': info(); break;
+    case 'i': info(); infoP(); break;
+    case 'P':
+      if (est == BALANCE || est == SUBIR || est == IDENT) { ser.println("# P: primero d"); break; }
+      if (l[1] == 'd') { memcpy(prm, P_DEF, sizeof(prm)); memcpy(K, K_LQR, sizeof(K)); infoK(); }
+      else if (l[1] && !leerP(l + 1)) ser.println("# formato: P<alpha>,<beta>,<fc_a>,<su_e0>,<su_ke>,<su_amax>,<su_kx>,<su_kv>,<su_cap>");
+      infoP();
+      break;
+    case 'y':
+      if (!conCero) { ser.println("# primero h"); break; }
+      if (est != LISTO && est != INACTIVO) { ser.println("# ident: primero d"); break; }
+      if (USAR_ENC_X) fijarPos(xEnc());
+      if (fabsf(th) < PI - 0.35f || fabsf(w) > 0.3f || fabsf(x) > 0.01f) { ser.println("# ident: la varilla debe colgar quieta y el carro al centro"); break; }
+      motor(true); v = 0; tId = millis(); ser.println("# ident: inicio"); cambiar(IDENT);
+      break;
     case 'm':
       if (est != LISTO) { ser.println("# primero h (o z y e)"); break; }
       xObj = x + atof(l + 1) / 1000; jog = true; volver = false; break;

@@ -18,7 +18,9 @@ main{padding:12px 16px;display:grid;gap:12px;max-width:900px;margin:auto}
 .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .stats span{font-size:12px;color:var(--sub)}
 #est{font-weight:700;font-size:15px}
-.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR{color:var(--warn)}
+.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR,.est-IDENT{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td{padding:3px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#calpaso{display:block;margin-top:6px}.aviso{color:var(--warn)}
 canvas{width:100%;height:120px;display:block}
 .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:4px 2px}
 .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -60,10 +62,19 @@ small{color:var(--sub)}
     <button id="stop" onclick="tx('d')">DESHABILITAR</button>
     <button onclick="tx('h')">Homing</button>
     <button onclick="tx('z')">x = 0 aquí</button>
-    <button onclick="tx('e')">Habilitar</button>
+    <button onclick="tx('e')">Habilitar / Subir</button>
     <button onclick="tx('c')">Calibrar θ</button>
     <button id="bw" onclick="onda()">Onda □</button>
     <button onclick="tx('i')">Info</button>
+  </section>
+
+  <section class="card">
+    <div class="lbl"><span>Calibrar varilla</span></div>
+    <small>Después de cambiar la varilla o la masa: déjala colgando quieta y toca Calibrar (~1 min). El carro hace homing, la mece ±2 cm y calcula todo.</small>
+    <div class="row"><button id="bcal" onclick="calibrar()">Calibrar</button><button onclick="if(confirm('¿Borrar la calibración y volver a los valores de fábrica?'))tx('!borrar')">De fábrica</button></div>
+    <small id="calpaso"></small>
+    <div id="calres"></div>
+    <div class="row" id="calbtn" hidden><button onclick="aplicar(false)">Probar</button><button onclick="aplicar(true)">Guardar</button></div>
   </section>
 
   <section class="card">
@@ -88,7 +99,7 @@ small{color:var(--sub)}
   <section class="card"><div id="log"></div></section>
 </main>
 <script>
-const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR'];
+const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'];
 const VENT=10000, N=1200;
 const d={t:[],x:[],xr:[],th:[],a:[]};
 let ws, rec=null, ondaOn=false, cuenta=0, tHz=performance.now();
@@ -111,7 +122,8 @@ function datos(s){
     if(f.length<8) continue;
     const v=f.map(Number);
     if(v.some(isNaN)) continue;
-    const [t,x,,th,,a,xr,st]=v;
+    const [t,x,vv,th,,a,xr,st]=v;
+    if(calRows&&st===6){calRows.push({t,v:vv,th});calRaw.push(l)}
     d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);
     if(d.t.length>N) for(const k in d) d[k].shift();
     if(rec) rec.push(l);
@@ -123,6 +135,8 @@ function datos(s){
   if(rec) $('nrec').textContent=rec.length+' muestras';
 }
 function mensaje(s){
+  for(const e of espera.slice()) if(e.f(s)){espera.splice(espera.indexOf(e),1);e.ok(s)}
+  if(s.startsWith('#P=')) curP=s.slice(3).split(',').map(Number);
   if(s.startsWith('#K=')){
     s.slice(3).split(',').forEach((k,i)=>{const e=$('k'+i);if(e&&document.activeElement!==e)e.value=parseFloat(k)});
   }
@@ -178,6 +192,135 @@ function dibujar(){
   if(now-tHz>1000){$('hz').textContent=Math.round(cuenta*1000/(now-tHz))+' Hz';cuenta=0;tHz=now}
   requestAnimationFrame(dibujar);
 }
+// ---------- Calibración de la varilla ----------
+let calRows=null,calRaw=[],calRes=null,curP=null;const espera=[];
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+function esperarMsg(f,ms){return new Promise((ok,no)=>{const e={f,ok};espera.push(e);setTimeout(()=>{const i=espera.indexOf(e);if(i>=0){espera.splice(i,1);no(new Error('la placa no respondió a tiempo'))}},ms)})}
+function paso(t){$('calpaso').textContent=t}
+async function calibrar(){
+  if(!confirm('La varilla debe colgar quieta y el carro estar libre. ¿Empezar?'))return;
+  $('bcal').disabled=true;$('calbtn').hidden=true;$('calres').innerHTML='';
+  try{
+    paso('Cero del encoder…');tx('d');await dormir(400);tx('P');tx('c');await esperarMsg(s=>s.includes('encoder en cero'),3000);
+    paso('Homing…');tx('h');await esperarMsg(s=>s.includes('estado: LISTO')||s.includes('FALLA'),40000).then(s=>{if(s.includes('FALLA'))throw new Error('falla en el homing')});
+    paso('Esperando a que la varilla quede quieta…');
+    for(let i=0;;i++){
+      calRows=[];calRaw=[];tx('y');
+      const r=await esperarMsg(s=>s.includes('ident:')||s.includes('primero'),3000);
+      if(r.includes('inicio'))break;
+      if(!r.includes('quieta')||i>20)throw new Error(r.replace('# ',''));
+      await dormir(1500);
+    }
+    paso('Meciendo la varilla (16 s)…');
+    const fin=await esperarMsg(s=>s.includes('ident: fin')||s.includes('ident: se salió')||s.includes('FALLA')||s.includes('INACTIVO'),30000);
+    if(!fin.includes('fin'))throw new Error(fin.replace('# ',''));
+    const datos=calRows;calRows=null;window._ult=calRaw;
+    paso('Identificando…');await dormir(30);
+    calRes=await calcular(datos,p=>paso('Buscando ganancias del swing-up en simulación… '+p+' %'));
+    mostrar(calRes);
+  }catch(e){paso('Error: '+e.message);calRows=null}
+  $('bcal').disabled=false;
+}
+function mostrar(r){
+  const f=(v,n)=>v.toFixed(n),P=r.P,S=r.su;
+  let h='<table><tr><td>α (gravedad / largo)</td><td>'+f(r.id.al,1)+' 1/s²</td></tr>'
+   +'<tr><td>β (acople con el carro)</td><td>'+f(r.id.be,2)+' 1/m</td></tr>'
+   +'<tr><td>Largo equivalente g/α</td><td>'+f(9810/r.id.al,0)+' mm</td></tr>'
+   +'<tr><td>Fricción seca / viscosa</td><td>'+f(r.id.c,2)+' / '+f(r.id.ga,2)+'</td></tr>'
+   +'<tr><td>Ajuste R² ('+r.id.n+' muestras)</td><td>'+f(r.id.r2,3)+'</td></tr>'
+   +'<tr><td>K LQR</td><td>'+r.K.map(k=>f(k,1)).join(', ')+'</td></tr>'
+   +'<tr><td>FC_A / SU_E0</td><td>'+f(P[2],2)+' / '+f(P[3],1)+'</td></tr>'
+   +'<tr><td>Swing-up AMAX, KX, KV, CAP</td><td>'+[P[5],P[6],P[7],P[8]].join(', ')+'</td></tr>'
+   +'<tr><td>Swing-up simulado</td><td>'+(S.ok?'atrapa en '+S.n+'/'+S.de+', '+f(S.t,1)+' s, x máx '+f(S.x*1000,0)+' mm':'<span class="aviso">no atrapa</span>')+'</td></tr></table>';
+  if(r.id.r2<0.9)h+='<p class="aviso">Ajuste pobre: la varilla se movió poco o hubo ruido. Repite la calibración.</p>';
+  if(!S.ok)h+='<p class="aviso">Ninguna ganancia de swing-up atrapa en simulación: se conservan las actuales. Balancea subiéndola a mano.</p>';
+  $('calres').innerHTML=h;$('calbtn').hidden=false;
+  paso('Listo. «Probar» la aplica hasta reiniciar; «Guardar» la deja en el ESP32.');
+}
+function aplicar(g){
+  if(!calRes)return;const p=g?'*':'';
+  tx(p+'k'+calRes.K.map(k=>k.toFixed(4)).join(','));
+  tx(p+'P'+calRes.P.map(v=>+v.toFixed(4)).join(','));
+}
+/*<calib>*/
+const CAL={TS:0.002,Q:[2000,50,300,3],R:1,C_REF:1.432,B_REF:8.543,FC_REF:1.0,E0_REF:30};
+function resolver(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;[M[c],M[m]]=[M[m],M[c]];
+    for(let r=0;r<n;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let j=c;j<=n;j++)M[r][j]-=k*M[c][j]}}
+  return M.map((r,i)=>r[n]/r[i]);}
+// θ̈ = α·sin θ − β·cos θ·a − γ·θ̇ − c·sign(θ̇), mínimos cuadrados (igual que python/identificar.py)
+function identificar(R){
+  const n=R.length,t=R.map(r=>r.t/1000),v=R.map(r=>r.v),th=[];let o=0;
+  for(let i=0;i<n;i++){if(i){const d=R[i].th-R[i-1].th;if(d>Math.PI)o-=2*Math.PI;else if(d<-Math.PI)o+=2*Math.PI}th.push(R[i].th+o)}
+  const ok=(i,j)=>t[j]-t[i]>0&&t[j]-t[i]<0.05,w=new Array(n).fill(NaN);
+  for(let i=1;i<n-1;i++)if(ok(i-1,i+1))w[i]=(th[i+1]-th[i-1])/(t[i+1]-t[i-1]);
+  const A=[0,1,2,3].map(()=>[0,0,0,0]),b=[0,0,0,0],F=[];
+  for(let i=2;i<n-2;i++){
+    if(!ok(i-1,i+1)||isNaN(w[i-1])||isNaN(w[i+1])||isNaN(w[i]))continue;
+    const dt=t[i+1]-t[i-1],y=(w[i+1]-w[i-1])/dt,a=(v[i+1]-v[i-1])/dt,x=[Math.sin(th[i]),-Math.cos(th[i])*a,-w[i],-Math.sign(w[i])];
+    F.push([x,y]);for(let j=0;j<4;j++){b[j]+=x[j]*y;for(let k=0;k<4;k++)A[j][k]+=x[j]*x[k]}
+  }
+  if(F.length<300)return null;
+  const p=resolver(A,b),m=F.reduce((s,f)=>s+f[1],0)/F.length;let se=0,st=0;
+  for(const[x,y]of F){const e=y-(x[0]*p[0]+x[1]*p[1]+x[2]*p[2]+x[3]*p[3]);se+=e*e;st+=(y-m)**2}
+  return{al:p[0],be:p[1],ga:Math.max(p[2],0),c:Math.max(p[3],0),r2:1-se/st,n:F.length};
+}
+// LQR discreto (ZOH a TS), mismo diseño que python/diseno_lqr.py
+function lqr(al,be,ga){
+  const T=CAL.TS,A=[[0,1,0,0],[0,0,0,0],[0,0,0,1],[0,0,al,-ga]],B=[0,1,0,-be];
+  const mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0))),mv=(X,y)=>X.map(r=>r.reduce((s,v,k)=>s+v*y[k],0));
+  const I=[0,1,2,3].map(i=>[0,1,2,3].map(j=>+(i===j)));let Ad=I.map(r=>[...r]),tm=I.map(r=>[...r]),tb=B.map(x=>x*T),Bd=[...tb];
+  for(let k=1;k<25;k++){tm=mm(tm,A).map(r=>r.map(x=>x*T/k));Ad=Ad.map((r,i)=>r.map((x,j)=>x+tm[i][j]));tb=mv(A,tb).map(x=>x*T/(k+1));Bd=Bd.map((x,i)=>x+tb[i])}
+  const At=Ad[0].map((_,j)=>Ad.map(r=>r[j]));let P=I.map((r,i)=>r.map(x=>x*CAL.Q[i])),K=[0,0,0,0];
+  for(let it=0;it<20000;it++){
+    const PA=mm(P,Ad),PB=mv(P,Bd),s=CAL.R+Bd.reduce((q,x,i)=>q+x*PB[i],0),BPA=[0,1,2,3].map(j=>Bd.reduce((q,x,i)=>q+x*PA[i][j],0));
+    if(BPA.some(isNaN))break;K=BPA.map(x=>x/s);const APA=mm(At,PA);let d=0;
+    const Pn=APA.map((r,i)=>r.map((x,j)=>x+(i===j?CAL.Q[i]:0)-BPA[i]*BPA[j]/s));
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++)d=Math.max(d,Math.abs(Pn[i][j]-P[i][j])/(Math.abs(P[i][j])+1));
+    if(Pn.some(r=>r.some(isNaN)))break;P=Pn;if(d<1e-7)break;   // con float la iteración se degrada si se sigue después de converger
+  }
+  return K;
+}
+// Simula el firmware: swing-up (estado SUBIR) y 2 s de balance tras atrapar
+function simSU(pl,su,K,al_c,fca){
+  const T=CAL.TS,q=2*Math.PI/2400,lp=T/(T+0.004),f=(s,u)=>[s[1],u,s[3],pl.al*Math.sin(s[2])-pl.be*Math.cos(s[2])*u-pl.ga*s[3]-pl.c*Math.tanh(s[3]/0.05)];
+  let s=[0,0,Math.PI-0.002,0],v=0,w=0,sg=1,iX=0,tc=-1,xm=0;const h=[];for(let i=0;i<6;i++)h.push(Math.round(s[2]/q));
+  for(let k=0;k<22/T;k++){
+    const c=Math.round(s[2]/q);h.shift();h.push(c);w+=lp*((h[5]-h[0])*q/(5*T)-w);
+    const th=((c*q+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,x=s[0],t=k*T;let a;xm=Math.max(xm,Math.abs(x));
+    if(tc<0){
+      if(Math.abs(th)<0.35&&Math.abs(x)<su.CAP)tc=t;else if(Math.abs(x)>0.14||t>20)return{ok:false,x:xm};
+    }
+    if(tc<0){
+      const E=0.5*w*w+al_c*(Math.cos(th)-1)-su.E0*Math.abs(th)/Math.PI;if(Math.abs(w)>0.5)sg=w*Math.cos(th)>=0?1:-1;
+      a=Math.max(-su.AMAX,Math.min(su.AMAX,su.KE*E*sg))-su.KX*x-su.KV*v;
+    }else{
+      if(Math.abs(th)>0.52||Math.abs(x)>0.15)return{ok:false,x:xm};if(t-tc>2)return{ok:true,t:tc,x:xm};
+      const ex=Math.max(-0.1,Math.min(0.1,x));iX=Math.max(-0.05,Math.min(0.05,iX+ex*T));
+      a=-(K[0]*ex+K[1]*v+K[2]*th+K[3]*w)-K[2]*0.3*iX;if(Math.abs(w)>0.1)a-=w>0?fca:-fca;
+    }
+    a=Math.max(-15,Math.min(15,a));const vn=Math.max(-0.6,Math.min(0.6,v+a*T)),u=(vn-s[1])/T;v=vn;
+    const H=T/4;for(let j=0;j<4;j++){const k1=f(s,u),k2=f(s.map((x,i)=>x+H/2*k1[i]),u),k3=f(s.map((x,i)=>x+H/2*k2[i]),u),k4=f(s.map((x,i)=>x+H*k3[i]),u);s=s.map((x,i)=>x+H/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+    s[1]=v;
+  }
+  return{ok:false,x:xm};
+}
+async function calcular(R,prog){
+  const id=identificar(R);if(!id)throw new Error('pocos datos de la varilla');
+  const K=lqr(id.al,id.be,id.ga),fca=Math.min(2,CAL.FC_REF*(id.c/id.be)/(CAL.C_REF/CAL.B_REF)),E0=Math.min(60,CAL.E0_REF*id.c/CAL.C_REF);
+  const esc=[0.7,1,1.5].map(k=>({...id,c:id.c*k})),G=[];
+  for(const AMAX of[3,4,5,6])for(const KX of[10,20,30,40])for(const KV of[2,4,6])for(const CAP of[0.08,0.12])G.push({KE:3,AMAX,KX,KV,CAP,E0});
+  let mejor=null,i=0;
+  for(const su of G){
+    const r=esc.map(pl=>simSU(pl,su,K,id.al,fca)),n=r.filter(x=>x.ok).length;
+    const sc={su,n,de:esc.length,ok:n>0,t:r.filter(x=>x.ok).reduce((s,x)=>s+x.t,0)/Math.max(n,1),x:Math.max(...r.map(x=>x.x))};
+    if(!mejor||sc.n>mejor.n||(sc.n===mejor.n&&sc.x<mejor.x))mejor=sc;   // más escenarios y luego más margen al riel
+    if(++i%8===0){prog&&prog(Math.round(100*i/G.length));await new Promise(r=>setTimeout(r,0))}
+  }
+  const su=mejor.ok?mejor.su:{KE:3,AMAX:4,KX:20,KV:4,CAP:0.12,E0,...(typeof curP!=='undefined'&&curP?{KE:curP[4],AMAX:curP[5],KX:curP[6],KV:curP[7],CAP:curP[8]}:{})};
+  return{id,K,su:mejor,P:[id.al,id.be,fca,E0,su.KE,su.AMAX,su.KX,su.KV,su.CAP]};
+}
+/*</calib>*/
 conectar();dibujar();
 </script>
 </body>
