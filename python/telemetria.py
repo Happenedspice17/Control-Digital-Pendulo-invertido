@@ -13,7 +13,7 @@ puerto = sys.argv[1] if len(sys.argv) > 1 else "/dev/ttyUSB0"
 dur = float(sys.argv[2]) if len(sys.argv) > 2 else 20
 
 d = []
-with serial.Serial(puerto, 115200, timeout=0.5) as sp:
+with serial.Serial(puerto, 460800, timeout=0.5) as sp:
     sp.reset_input_buffer()
     sp.write(b"t1\n")
     t0 = time.time()
@@ -25,7 +25,8 @@ with serial.Serial(puerto, 115200, timeout=0.5) as sp:
             v = [float(c) for c in l.split(",")]
         except ValueError:
             continue
-        if len(v) == 9:
+        if len(v) >= 9:
+            v = v[:9]
             d.append(v)
     sp.write(b"t0\n")
 

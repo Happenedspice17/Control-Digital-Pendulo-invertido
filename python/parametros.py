@@ -25,8 +25,22 @@ alpha, beta, gam = 84.46, 8.61, 0.349
 T_c = 1.41 * J    # N·m  Coulomb identificado (1.41 rad/s²)
 b_su = 2e-5       # N·m·s/rad  viscosa
 # T_c ≈ 0.35 mN·m reproduce el ciclo límite medido (±55 mm, 1.75 s); se compensa con FC_A
-fc_a = 1.5         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h)
-fc_wd = 0.1        # rad/s
+fc_a = 1.0         # m/s^2  compensación de fricción en BALANCE (FC_A en config.h); 1.5 sobrecompensa: ciclo de 2.6 Hz
+fc_wd = 0.1        # rad/s  (versión anterior: signo de ω arriba de este umbral)
+fc_ws = 0.1        # rad/s  ahora: fc_a·tanh(ω/fc_ws), sin saltos
+
+# Observador de [θ, ω, d] (Kalman estacionario). Ruido de medición = cuantización del encoder (q²/12);
+# ruido de proceso en ω y en d (aceleración angular no modelada: fricción, golpes)
+obs_sw = 0.003     # rad/s por paso (barrido en sil.py: menos ruido sin perder margen)
+obs_sd = 0.05      # rad/s² por paso
+
+# Región de captura del swing-up: V = eᵀPe < c_cap con e = [0, v, θ, ω] y P del LQR.
+# Guarda: además de |θ| < SU_ANG; rechaza estados con ω o v excesivas (sil.py: todas las capturas reales dan V < 4200).
+c_cap = 8000
+
+# Envolvente del motor: a máx a v = 0 y a v = v_max (el par baja con la velocidad). Medir con el comando A.
+a_v0 = 10.0
+a_v1 = 7.0
 
 # Implementación digital
 Ts = 1 / 500       # s   periodo de muestreo

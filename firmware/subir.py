@@ -1,4 +1,4 @@
-# Upload por el USB de la placa sin SD: manda 'B' al firmware (salta al cargador de fábrica del STM32)
+# Upload por el USB de la placa sin SD: manda 'B' al firmware (se reinicia y salta al cargador de fábrica del STM32)
 # y luego stm32flash escribe desde 0x08007000, sin tocar el bootloader de Creality.
 Import("env")
 import time
@@ -22,10 +22,10 @@ def entrar(source, target, env):
         print("No encontré la placa (CH340)")
         env.Exit(1)
     env.Replace(UPLOAD_PORT=p)
-    with serial.Serial(p, 115200, timeout=0.5) as s:
+    with serial.Serial(p, 460800, timeout=0.5) as s:   # BAUD de config.h
         s.write(b"\nd\nB\n")
         time.sleep(0.3)
-    time.sleep(0.5)
+    time.sleep(2.0)   # 'B' reinicia la placa (el watchdog no se puede apagar) y el firmware salta al cargador
 
 
 env.AddPreAction("upload", entrar)

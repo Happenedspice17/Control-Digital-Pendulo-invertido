@@ -20,7 +20,7 @@
 
 #define PIN_RX        PA10       // USART1 -> CH340 (USB)
 #define PIN_TX        PA9
-#define BAUD          115200
+#define BAUD          460800     // CH340: 4× más rápido que 115200; telemetría a 100 Hz con holgura
 
 
 // ---- Mecánica ----
@@ -58,14 +58,18 @@
 #define A_MAX         10.0f      // m/s^2; con 15 el motor perdió pasos ante un golpe (FALLA); 9.6 probado sin perder
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
-#define FC_A          1.5f       // m/s^2, compensación de fricción del pivote (0 = sin compensar)
-#define FC_WD         0.1f       // rad/s, abajo de esto no compensa
+#define FC_A          1.0f       // m/s^2, compensación de fricción del pivote (0 = sin compensar); 1.5 sobrecompensa (ver python/sil.py)
 #define X_SUAVE       0.15f      // m, límite por software desde el centro (+34 mm de frenado < 194 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
 #define ANG_CAIDA     0.52f      // rad (30°) sale de BALANCE
-#define N_VEL         5          // ventana derivada theta
-#define TAU_W         0.004f     // s filtro omega
+#define N_VEL         5          // ventana derivada theta (solo con el observador apagado, comando o0)
+#define TAU_W         0.004f     // s filtro omega (ídem)
+#define EX_MAX        0.10f      // m, error de x máximo que ve el LQR
+#define XREF_MAX      0.10f      // m, referencia máxima pedida (r, f)
+#define XR_LIM        0.12f      // m, ni el sobrepaso de xr (fase no mínima) pasa de aquí: X_SUAVE − 3 cm de error de seguimiento
+#define AFF_MAX       6.0f       // m/s², el gobernador alarga el cambio de referencia si el feedforward pediría más
+#define INOV_GOLPE    0.004f     // rad: con el ciclo límite la innovación no pasa de 0.0022; un golpe de 0.5 rad/s da 0.0048 (sil.py)
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
 #define SU_KE         3.0f       // ganancia sobre la energía
@@ -99,6 +103,27 @@
 #define REF_T         8.0f       // s
 #define REF_V         0.03f      // m/s, rampa: la referencia va y viene entre ±REF_AMP a esta velocidad
 #define RAMPA_AMP     0.08f      // m, la rampa va y viene ±8 cm (la onda sigue en ±REF_AMP)
-#define FF_T          1.0f       // s, duración del cambio de referencia con feedforward (0 = escalón sin feedforward)
+#define FF_T          1.0f       // s, duración mínima del cambio de referencia con feedforward
+#define FF_T_RAPIDO   0.35f      // s, mínima para el freno en seco (comando f); el gobernador la alarga si hace falta
+#define FF_T_CAPTURA  1.5f       // s, al atrapar el swing-up la referencia va de x al centro sin salto
 
-#define TELEM_DIV     10         // telemetría USB a CTL_HZ/TELEM_DIV (50 Hz)
+// ---- Rutinas ----
+#define BAILE_GRADOS  8.0f       // amplitud de θ en el baile (comando b)
+#define BAILE_HZ      1.2f
+#define BAILE_RAMPA   2.5f       // s para entrar y salir suave
+#define GOLPE_A       8.0f       // m/s², pulso del golpe programado (comando g)
+#define GOLPE_MAX     2.0f       // rad/s, golpe más fuerte permitido (sil.py: aguanta ~3)
+#define LOOP_E        0.6f       // energía extra en el looping, en fracciones de α (comando L)
+#define LOOP_MAX      3          // vueltas máximas
+#define BJ_KD         0.3f       // m/s² por rad/s: bajar el péndulo (comando D) quitándole energía
+#define BJ_T_MS       15000      // ms para quedar colgando quieto
+
+// ---- Diagnóstico ----
+#define BODE_AMP      1.0f       // m/s², seno inyectado para medir el lazo (comando n)
+#define PR_X          0.06f      // m, la prueba del motor (comando A) va y viene entre ±PR_X, dos veces
+#define PR_DESVIO_OK  0.5f       // mm, desvío encoder vs pasos que aún cuenta como «no pierde»
+#define N_CAJA        1750       // muestras de la caja negra a 500 Hz (3.5 s, 28 KB de RAM)
+#define CAJA_POST     250        // muestras que sigue grabando después de la caída (0.5 s)
+#define WDT_MS        250        // watchdog independiente (IWDG)
+
+#define TELEM_DIV     5          // telemetría USB a CTL_HZ/TELEM_DIV (100 Hz)

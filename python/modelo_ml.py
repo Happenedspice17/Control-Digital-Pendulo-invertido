@@ -31,7 +31,7 @@ def leer(f):
         try:
             if p[0] == "s" and len(p) == 8:
                 t, x, v, th = map(float, p[1:5]); sub.append((t, v, np.deg2rad(th), 5))
-            elif len(p) == 9:
+            elif len(p) >= 9:
                 c = list(map(float, p)); tel.append((c[0], c[2], c[3], c[7]))
             elif len(p) in (7, 8):
                 c = list(map(float, p)); tel.append((c[0], c[2], np.deg2rad(c[3]) if grados else c[3], 5 if grados else c[7]))

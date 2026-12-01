@@ -27,6 +27,16 @@ Ad, Bd, *_ = cont2discrete((A, B, np.eye(4), np.zeros((4, 1))), p.Ts, method="zo
 Q = np.diag(p.Q); R = np.array([[p.R]])
 P = solve_discrete_are(Ad, Bd, Q, R)
 K = np.linalg.solve(R + Bd.T @ P @ Bd, Bd.T @ P @ Ad).ravel()
+
+# Observador de [θ, ω, d]: modelo de Euler a Ts (el mismo que obs_paso en firmware/src/ley.c), Kalman estacionario
+Ao = np.array([[1, p.Ts, 0], [p.alpha * p.Ts, 1 - p.gam * p.Ts, p.Ts], [0, 0, 1]]); Co = np.array([[1.0, 0, 0]])
+Po = solve_discrete_are(Ao.T, Co.T, np.diag([0, p.obs_sw ** 2, p.obs_sd ** 2]), np.array([[(2 * np.pi / p.enc_cpr) ** 2 / 12]]))
+L_obs = (Po @ Co.T / (Co @ Po @ Co.T + (2 * np.pi / p.enc_cpr) ** 2 / 12)).ravel()
+for nom, al in (("arriba", p.alpha), ("colgando", -p.alpha)):
+    Ae = Ao.copy(); Ae[1, 0] = al * p.Ts
+    pe = np.log(np.linalg.eigvals((np.eye(3) - np.outer(L_obs, Co)) @ Ae).astype(complex)) / p.Ts
+    print(f"Observador ({nom}): L = {np.round(L_obs, 4)}, polos s = {np.round(pe, 1)}")
+P_lyap = [P[i, j] for i in range(4) for j in range(i, 4)]
 pz = np.linalg.eigvals(Ad - Bd @ K[None, :])
 print("K =", np.round(K, 4))
 print("|polos z| =", np.round(np.abs(pz), 4))
@@ -51,7 +61,16 @@ gh.write_text(
     f"#define CONTROL_PID {int(p.control == 'pid')}\n"
     f"#define PID_KP {Kp:.6f}f\n#define PID_KD {Kd:.6f}f\n"
     f"#define PID_KPX {Kp_x:.6f}f\n#define PID_KIX {p.Ki_x:.6f}f\n#define PID_KDX {Kd_x:.6f}f\n"
-    f"#define PID_IMAX {p.I_max:.6f}f\n")
+    f"#define PID_IMAX {p.I_max:.6f}f\n"
+    f"#define GAMMA_P {p.gam:.4f}f   // 1/s, fricción viscosa (observador)\n"
+    "// Observador de [θ, ω, d] (Kalman estacionario, ver obs_paso en ley.c)\n"
+    "static const float L_OBS[3] = {" + ", ".join(f"{v:.6f}f" for v in L_obs) + "};\n"
+    "// P del LQR (triángulo superior por renglones): V = eᵀPe para la captura del swing-up\n"
+    "static const float P_LYAP[10] = {" + ", ".join(f"{v:.3f}f" for v in P_lyap) + "};\n"
+    f"#define C_CAP {p.c_cap:.1f}f   // entra el LQR si V(0, v, θ, ω) < C_CAP (ver python/sil.py)\n"
+    f"#define FC_WS {p.fc_ws:.4f}f   // rad/s, compensación de fricción FC_A·tanh(ω/FC_WS)\n"
+    f"#define A_V0 {p.a_v0:.2f}f   // m/s², aceleración máx. a v = 0\n"
+    f"#define A_V1 {p.a_v1:.2f}f   // m/s², aceleración máx. a v = V_MAX\n")
 print("Ganancias escritas en", gh)
 
 # Simulación no lineal con efectos digitales (cuantización, derivada, filtro, saturación)
@@ -79,8 +98,7 @@ for k in range(n):
         u = Kp * (th_q - th_r) + Kd * w_f
     else:
         u = -K @ np.array([s[0] - xr, s[1], th_q, w_f])
-    if abs(w_f) > p.fc_wd:
-        u -= p.fc_a * np.sign(w_f)
+    u -= p.fc_a * np.tanh(w_f / p.fc_ws)   # como ley_balance (firmware/src/ley.c); la simulación fiel es python/sil.py
     u = float(np.clip(u, -p.a_max, p.a_max))
     for _ in range(sub):
         k1 = f(s, u); k2 = f(s + h / 2 * k1, u); k3 = f(s + h / 2 * k2, u); k4 = f(s + h * k3, u)

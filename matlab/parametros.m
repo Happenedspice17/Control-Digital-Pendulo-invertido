@@ -30,8 +30,8 @@ x_lim = 0.15;     % m   límite por software (recorrido útil 388.1 mm)
 enc_cpr = 4*600;  % cuentas/vuelta (cuadratura x4)
 N_vel = 5;        % ventana de la derivada de theta (muestras)
 tau_w = 0.004;    % s   filtro de omega
-fc_a  = 1.5;      % m/s^2 compensación de fricción seca
-fc_wd = 0.1;      % rad/s
+fc_a  = 1.0;      % m/s^2 compensación de fricción seca (1.5 sobrecompensa: ciclo de 2.6 Hz, ver python/sil.py)
+fc_ws = 0.1;      % rad/s  la compensación es fc_a*tanh(omega/fc_ws)
 
 %% Control
 Q = [2000 50 300 3];  R = 1;     % pesos LQR sobre [x v theta omega]

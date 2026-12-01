@@ -53,7 +53,7 @@ for c = 1:5
         if ctrl(c) == 1
             I = min(max(I + ex*Ts, -I_max), I_max);
             u = aff + Kp*((thq - thr) + (Kpx*ex + Ki_x*I + Kdx*(v - vr))) + Kd*(w - wr);
-            if abs(w) > fc_wd, u = u - fc_a*sign(w); end
+            u = u - fc_a*tanh(w/fc_ws);   % como ley_balance en firmware/src/ley.c
         else
             u = -K*[ex; v; thq; w];
         end
