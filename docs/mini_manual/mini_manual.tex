@@ -1,0 +1,92 @@
+\documentclass[8pt,letterpaper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.0cm,top=0.8cm,bottom=0.7cm]{geometry}
+\usepackage{multicol,enumitem,tabularx,booktabs,xcolor,newunicodechar}
+\newunicodechar{θ}{$\theta$}\newunicodechar{→}{$\rightarrow$}\newunicodechar{▲}{$\blacktriangle$}\newunicodechar{▶}{$\blacktriangleright$}\newunicodechar{□}{$\square$}\newunicodechar{µ}{\textmu}\newunicodechar{✓}{$\checkmark$}\newunicodechar{ω}{$\omega$}\newunicodechar{☀}{$\odot$}
+\usepackage{amssymb,textcomp,xurl}
+\setlist{itemsep=0pt,topsep=1pt,leftmargin=*}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\setlength{\columnsep}{14pt}
+\pagestyle{empty}
+\newcommand{\sect}[1]{\par\smallskip{\bfseries\large #1}\par\vspace{1pt}\hrule\vspace{3pt}}
+\newcommand{\bt}[1]{\textsf{\bfseries #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+{\centering{\LARGE\bfseries Péndulo invertido: mini manual}\par
+\small Cómo cargarlo, prenderlo y qué hace cada botón. Todo por USB, sin ESP32. Repositorio: \url{https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido}\par}
+\vspace{4pt}
+\begin{multicols}{2}
+
+\sect{1. Una sola vez (después de este cambio)}
+\begin{enumerate}
+\item En PowerShell, dentro de \path{C:\Users\emili\Documents\control-digital-pendulo-invertido}: \texttt{git pull} (cuando el PR \#8 ya esté mergeado en \texttt{main}).
+\item VS Code → abrir la carpeta \texttt{firmware} → placa por USB, 24~V encendidos → flecha \bt{→ Upload}. \texttt{subir.py} detecta solo si la placa tiene el firmware viejo (115\,200) o el nuevo (460\,800).
+\item El monitor serie ahora es a \textbf{460\,800 baud} (ya está en \texttt{platformio.ini}).
+\item Primera prueba con la placa (5 min): Homing → subirlo → en \bt{Diagnóstico} toca \bt{Leer}: \emph{control()} debe marcar mucho menos de 2000~µs y \emph{ciclos perdidos} 0. Luego \bt{Medir el lazo} y \bt{Probar el motor} → \bt{Aplicar y guardar}.
+\end{enumerate}
+
+\sect{2. Cada vez que lo prendas}
+\begin{enumerate}
+\item 24~V apagada, paro de emergencia liberado, nada sobre el riel, péndulo colgando quieto.
+\item USB de la Creality a la PC. Abrir \texttt{dashboard\textbackslash index.html} en \textbf{Chrome o Edge} (cerrar antes cualquier monitor serie).
+\item Arriba a la derecha \bt{conectar USB} → el COM «USB-SERIAL CH340». En el registro aparecen \texttt{\#K=} y \texttt{\#P=}.
+\item Encender 24~V. \bt{Calibrar θ} (debe marcar ±180°) → \bt{Homing} (queda LISTO, $x\approx0$).
+\item \bt{▲ Habilitar / Subir}: lo sube solo en $\sim$2~s y queda en BALANCE (ya está grabando).
+\item Demo: \bt{▶ Show completo} ($\sim$2~min) o las rutinas sueltas.
+\item Al terminar: \bt{DESHABILITAR} → \bt{Exportar} → apagar 24~V.
+\end{enumerate}
+\textbf{Ante cualquier cosa rara: paro de emergencia.} El software también frena solo si se cae, si llega a ±15~cm, si pierde pasos o si el control se detiene.
+
+\columnbreak
+\sect{3. Qué hace cada cosa del dashboard}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\bt{▶ Presentación} & Recorrido de 21 pasos: calibraciones, control y modos divertidos; botones y ✓ en cada uno. \\
+\bt{DESHABILITAR} & Apaga el motor al instante (el carro queda libre). \\
+\bt{Calibrar θ} / \bt{Homing} / \bt{x=0} & Cero del péndulo colgando / busca el switch y centra / toma esta posición como centro. Solo con el motor quieto. \\
+\bt{Habilitar / Subir} & Colgando y al centro: swing-up. Sostenido arriba: lo atrapa. \\
+\bt{Onda □} / \bt{Rampa} / slider & Mueve la referencia balanceando ($\pm4$~cm, $\pm8$~cm, a mano hasta $\pm10$~cm). \\
+\bt{Show completo} & Sube, onda, rampa, baile, traslados, golpes, lo baja y lo vuelve a subir con looping. \\
+\bt{Looping} & Desde colgando: 2 vueltas completas y lo atrapa arriba. \\
+\bt{Baile} & Se mece ±8° a 1.2~Hz. Otra vez el botón para terminar suave. \\
+\bt{Traslado rápido} & ±8~cm lo más rápido posible y llega derecho. \\
+\bt{Golpe programado} & El carro le da un tirón y lo recupera. \\
+\bt{Golpe fuerte} & Uno que no se puede recuperar: con \bt{Rescate} activado (\texttt{R1}/\texttt{R0}) lo deja caer y lo vuelve a atrapar (también con un manotazo). \\
+\bt{Bajarlo} & Lo deja caer y lo frena hasta colgar quieto. \\
+\bt{Retardo en vivo} & Comando \texttt{T<ms>} (0--60): la aceleración llega tarde. Tiembla desde $\sim$25~ms, cae a 42--48 (solo simulado). \texttt{T0} lo quita. \\
+\bt{Reto de empujones} & Califica cada empujón (ω pico, recuperación, recorrido) y guarda los 10 mejores. \\
+\bt{Prueba estadística} & $N$ vueltas automáticas: tasa de éxito, promedio $\pm$ desviación, CSV. \\
+\bt{Matrices del control} & $A$, $B$, $K$, $P$, $L$, controlabilidad y polos con los $\alpha$, $\beta$ actuales. \\
+\bt{☀} / \bt{A+} & Modo proyector: fondo claro y letra 100/125/150\,\%. \\
+\bt{Diagnóstico} & Tiempos del control, ciclos perdidos, golpes detectados y el botón \bt{Observador / Derivada}. \\
+\bt{Medir el lazo} & Bode real y margen de fase ($\sim$40~s, balanceando). \\
+\bt{Probar el motor} & Aceleración máxima sin perder pasos, separando arranque en frío de movimiento (en LISTO). \\
+\bt{Autoajuste} & Prueba 9 ganancias balanceando y deja la mejor ($\sim$75~s). \\
+\bt{Caja negra} & Los últimos 3.5~s a 500~Hz; se guarda sola al caer. \\
+\bt{Calibrar varilla} & Si cambias varilla o masa: identifica y recalcula todo ($\sim$1~min). \\
+\bt{Exportar} & Script de Python o MATLAB con el modelo y la corrida grabada. \\
+\bottomrule
+\end{tabularx}
+
+\sect{4. Si algo sale mal}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}Y@{}}
+\toprule
+\textbf{Ves esto} & \textbf{Haz esto} \\
+\midrule
+FALLA: pasos perdidos & Correa floja o golpe muy fuerte: \bt{DESHABILITAR} → \bt{Homing}. Si se repite, \bt{Probar el motor}. \\
+«no se acepta en …» & Estás en el estado equivocado (p.\,ej. \bt{Calibrar θ} balanceando). \\
+«K rechazada» & Esa $K$ sería inestable: la placa conserva la anterior. \\
+Tiembla raro o se cae más & En \bt{Diagnóstico} toca \bt{Derivada (antes)}: es lo que ya funcionaba. \\
+Swing-up «se salió del riel» & Centra el carro, péndulo quieto y otra vez. \\
+θ no marca ±180 colgando & \bt{Calibrar θ}. \\
+No conecta / Upload: «Acceso denegado» & Solo un programa usa el COM: \bt{Desconectar} en el dashboard (o cierra la pestaña) y cierra el monitor serie. \\
+¿Qué firmware tiene? & Arriba del dashboard, en el log al arrancar o con \texttt{i}: commit y fecha («+» = había cambios sin commit). Va en el nombre de cada CSV. \\
+«reinicio por watchdog» & Se reinició sola por seguridad: reconecta y \bt{Homing}. \\
+\bottomrule
+\end{tabularx}
+\end{multicols}
+\end{document}

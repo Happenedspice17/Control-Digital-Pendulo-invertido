@@ -1,5 +1,7 @@
 # Piezas impresas
 
+[← Volver al README principal](../README.md) · [Ensamble](../docs/ENSAMBLE.md) · [BOM](../docs/BOM.md)
+
 Fuente paramétrica: [`pendulo.scad`](pendulo.scad) (OpenSCAD). STL listos en [`stl/`](stl/), ya orientados para imprimir sin soportes.
 
 Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x hace de polea loca.
@@ -7,7 +9,7 @@ Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje
 | STL | Cant. | Tornillería |
 |---|---|---|
 | `carro` | 1 | 4× M5×40 cabeza botón **pegada a la rueda por atrás** + separador 6 mm + arandela + tuerca al frente (la punta sale ~13 mm al frente; si sale por atrás choca con los soportes y el motor); 3× M3×10 al encoder θ |
-| `cubo` | 1 | 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla). La varilla va 6 mm más adelante que antes para librar las puntas de los M5×40 |
+| `cubo` | 1 | Barrenos de Ø6 para el eje del encoder y Ø6 para la varilla (`d_var`; antes Ø8 del plumón), +0.2 mm de holgura. 3× M3×16 + tuerca (1 aprieta el eje del encoder, 2 la varilla). La varilla va 6 mm más adelante que antes para librar las puntas de los M5×40 |
 | `base_clamp` | 1 | 2× M3×16 desde la cara frontal del carro |
 | `clamp_correa` | 1 | 4× M3×12 |
 | `soporte_motor_home` | 1 | **Recomendada**: soporte del motor + `pata_home` en una pieza, con base a la mesa. 4× M3×8 al motor; 4× M5×10 + tuerca T al perfil; switch con 2× M2×12 + tuerca; 4 tornillos Ø4 o prensa a la mesa. Imprimir con la base en la cama |

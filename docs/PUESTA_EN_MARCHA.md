@@ -62,14 +62,14 @@ Con la placa **sin sensores ni motor conectados** y alimentada por USB:
 
 Esto borra Marlin. Para regresar a la impresora, carga el `.bin` de Marlin de la misma forma.
 
-**Desde la segunda vez, por USB:** con el firmware del péndulo ya cargado, cierra el monitor serie y usa la flecha **→ (Upload)**. `subir.py` le manda `B` a la placa, que salta al cargador de fábrica del STM32, y `stm32flash` escribe desde 0x08007000 sin tocar el bootloader de Creality. Si la carga falla a la mitad, la placa no arranca: vuelve a cargar por SD.
+**Desde la segunda vez, por USB:** con el firmware del péndulo ya cargado, cierra el monitor serie y usa la flecha **→ (Upload)**. `subir.py` detecta si la placa habla a 460800 (firmware nuevo) o 115200 (anterior) y le manda `B`; la placa salta al cargador de fábrica del STM32, y `stm32flash` escribe desde 0x08007000 sin tocar el bootloader de Creality. Si la carga falla a la mitad, la placa no arranca: vuelve a cargar por SD.
 
 ## 7. Primer contacto
 
 1. Conecta el USB y prende los 24 V.
 2. Abre el **monitor serie** desde la terminal de VS Code, dentro de la carpeta `firmware` (cambia `COM6` por tu puerto):
    ```
-   C:\Users\<tú>\.platformio\penv\Scripts\platformio.exe device monitor -p COM6 -b 115200 --echo -f send_on_enter
+   C:\Users\<tú>\.platformio\penv\Scripts\platformio.exe device monitor -p COM6 -b 460800 --echo -f send_on_enter
    ```
    Para salir, `Ctrl+C`. Si dice "Acceso denegado", otro programa (u otro monitor) tiene el puerto abierto: ciérralo.
 3. Escribe `?` y Enter: debe aparecer la lista de comandos.
@@ -163,5 +163,6 @@ Si no llega arriba, el pivote tiene más fricción que la simulada: sube `SU_KE`
 
 ## 10. Después
 
-- **Telemetría:** `t` activa el CSV por el puerto. `python python/telemetria.py` lo guarda en archivo (cierra antes el monitor serie de VS Code: el puerto solo lo puede usar uno).
-- **Dashboard WiFi (ESP32):** abre la carpeta `esp32` en VS Code, conecta el ESP32 por USB y usa la flecha **→ (Upload)**. Ver `esp32/README.md`.
+- **Después de cargar el firmware nuevo:** en el dashboard, «Diagnóstico» → Leer (tiempos), «Medir el lazo» y «Probar el motor» → Aplicar. Resumen de una hoja: [`docs/mini_manual/mini_manual.pdf`](mini_manual/mini_manual.pdf).
+- **Telemetría:** `t` activa el CSV por el puerto (100 Hz). `python python/telemetria.py` lo guarda en archivo (cierra antes el monitor serie de VS Code: el puerto solo lo puede usar uno).
+- **Dashboard:** abre `dashboard/index.html` en Chrome o Edge y conecta el puerto USB de la Creality. Ver `dashboard/README.md`.

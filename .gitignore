@@ -3,7 +3,6 @@
 python/telemetria.csv
 python/respuesta.png
 __pycache__/
-esp32/include/pagina.h
 graphify-out/cache/
 python/swingup.png
 docs/reporte/*.aux
@@ -11,3 +10,8 @@ docs/reporte/*.log
 docs/reporte/*.out
 docs/reporte/*.toc
 python/modelo_ml.npz
+python/build/
+docs/*/*.aux
+docs/*/*.log
+docs/*/*.out
+docs/*/*.toc

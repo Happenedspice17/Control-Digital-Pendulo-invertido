@@ -1,6 +1,6 @@
 # BOM final — Péndulo invertido sobre carro
 
-Configuración elegida: **Creality 4.2.2 + NEMA 17 + encoder 600 PPR + ESP32 (dashboard WiFi)**.
+Configuración elegida: **Creality 4.2.2 + NEMA 17 + encoder 600 PPR (dashboard por USB)**.
 Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alternativas: [`BOM_opciones.md`](BOM_opciones.md).
 
 ## 1. Electrónica y control
@@ -12,8 +12,6 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 | 3 | Fuente 24 V | ≥ 5 A (de la Chiron) | 1 | ✅ Disponible | — |
 | 4 | Final de carrera | Microswitch, cableado NC a GND (el 2º es opcional) | 1 | ✅ Disponible (Chiron) | — |
 | 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm. Uno mide θ (carro) y otro x (polea loca) | 2 | 🛒 1 comprado + 1 pedido | $246 c/u |
-| 6 | ESP32 DevKit V1 | WROOM-32, 38 pines | 1 | ✅ Disponible | — |
-| 7 | Convertidor buck *(opcional)* | LM2596, 24 V → 5 V. No hace falta: el ESP32 se alimenta con su propio cargador USB (no del pin 10 de EXP1) | 0 | — | — |
 | 8 | Tarjeta microSD | ≤ 32 GB, FAT32 (flashear la Creality) | 1 | 🛒 Si no hay | $100 |
 | 9 | ST-Link V2 *(opcional)* | Programar/depurar por SWD | 1 | 🛒 Opcional | $150 |
 
@@ -37,7 +35,6 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 | 21 | Paro de emergencia | Hongo NC, 22 mm, corta +24 V | 1 | 🛒 Comprar | $80 |
 | 22 | Interruptor de entrada | Con fusible (IEC C14 o basculante) | 1 | 🛒 Si la fuente no trae | $50 |
 | 23 | Conectores JST-XH 2.54 | 2 y 3 pines (endstops, encoder a la placa) | kit | 🛒 Comprar | $60 |
-| 24 | Cables Dupont | H-H / H-M (ESP32 ↔ placa) | 10 | 🛒 Comprar | $30 |
 | 25 | Cable | AWG 18 (24 V), AWG 24 (señales) | 2 m c/u | ✅ / 🛒 | $40 |
 | 26 | Termofil y cinchos | Varios | — | ✅ / 🛒 | $30 |
 
