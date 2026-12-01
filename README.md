@@ -5,7 +5,7 @@
 - [Manual de ensamble](docs/ENSAMBLE.md) · [piezas impresas](cad/README.md) · [Puesta en marcha](docs/PUESTA_EN_MARCHA.md)
 - [Conexiones mecánicas y eléctricas](docs/CONEXIONES.md)
 - [Firmware Creality 4.2.2](firmware/README.md)
-- [Dashboard WiFi ESP32](esp32/README.md)
+- [Dashboard por USB](dashboard/README.md)
 - MATLAB/Octave: `matlab/` (identificación, diseño, simulación no lineal y resultados; generan las figuras del reporte)
 - Python: `python/diseno_lqr.py` (LQR discreto, simulación no lineal, animación, genera `gains.h`). `pip install -r python/requirements.txt`
 - [Historial de cambios y revisiones](docs/CAMBIOS.md)

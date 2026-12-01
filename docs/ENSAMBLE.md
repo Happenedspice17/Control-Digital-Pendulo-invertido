@@ -233,7 +233,6 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 | Encoder θ: A / B / malla | `BL_T` OUT / `EXP1` pin 5 / `EXP1` pin 9. Con `TH_EXTI 0` (C12 y C13 quitados): `Y-` S / `Z-` S / `Z-` G |
 | Encoder x: A / B / malla | `J1` S / `BL_T` IN / `BL_T` G |
 | Switch izquierdo | `X-` |
-| ESP32: GND / RX2 / TX2 | `EXP1` pin 9 / 3 / 4. **Alimentarlo con su propio cargador USB**, no del pin 10 |
 | 24 V | Borne de entrada, con el paro en serie en el + |
 
 1. **Antes de conectar:** identifica S y G de cada conector con el multímetro. Con la placa encendida, S da ≈ 3.3 V, G da 0 V y V da ≈ 5 V. El pin 1 de `EXP1` está marcado con ▲.
@@ -242,7 +241,6 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 4. **Encoder x** y **motor**: amárralos al perfil.
 5. **Malla** de los encoders a GND solo del lado de la placa.
 6. **Ningún pin de señal tolera 5 V** (PB0 menos que ninguno): antes de conectar los encoders, aliméntalos con A y B sueltos y comprueba que no haya 5 V fijos en A ni en B (salida de colector abierto).
-7. El **ESP32** se alimenta con su propio cargador USB: del pin 10 de `EXP1` hacía que el encoder θ perdiera cuentas (ver `docs/CONEXIONES.md`).
 
 ---
 

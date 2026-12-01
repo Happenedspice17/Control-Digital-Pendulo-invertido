@@ -45,7 +45,7 @@ Un carro sobre un riel mantiene vertical una varilla que gira libre sobre él. E
 \item \textbf{Feedforward por salida plana}: el carro sigue la referencia sin sobreimpulso; el pico de aceleración baja a la mitad.
 \item \textbf{Compensación de fricción del pivote}: el ciclo límite bajó de \SI{111}{mm} a 12--\SI{16}{mm}.
 \item \textbf{Segundo encoder} que detecta pasos perdidos del motor: nunca más de \SI{0.8}{mm} de diferencia.
-\item \textbf{Dashboard web} por WiFi o USB: animación en vivo, gráficas, calibración automática de la varilla y exportación a MATLAB/Python.
+\item \textbf{Dashboard web} por USB: animación en vivo, gráficas, calibración automática de la varilla y exportación a MATLAB/Python.
 \item \textbf{Diseño mecánico paramétrico} en OpenSCAD, revisado por choques en todo el recorrido; todas las piezas imprimen sin soportes.
 \end{itemize}
 \end{multicols}
@@ -141,7 +141,7 @@ Lo que falta: el ciclo límite real es mayor que el simulado porque la fricción
 \begin{multicols}{2}\small
 \begin{enumerate}
 \item Péndulo colgando y quieto; paro de emergencia liberado; encender la fuente de 24~V.
-\item Abrir el dashboard (WiFi del ESP32 o USB desde Chrome) o un monitor serie a \SI{115200}{baud}.
+\item Abrir el dashboard (USB desde Chrome o Edge) o un monitor serie a \SI{115200}{baud}.
 \item \texttt{h}: \emph{homing}. El carro busca el final de carrera y regresa al centro.
 \item \texttt{e}: swing-up automático; a los \SI{2}{s} queda balanceando.
 \item \texttt{w}: onda cuadrada de $\pm\SI{40}{mm}$ con feedforward; \texttt{v}: rampa de $\pm\SI{80}{mm}$. Se puede empujar el péndulo con un dedo.

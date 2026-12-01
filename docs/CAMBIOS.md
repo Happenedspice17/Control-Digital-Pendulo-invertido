@@ -5,10 +5,20 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 ## Estado actual
 
 - **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla (plumón de 150 mm, 8 g) va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron y M5×40. Extremos de una pieza con base a la mesa (`soporte_motor_home`, `soporte_encoder_pata`). Recorrido útil **388.1 mm**.
-- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC). ESP32 opcional, con su propio cargador USB (el dashboard también corre por USB sin ESP32).
+- **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC). Sin ESP32: el dashboard corre en la PC por el USB de la placa.
 - **Logrado:** swing-up desde abajo en 1.8 s (4 de 4), balanceo de 77 s con golpes sin perder pasos (`A_MAX` 10), onda cuadrada ±40 mm y rampa ±80 mm con feedforward por salida plana, identificación de la varilla desde el dashboard (`y`).
 - **Software:** firmware PlatformIO (`genericSTM32F103RC`). Diseño y simulación en MATLAB/Octave y Python. Modelo física + red neuronal (`python/modelo_ml.py`).
 - **Documentos:** [reporte](reporte/reporte.pdf) y [manual para entregar](manual/manual.pdf), regenerados con el prototipo final.
+
+---
+
+## Solo USB y salida serie que no frena el control
+
+- Se quitó el ESP32 de todos lados (firmware, `esp32/`, BOM, conexiones, ensamble, reporte y manual). El dashboard pasa a `dashboard/` y solo usa Web Serial.
+- Firmware: con el motor activo, cada línea por el puerto se manda solo si cabe en el búfer de TX; si no, se descarta y se cuenta. Antes un `?` o `i` en BALANCE podía detener el lazo decenas de ms. Búfer de TX de 256 a 1024 B.
+- Hombre muerto: si `control()` no corre en 10 ms, la interrupción de pasos frena el carro sola a `A_MAX` y el estado pasa a FALLA.
+- `i` muestra el tiempo de `control()` (máx. y promedio en µs, contador de ciclos DWT), los ciclos de control perdidos y las líneas descartadas; se reinician cada vez que se pide.
+- **Afecta:** recompilar el firmware. Compilado: RAM 8.8 %, flash 19.4 %.
 
 ---
 
@@ -129,7 +139,6 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - [ ] Separación de las ruedas del Chiron (39.6 mm entre centros).
 - [x] Recorrido útil: 259.4 mm, medido con el encoder x.
 - [x] Orden S/G de `X-`, `Y-`, `Z-` y `J1` (S a la derecha). `BL_T`: IN = PB0, OUT = PB1.
-- [ ] Pin 1 de `EXP1`, con multímetro (para el ESP32).
 - [x] Los dos encoders cuentan con 5 V de `BL_T` V.
 - [x] Compilar el firmware (`pio run`).
 - [x] `x_enc` contra `x_pasos`: coinciden tras el homing (±0.4 mm).

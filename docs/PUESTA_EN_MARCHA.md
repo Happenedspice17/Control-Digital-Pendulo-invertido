@@ -164,4 +164,4 @@ Si no llega arriba, el pivote tiene más fricción que la simulada: sube `SU_KE`
 ## 10. Después
 
 - **Telemetría:** `t` activa el CSV por el puerto. `python python/telemetria.py` lo guarda en archivo (cierra antes el monitor serie de VS Code: el puerto solo lo puede usar uno).
-- **Dashboard WiFi (ESP32):** abre la carpeta `esp32` en VS Code, conecta el ESP32 por USB y usa la flecha **→ (Upload)**. Ver `esp32/README.md`.
+- **Dashboard:** abre `dashboard/index.html` en Chrome o Edge y conecta el puerto USB de la Creality. Ver `dashboard/README.md`.

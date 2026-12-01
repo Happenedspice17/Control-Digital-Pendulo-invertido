@@ -25,7 +25,6 @@ python/parametros.py ──► python/diseno_lqr.py ──► firmware/include/g
 | Final de carrera der. *(opcional)* | **BL_T** IN | PB1 | Solo con `USAR_LIM_DER 1` |
 | Hotend / cama / fan | — | PA1 / PA2 / PA0 | Forzados a LOW |
 | USB | micro-USB | PA9/PA10 (CH340) | 115200 baud |
-| ESP32 (dashboard) | **EXP1** pines 3 / 4 / 9 / 10 | PB10 TX / PB11 RX (USART3), GND, 5 V | 460800 baud, ver `esp32/README.md` |
 
 > **No conectar la salida del encoder a 5 V con pull-up propio:** PA6/PA7/PA4/PB0 no toleran 5 V. Usar encoder de **colector abierto (NPN)**; la placa ya tiene pull-up a 3.3 V.
 >

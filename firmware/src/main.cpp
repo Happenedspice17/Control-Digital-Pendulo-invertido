@@ -8,26 +8,24 @@ enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA, SUBIR, IDENT };
 static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR", "IDENT"};
 
 HardwareSerial usb(PIN_RX, PIN_TX);
-HardwareSerial esp(PIN_ESP_RX, PIN_ESP_TX);
+static Estado est = INACTIVO;
+static bool telem = false;
+static uint32_t lineasPerdidas = 0;
 
-struct Puerto {
-  HardwareSerial &s;
-  uint8_t div;
-  bool telem;
-  char buf[64];
-  uint8_t n;
-};
-Puerto puertos[] = {{usb, TELEM_DIV, false, {}, 0}, {esp, TELEM_DIV_ESP, false, {}, 0}};
+// Arma cada línea completa; con el motor activo la manda solo si cabe en el búfer de TX (nunca bloquea el lazo)
+class Salida : public Print {
+  uint8_t b[128];
+  uint8_t n = 0;
 
-class Ambos : public Print {
  public:
   size_t write(uint8_t c) override {
-    for (auto &p : puertos) p.s.write(c);
+    if (n < sizeof(b)) b[n++] = c;
+    if (c == '\n') {
+      if (est == INACTIVO || est == FALLA || usb.availableForWrite() >= n) usb.write(b, n);
+      else lineasPerdidas++;
+      n = 0;
+    }
     return 1;
-  }
-  size_t write(const uint8_t *b, size_t n) override {
-    for (auto &p : puertos) p.s.write(b, n);
-    return n;
   }
 } ser;
 HardwareTimer *tStep, *tCtl;
@@ -36,9 +34,13 @@ volatile int32_t sps = 0;
 volatile int32_t posPasos = 0;
 volatile int32_t encX = 0;
 volatile bool tickCtl = false;
+volatile uint32_t ticksPerdidos = 0;
+volatile uint16_t sinCtl = 0;      // ticks de TIM2 desde el último control()
+volatile bool ctlMuerto = false;
+static uint32_t ctlUsMax = 0, ctlUsSum = 0, ctlN = 0;
 
 static const float TS = 1.0f / CTL_HZ;
-static Estado est = INACTIVO;
+static const int32_t FRENO_TICK = (int32_t)(A_MAX * PASOS_M / STEP_TICK_HZ);   // Δpasos/s por tick al frenar
 static bool conCero = false, ondaCuad = false, rampa = false;
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 // Lo que depende de la varilla: P<valores> los cambia en vivo (la calibración del dashboard los manda)
@@ -83,6 +85,12 @@ void isrPaso() {
   bool eraAlto = alto;
   if (alto) { digitalWriteFast(PN_STEP, LOW); alto = false; }
   int32_t s = sps;
+  if (sinCtl < STEP_TICK_HZ / 100) sinCtl++;   // 10 ms sin control(): frena solo a A_MAX
+  else if (s) {
+    s = (s > FRENO_TICK) ? s - FRENO_TICK : (s < -FRENO_TICK) ? s + FRENO_TICK : 0;
+    sps = s;
+    ctlMuerto = true;
+  }
   if (s == 0) { acc = 0; return; }
   int8_t d = s > 0 ? 1 : -1;
   if (d != dir) {
@@ -100,7 +108,10 @@ void isrPaso() {
   if (acc > 2 * STEP_TICK_HZ) acc = 2 * STEP_TICK_HZ;
 }
 
-void isrCtl() { tickCtl = true; }
+void isrCtl() {
+  if (tickCtl) ticksPerdidos++;
+  tickCtl = true;
+}
 
 static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 
@@ -236,6 +247,10 @@ void control() {
   w += (TS / (TS + TAU_W)) * (wRaw - w);
   float xp = posPasos / PASOS_M;
   x = USAR_ENC_X ? xEnc() : xp;
+  if (ctlMuerto) {
+    ctlMuerto = false;
+    if (est != INACTIVO && est != FALLA) { ser.println("# control detenido >10 ms: el carro frenó solo"); cambiar(FALLA); }
+  }
   if (USAR_ENC_X && conCero && est != FALLA && est != INACTIVO && fabsf(x - xp) > X_DESVIO) {
     ser.println("# encoder x y pasos no coinciden (pasos perdidos o correa floja)");
     cambiar(FALLA);
@@ -354,10 +369,10 @@ void control() {
   }
 
   sps = (int32_t)lroundf(v * PASOS_M);
+  sinCtl = 0;
 
   ++nCtl;
-  for (auto &p : puertos)
-    if (p.telem && nCtl % p.div == 0) telemetria(p.s);
+  if (telem && nCtl % TELEM_DIV == 0) telemetria(ser);
 }
 
 void ayuda() {
@@ -440,10 +455,15 @@ void info() {
   ser.print(" limI="); ser.print(limIzq());
   ser.print(" limD="); ser.print(limDer());
   ser.print(" cero="); ser.println(conCero);
+  ser.print("# ctl_us max="); ser.print(ctlUsMax);
+  ser.print(" prom="); ser.print(ctlN ? ctlUsSum / ctlN : 0);
+  ser.print(" ticks_perdidos="); ser.print(ticksPerdidos);
+  ser.print(" lineas_perdidas="); ser.println(lineasPerdidas);
+  ctlUsMax = ctlUsSum = ctlN = 0;
   infoK();
 }
 
-void comando(char *l, Puerto &p) {
+void comando(char *l) {
   switch (l[0]) {
     case 'h':
       if (!USAR_HOMING) { ser.println("# homing desactivado"); break; }
@@ -465,8 +485,8 @@ void comando(char *l, Puerto &p) {
     case 'v': rampa = !rampa; ondaCuad = false; xRef = rampa ? RAMPA_AMP : 0; tRef0 = millis(); break;
     case 'r': xRef = constrain(atof(l + 1), -X_SUAVE, X_SUAVE); ondaCuad = rampa = false; break;
     case 't':
-      p.telem = l[1] ? l[1] == '1' : !p.telem;
-      if (p.telem) p.s.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm");
+      telem = l[1] ? l[1] == '1' : !telem;
+      if (telem) ser.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm");
       break;
     case 'k':
       if (!leerK(l + 1)) ser.println("# formato: k<k1>,<k2>,<k3>,<k4>");
@@ -507,14 +527,14 @@ void comando(char *l, Puerto &p) {
 }
 
 void leerSerie() {
-  for (auto &p : puertos) {
-    while (p.s.available()) {
-      char ch = p.s.read();
-      if (ch == '\n' || ch == '\r') {
-        if (p.n) { p.buf[p.n] = 0; comando(p.buf, p); p.n = 0; }
-      } else if (p.n < sizeof(p.buf) - 1) {
-        p.buf[p.n++] = ch;
-      }
+  static char buf[64];
+  static uint8_t n = 0;
+  while (usb.available()) {
+    char ch = usb.read();
+    if (ch == '\n' || ch == '\r') {
+      if (n) { buf[n] = 0; comando(buf); n = 0; }
+    } else if (n < sizeof(buf) - 1) {
+      buf[n++] = ch;
     }
   }
 }
@@ -530,7 +550,6 @@ void setup() {
   pinMode(PIN_LIM_IZQ, INPUT_PULLUP);
   pinMode(PIN_LIM_DER, INPUT_PULLUP);
 
-  esp.begin(BAUD_ESP);
   encInit();
   encCero();
   encXInit();
@@ -547,6 +566,9 @@ void setup() {
   tCtl->attachInterrupt(isrCtl);
   tCtl->setInterruptPriority(2, 0);
   tCtl->resume();
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;   // contador de ciclos para medir control()
+  DWT->CYCCNT = 0;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
   usb.println("# arranque 3/3");
 
   ser.println("# Péndulo invertido - Creality 4.2.2");
@@ -558,6 +580,11 @@ void loop() {
   leerSerie();
   if (tickCtl) {
     tickCtl = false;
+    uint32_t c0 = DWT->CYCCNT;
     control();
+    uint32_t us = (DWT->CYCCNT - c0) / (SystemCoreClock / 1000000);
+    if (us > ctlUsMax) ctlUsMax = us;
+    ctlUsSum += us;
+    ctlN++;
   }
 }

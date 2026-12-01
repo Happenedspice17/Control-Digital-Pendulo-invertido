@@ -52,7 +52,7 @@ Mario Emiliano Rielli Carmona
 
 El péndulo invertido sobre carro es un sistema subactuado, no lineal e inestable en lazo abierto: con una sola entrada (el movimiento del carro) hay que mantener vertical una varilla y, al mismo tiempo, regresar el carro al centro de un riel de recorrido corto. Es el ejemplo clásico para probar un lazo de control digital, porque el polo inestable obliga a muestrear rápido y a estimar bien el modelo.
 
-En este proyecto se construyó un prototipo con piezas recicladas de dos impresoras 3D: una placa Creality V4.2.2 (microcontrolador STM32F103) como controlador, un motor a pasos NEMA~17 que mueve el carro con una correa GT2 sobre un perfil de aluminio 2020, y dos encoders incrementales de 600 pulsos por vuelta, uno para el ángulo $\theta$ del péndulo y otro para la posición $x$ del carro. El controlador corre a \SI{500}{\hertz} y tiene cuatro modos: balanceo (PID en cascada, equivalente a un LQR discreto, con compensación de fricción del pivote), seguimiento de referencias con \emph{feedforward} por salida plana, levantamiento automático (\emph{swing-up}) por energía desde la posición colgando e identificación automática de la varilla. Un dashboard web (por WiFi con un ESP32 o por USB desde el navegador) muestra el sistema en vivo y calcula las ganancias.
+En este proyecto se construyó un prototipo con piezas recicladas de dos impresoras 3D: una placa Creality V4.2.2 (microcontrolador STM32F103) como controlador, un motor a pasos NEMA~17 que mueve el carro con una correa GT2 sobre un perfil de aluminio 2020, y dos encoders incrementales de 600 pulsos por vuelta, uno para el ángulo $\theta$ del péndulo y otro para la posición $x$ del carro. El controlador corre a \SI{500}{\hertz} y tiene cuatro modos: balanceo (PID en cascada, equivalente a un LQR discreto, con compensación de fricción del pivote), seguimiento de referencias con \emph{feedforward} por salida plana, levantamiento automático (\emph{swing-up}) por energía desde la posición colgando e identificación automática de la varilla. Un dashboard web (por USB desde el navegador) muestra el sistema en vivo y calcula las ganancias.
 
 Esta versión del reporte corresponde al prototipo final: carro con recorrido de \SI{388.1}{mm}, soportes de los extremos de una sola pieza con base a la mesa, masas de la varilla y del cubo pesadas, aceleración limitada a \SI{10}{m/s^2} y referencia con \emph{feedforward}. Los experimentos de la sección~\ref{sec:exp} se hicieron con esta versión.
 
@@ -589,8 +589,6 @@ Con la fricción identificada, el diseño final cumple los objetivos. La integra
 \centering
 \begin{tikzpicture}[font=\small]
 \tikzset{lb/.style={font=\scriptsize}}
-\node[blk] (cel) at (-0.6,0) {Celular\\(navegador)};
-\node[blk] (esp) at (2.4,0) {ESP32\\dashboard WiFi};
 \node[blk,minimum height=20mm,minimum width=30mm] (mcu) at (7.3,0) {Creality V4.2.2\\STM32F103RCT6\\72 MHz\\control a 500 Hz};
 \node[blk] (drv) at (11.3,0) {Driver\\1/16 $\mu$paso};
 \node[blk] (mot) at (14.3,0) {NEMA 17\\polea GT2 20T};
@@ -599,8 +597,6 @@ Con la fricción identificada, el diseño final cumple los objetivos. La integra
 \node[blk] (enct) at (7.3,-2.6) {Encoder $\theta$\\(pivote)};
 \node[blk] (encx) at (11.3,-2.6) {Encoder $x$\\(polea loca)};
 \node[blk] (car) at (14.3,-2.6) {Carro sobre\\perfil 2020};
-\draw[arr,<->] (cel) -- node[above,lb]{WiFi} (esp);
-\draw[arr,<->] (esp) -- node[above,lb]{UART} node[below,lb]{460 kbaud} (mcu);
 \draw[arr,<->] (pc) -- node[right,lb]{USB, 115 kbaud} (mcu);
 \draw[arr] (mcu) -- node[above,lb]{STEP/DIR} (drv);
 \draw[arr] (drv) -- (mot);
@@ -611,7 +607,7 @@ Con la fricción identificada, el diseño final cumple los objetivos. La integra
 \draw[arr] (car.south) -- ++(0,-0.5) -| node[pos=0.25,below,lb]{péndulo} (enct.south);
 \draw[arr] (fue) -| node[pos=0.25,above,lb]{24 V} ($(mcu.south west)+(0.4,0)$);
 \end{tikzpicture}
-\caption{Arquitectura del prototipo. El lazo de control corre completo en la placa; el WiFi solo muestra datos y manda comandos.}
+\caption{Arquitectura del prototipo. El lazo de control corre completo en la placa; la PC solo muestra datos y manda comandos.}
 \label{fig:arq}
 \end{figure}
 
@@ -638,7 +634,6 @@ Piezas impresas (PETG) & Carro, cubo, base y clamp de correa, y dos extremos de 
 Final de carrera & Microswitch cableado normalmente cerrado & Referencia de homing y paro en el extremo del motor & NC: un cable roto se lee como activado y detiene el sistema (falla segura). El otro extremo lo cuidan el límite por software y el encoder $x$. \\
 Fuente 24~V & \SI{5}{A}, de la Chiron & Potencia & Se midió \SI{3.2}{W} de consumo medio; sobra potencia. 24~V da más velocidad al motor que 12~V. \\
 Paro de emergencia & Hongo NC, en serie con +24~V & Seguridad & Corta la potencia sin depender del firmware. \\
-ESP32 DevKit (opcional) & WROOM-32, con su propio cargador USB; UART al conector de pantalla & Dashboard WiFi: animación en vivo, gráficas, botones, calibración, CSV & Permite operar y registrar desde un celular. No interviene en el lazo: si el WiFi falla, el control sigue. El mismo dashboard corre en la PC por USB sin ESP32. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -687,13 +682,12 @@ Encoder $\theta$ A / B & BL\_T OUT (PB1) / EXP1 pin 5 (PB14) & Interrupciones ex
 Encoder $x$ A / B & J1 S (PA4) / BL\_T IN (PB0) & Interrupciones externas \\
 5~V de los encoders & BL\_T V & J1 V da 3.3~V y los encoders no arrancan \\
 Final de carrera & X- (PA5) & NC a tierra \\
-ESP32 & EXP1 pines 3, 4, 9 (USART3 y GND) & 460\,800 baud; se alimenta con su propio USB \\
 PC & micro-USB (USART1, CH340) & 115\,200 baud, telemetría CSV y comandos \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Dos hallazgos de la puesta en marcha cambiaron el cableado: (1) las entradas de final de carrera Y-/Z- tienen un filtro RC de \SI{10}{k\ohm} y \SI{100}{nF} ($\tau\approx\SI{1}{ms}$) que se comía pulsos del encoder al girar rápido ($\approx20^\circ$ perdidos en 10 vueltas), por lo que el encoder~$\theta$ se movió a pines sin filtro leídos por interrupción ($1.5^\circ$ en 10 vueltas); (2) el pin de 5~V del conector del sensor de filamento entrega 3.3~V, insuficiente para los encoders; (3) alimentar el ESP32 del 5~V de la placa hacía que el encoder~$\theta$ perdiera $\approx13^\circ$ al columpiar el péndulo (los picos de corriente del WiFi bajan el 5~V que comparten), por lo que el ESP32 lleva su propia alimentación. Ningún pin de señal tolera 5~V; los encoders de colector abierto evitan el problema porque la placa pone el pull-up a 3.3~V.
+Dos hallazgos de la puesta en marcha cambiaron el cableado: (1) las entradas de final de carrera Y-/Z- tienen un filtro RC de \SI{10}{k\ohm} y \SI{100}{nF} ($\tau\approx\SI{1}{ms}$) que se comía pulsos del encoder al girar rápido ($\approx20^\circ$ perdidos en 10 vueltas), por lo que el encoder~$\theta$ se movió a pines sin filtro leídos por interrupción ($1.5^\circ$ en 10 vueltas); (2) el pin de 5~V del conector del sensor de filamento entrega 3.3~V, insuficiente para los encoders. Ningún pin de señal tolera 5~V; los encoders de colector abierto evitan el problema porque la placa pone el pull-up a 3.3~V.
 
 \subsection{Firmware y operación}
 
