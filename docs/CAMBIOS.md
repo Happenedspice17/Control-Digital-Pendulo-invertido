@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Explicación fuera del dashboard
+
+«¿Cómo funciona?» (≈165 líneas de diagramas y texto) se movió a una página aparte para compartir con el equipo: https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru. El dashboard deja solo el enlace y la ▶ Presentación.
+
 ## Rescate: si un golpe lo tumba, lo vuelve a atrapar
 
 En BALANCE se calcula cada ciclo V = eᵀPe (Lyapunov del LQR). Si pasa de C_CAP 10 ms seguidos (o |θ| > 30°), el LQR ya no lo recupera (en la SIL el golpe límite es ~3.3 rad/s, justo V ≈ C_CAP). En vez de perseguirlo con el carro hasta el límite, pasa a SUBIR: lo deja caer, el control de energía lo regresa a E = 0 con el carro más amarrado (RESC_KX 40, RESC_KV 8, RESC_E0 10) y lo atrapa arriba del lado que llegue, solo si V(x, v, θ, ω) < C_CAP (cerca del centro). 0.3 s de gracia tras atrapar para no oscilar entre estados; durante el golpe programado no se revisa V. SIL: 39/40 golpes de 3.5 a 10 rad/s en 5 plantas se vuelven a atrapar en ~1.2 s con |x| ≤ 124 mm; el que no, termina en LISTO como antes. Comando `R1`/`R0`, botón en Rutinas, paso nuevo en la Presentación, `GOLPE_MAX` 2 → 5 para demostrarlo con `g4.5`.

@@ -307,169 +307,7 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
 
   <section class="card" id="cComo">
     <div class="ttl"><i>?</i>¿Cómo funciona?</div>
-    <p class="intro">Un péndulo de cabeza es como equilibrar una escoba en la mano: se cae solo en menos de un segundo, así que el carro tiene que corregirlo cientos de veces por segundo. Abre cada parte.</p>
-
-    <details class="ac"><summary><span class="ic b">⌁</span><span class="st"><b>El sistema</b><span>Quién mide, quién decide y quién mueve</span></span></summary><div class="cuerpo">
-      <svg viewBox="0 0 640 176" width="100%" role="img" aria-label="Diagrama del sistema">
-        <g stroke-width="1.5">
-          <rect x="4" y="58" width="122" height="60" rx="12" fill="#1a2233" stroke="#4ea1ff"/>
-          <rect x="190" y="38" width="164" height="100" rx="14" fill="#16241f" stroke="#3ecf8e"/>
-          <rect x="418" y="8" width="218" height="46" rx="12" fill="#2a2215" stroke="#f5b041"/>
-          <rect x="418" y="65" width="218" height="46" rx="12" fill="#1f1b2e" stroke="#a78bfa"/>
-          <rect x="418" y="122" width="218" height="46" rx="12" fill="#1f1b2e" stroke="#a78bfa"/>
-        </g>
-        <g class="flujo" stroke="#8b90a0" stroke-width="1.6" fill="none" marker-end="url(#fl)">
-          <path d="M126 78H188"/><path d="M190 100H128"/><path d="M354 64L416 32"/><path d="M416 88H356"/><path d="M416 145L356 114"/>
-        </g>
-        <text x="65" y="84" text-anchor="middle">Dashboard</text><text x="65" y="101" text-anchor="middle" class="s">PC por USB</text>
-        <text x="272" y="70" text-anchor="middle" style="font-weight:600">Creality 4.2.2</text><text x="272" y="89" text-anchor="middle" class="s">STM32: el cerebro</text><text x="272" y="106" text-anchor="middle" class="s">decide 500 veces/s</text>
-        <text x="157" y="71" text-anchor="middle" class="s">órdenes</text><text x="157" y="116" text-anchor="middle" class="s">datos</text>
-        <text x="527" y="36" text-anchor="middle">Motor a pasos → carro</text>
-        <text x="527" y="93" text-anchor="middle">Encoder θ · 2400 cuentas/vuelta</text>
-        <text x="527" y="150" text-anchor="middle">Encoder x · 60 000 cuentas/m</text>
-      </svg>
-      <div class="tiles">
-        <div class="tile"><span>Decide</span><b>500 /s</b><small>cada 2 ms</small></div>
-        <div class="tile"><span>Resolución θ</span><b>0.15°</b><small>2400 cuentas/vuelta</small></div>
-        <div class="tile"><span>Resolución x</span><b>0.017 mm</b><small>60 000 cuentas/m</small></div>
-        <div class="tile"><span>Dashboard</span><b>100 /s</b><small>460 800 baud; solo mira y manda órdenes</small></div>
-      </div>
-      <p>Todo el control vive en la Creality: si cierras esta página, el péndulo sigue arriba. El encoder x además vigila que el motor no pierda pasos. La ley de control está en <code>firmware/src/ley.c</code>, C puro: la misma que compila la placa la usa la simulación de Python (<code>python/sil.py</code>).</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic g">θ</span><span class="st"><b>El modelo físico</b><span>Una ecuación que describe cómo se cae y cómo lo empuja el carro</span></span></summary><div class="cuerpo">
-      <div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center">
-        <svg viewBox="0 0 150 140" width="150" role="img" aria-label="Carro y péndulo">
-          <line x1="8" y1="118" x2="142" y2="118" stroke="#3a4152" stroke-width="3"/>
-          <rect x="45" y="100" width="56" height="18" rx="5" fill="#4ea1ff"/>
-          <line x1="73" y1="100" x2="103" y2="26" stroke="#e8eaf0" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="103" cy="26" r="8" fill="#3ecf8e"/>
-          <line x1="73" y1="100" x2="73" y2="34" stroke="#8b90a0" stroke-dasharray="3 3"/>
-          <path d="M73 66 A34 34 0 0 1 86 69" stroke="#f5b041" stroke-width="2" fill="none"/>
-          <text x="81" y="60" style="fill:#f5b041">θ</text>
-          <path d="M48 132H98" stroke="#3ecf8e" stroke-width="2" marker-end="url(#fl)"/><text x="104" y="136" style="fill:#3ecf8e">a</text>
-          <path d="M128 30V62" stroke="#4ea1ff" stroke-width="2" marker-end="url(#fl)"/><text x="133" y="50" style="fill:#4ea1ff">g</text>
-        </svg>
-        <p class="lead">θ = 0 es arriba. La gravedad lo tira hacia afuera; acelerar el carro debajo de él lo endereza.</p>
-      </div>
-      <div class="eqb"><span class="ov">θ<i>··</i></span> = <span class="t1">α·sin θ</span> − <span class="t2">β·cos θ·a</span> − <span class="t3">γ·<span class="ov">θ<i>·</i></span> − c·sign(<span class="ov">θ<i>·</i></span>)</span></div>
-      <div class="leyenda"><span style="color:var(--acc)">gravedad: se cae</span><span style="color:var(--ok)">carro: lo endereza</span><span>fricción del pivote</span></div>
-      <div class="tiles">
-        <div class="tile"><span>α · qué tan rápido cae</span><b id="mAl">—</b><small>1/s²</small></div>
-        <div class="tile"><span>β · efecto del carro</span><b id="mBe">—</b><small>1/m</small></div>
-        <div class="tile"><span>α/β · debe dar g</span><b id="mG">—</b><small><span class="badge" id="mGok">sin datos</span></small></div>
-        <div class="tile"><span>Largo equivalente</span><b id="mL">—</b><small>mm (g/α)</small></div>
-      </div>
-      <p>Más masa en la punta alarga el largo equivalente: α baja, el péndulo cae más despacio y es más fácil de balancear (por eso el cubo ayuda).</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic y">K</span><span class="st"><b>Balance: control LQR</b><span>Cuatro números que deciden cuánto mover el carro</span></span></summary><div class="cuerpo">
-      <p class="lead">Cada 2 ms: medir, multiplicar por K, sumar y acelerar el carro. Nada más.</p>
-      <div class="eqb">a = −( <span class="t1">K₁·x</span> + <span class="t1">K₂·v</span> + <span class="t2">K₃·θ</span> + <span class="t2">K₄·ω</span> )</div>
-      <div class="tiles">
-        <div class="tile"><span>K₁ · posición x</span><b id="mK0">—</b><small>regresa el carro al centro</small></div>
-        <div class="tile"><span>K₂ · velocidad v</span><b id="mK1">—</b><small>frena el carro</small></div>
-        <div class="tile"><span>K₃ · ángulo θ</span><b id="mK2">—</b><small>corre debajo del péndulo</small></div>
-        <div class="tile"><span>K₄ · giro ω</span><b id="mK3">—</b><small>se adelanta a la caída</small></div>
-      </div>
-      <p>El LQR elige K balanceando qué tanto importa cada error contra cuánto esfuerzo hace el motor, a partir del modelo. Al calibrar se prueban 36 diseños contra golpes simulados con el tope real de 10 m/s².</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic v">↻</span><span class="st"><b>Swing-up: subirlo con energía</b><span>Columpiarlo como en el parque hasta que llegue arriba</span></span></summary><div class="cuerpo">
-      <div class="eqb">E = ½·ω² + α·(cos θ − 1)</div>
-      <div class="lbl"><span>Energía ahora (0 % colgando quieto · 100 % justo para llegar arriba)</span><b id="ePct">—</b></div>
-      <div class="ebar"><div id="eBar"></div></div>
-      <div class="pasos">
-        <div><b>Columpiar</b>El carro empuja a favor del movimiento: E sube en cada vaivén.</div>
-        <div><b>No salirse</b>Un resorte virtual (KX, KV) mantiene el carro cerca del centro.</div>
-        <div><b>Atrapar</b>A menos de 20° de arriba, con el carro centrado y V = eᵀPe chico (no llega demasiado rápido), entra el LQR. La referencia sale de donde está el carro y regresa al centro con feedforward: sin salto.</div>
-      </div>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic b">⚙</span><span class="st"><b>Calibrar varilla</b><span>Un minuto y el sistema se ajusta solo a cualquier varilla</span></span></summary><div class="cuerpo">
-      <div class="pasos">
-        <div><b>Mecer · 10 s</b>±1 cm, de 0.5 a 3 Hz.</div>
-        <div><b>Soltar · 6 s</b>Oscila libre: mide la fricción.</div>
-        <div><b>Ajustar</b>α, β, γ y c por mínimos cuadrados.</div>
-        <div><b>Diseñar</b>LQR + 36 pruebas de golpe + 96 swing-ups simulados.</div>
-      </div>
-      <p>«Probar» manda los valores; «Guardar» además los recuerda y los manda solo cada vez que te conectas.</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic b">ω̂</span><span class="st"><b>Observador: ω sin derivar</b><span>El doble de margen de fase y las rutinas grandes funcionan</span></span></summary><div class="cuerpo">
-      <p class="lead">Antes ω salía de restar la posición de hace 5 muestras. Cada cuenta del encoder vale 0.26 rad/s en esa resta; por K₄ son saltos de 1.7 m/s² en el carro, y el filtro que los suaviza atrasa ~6 ms.</p>
-      <div class="eqb">θ̂′ = θ̂ + T·ω̂ &nbsp; ω̂′ = ω̂ + T·(<span class="t1">α sin θ̂</span> − <span class="t2">β cos θ̂·a</span> + d̂) &nbsp; + <span class="t3">L·(θ medido − θ̂′)</span></div>
-      <div class="leyenda"><span style="color:var(--acc)">predice con el modelo</span><span style="color:var(--ok)">usa la a que el carro sí aplicó</span><span>corrige con lo que mide el encoder</span></div>
-      <div class="tiles">
-        <div class="tile"><span>Margen de fase</span><b>39° → 69°</b><small>medido por inyección (SIL)</small></div>
-        <div class="tile"><span>Margen de retardo</span><b>16 → 35 ms</b><small>el doble</small></div>
-        <div class="tile"><span>Error de ω</span><b>−42 %</b><small>0.066 → 0.038 rad/s</small></div>
-        <div class="tile"><span>Looping y bajarlo</span><b>sí / no</b><small>con observador / con derivada</small></div>
-      </div>
-      <p>El motor a pasos obedece la velocidad que se le manda, así que la aceleración que entra a la planta se conoce exacta: el observador (un Kalman estacionario de 3 estados) la usa para predecir y solo corrige con el encoder. El tercer estado, d̂, es la aceleración angular que el modelo no explica (fricción, golpes); su innovación detecta los golpes.</p>
-      <p>El costo, honesto: balanceando con la fricción real, θ rms sube de 0.71° a 0.89° en simulación (la derivada reacciona más rápido al pegarse y despegarse el pivote). Se dejó el observador porque duplica el margen y sin él el looping y el bajarlo no funcionan. «Derivada (antes)» en «Diagnóstico» regresa a lo que ya se probó en la placa.</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic y">≈</span><span class="st"><b>Fricción y el ciclo de 2.6 Hz</b><span>Lo que la simulación encontró</span></span></summary><div class="cuerpo">
-      <p class="lead">Balanceando, el péndulo temblaba a 2.6–2.9 Hz. La simulación con la planta identificada da el mismo ciclo: viene de compensar de más la fricción.</p>
-      <div class="tiles">
-        <div class="tile"><span>Fricción del pivote</span><b>1.4 rad/s²</b><small>identificada</small></div>
-        <div class="tile"><span>FC_A = 1.5 m/s² equivale a</span><b>12.9 rad/s²</b><small>β·FC_A: 9 veces más</small></div>
-        <div class="tile"><span>Sin compensar</span><b>0.8 Hz</b><small>ciclo lento de ±11 mm</small></div>
-        <div class="tile"><span>FC_A 1.0 · tanh</span><b>θ −39 %</b><small>a rms −42 % (1.06 → 0.61 m/s²)</small></div>
-      </div>
-      <p>Sin compensación, la fricción seca y la integral hacen un ciclo lento y grande; compensar mucho lo cambia por uno rápido y chico. 1.0 con tanh(ω/0.1) en vez de signo (sin saltos) es el mejor punto del barrido.</p>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic r">⛨</span><span class="st"><b>Seguridad por software</b><span>Sin agregar hardware</span></span></summary><div class="cuerpo">
-      <div class="pasos">
-        <div><b>Hombre muerto</b>Si control() no corre en 10 ms, la interrupción de pasos frena sola a 10 m/s² (antes el carro seguía a la última velocidad).</div>
-        <div><b>Watchdog</b>Si el programa se cuelga 250 ms, el IWDG reinicia la placa.</div>
-        <div><b>Salida que no frena</b>Con el motor activo, una línea por el USB solo sale si cabe; si no, se descarta y se cuenta.</div>
-        <div><b>Comandos por estado</b>«Calibrar θ», «x = 0», parámetros y homing solo con el motor quieto.</div>
-        <div><b>K validada</b>Routh-Hurwitz del lazo cerrado con α y β ±20 % antes de aceptarla.</div>
-        <div><b>Gobernador</b>Cada cambio de referencia dura lo necesario para no pedir más de 6 m/s² ni acercarse a ±15 cm.</div>
-      </div>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic v">✦</span><span class="st"><b>Rutinas: cómo se ven bien sin riesgo</b><span>Todas salen del mismo modelo</span></span></summary><div class="cuerpo">
-      <div class="eqb">y = x + θ/β &nbsp;⇒&nbsp; x = y − ÿ/α, &nbsp; θ = (β/α)·ÿ</div>
-      <p>Con la salida plana y, cualquier curva suave de y da la x, la θ y la aceleración exactas que el modelo puede seguir. El baile es y = A·sin(Ωt): θ se mece ±8° a 1.2 Hz. El traslado rápido es un polinomio de grado 7 lo más corto que permite el gobernador.</p>
-      <div class="pasos">
-        <div><b>Looping</b>El swing-up apunta a una energía mayor que la de arriba: da vueltas completas; luego baja la meta a 0 y lo atrapa.</div>
-        <div><b>Bajarlo</b>a = k·ω·cos θ: dE/dt = −β·k·ω²·cos²θ ≤ 0. Siempre quita energía hasta que cuelga quieto (3 s en simulación).</div>
-        <div><b>Golpe</b>Un pulso de 8 m/s² de ~15 ms da Δω = 1 rad/s; aguanta hasta ~3 rad/s.</div>
-        <div><b>Rescate</b>Cada ciclo se calcula V = eᵀPe (la función de Lyapunov del LQR). Si pasa de c = C_CAP 10 ms seguidos, el balance ya no alcanza: en vez de perseguirlo con el carro hasta el límite, lo deja caer y el control de energía lo regresa a E = 0 con el carro amarrado al centro. Lo atrapa arriba del lado que llegue, solo si V(x, v, θ, ω) &lt; c. En simulación atrapa ~9 de cada 10 golpes de 3.5 a 10 rad/s en ~1.2 s; si no, termina en LISTO como antes.</div>
-      </div>
-    </div></details>
-
-    <details class="ac"><summary><span class="ic r">!</span><span class="st"><b>Estados y seguridad</b><span>El estado actual se ilumina en el diagrama</span></span></summary><div class="cuerpo">
-      <svg class="sm" viewBox="0 0 640 150" width="100%" role="img" aria-label="Máquina de estados">
-        <g class="flujo" stroke="#8b90a0" stroke-width="1.5" fill="none" marker-end="url(#fl)">
-          <path d="M100 40H130"/><path d="M230 40H260"/><path d="M360 40H390"/><path d="M490 40H520"/><path d="M577 60V86H330V64"/><path d="M290 60V105"/><path d="M270 60L190 105"/><path d="M610 60V105"/>
-        </g>
-        <g id="sm-INACTIVO"><rect x="4" y="20" width="96" height="40" rx="10"/><text x="52" y="45" text-anchor="middle">INACTIVO</text></g>
-        <g id="sm-HOMING"><rect x="132" y="20" width="96" height="40" rx="10"/><text x="180" y="45" text-anchor="middle">HOMING</text></g>
-        <g id="sm-LISTO"><rect x="262" y="20" width="96" height="40" rx="10"/><text x="310" y="45" text-anchor="middle">LISTO</text></g>
-        <g id="sm-SUBIR"><rect x="392" y="20" width="96" height="40" rx="10"/><text x="440" y="45" text-anchor="middle">SUBIR</text></g>
-        <g id="sm-BALANCE"><rect x="522" y="20" width="110" height="40" rx="10"/><text x="577" y="45" text-anchor="middle">BALANCE</text></g>
-        <g id="sm-IDENT"><rect x="242" y="107" width="96" height="36" rx="10"/><text x="290" y="130" text-anchor="middle">IDENT</text></g>
-        <g id="sm-FALLA"><rect x="440" y="107" width="96" height="36" rx="10"/><text x="488" y="130" text-anchor="middle" style="fill:#ff5d5d">FALLA</text></g>
-        <text x="455" y="80" text-anchor="middle" class="s">se cae o pasa ±15 cm</text>
-        <g id="sm-PRUEBA"><rect x="120" y="107" width="96" height="36" rx="10"/><text x="168" y="130" text-anchor="middle">PRUEBA</text></g>
-        <g id="sm-BAJAR"><rect x="548" y="107" width="88" height="36" rx="10"/><text x="592" y="130" text-anchor="middle">BAJAR</text></g>
-      </svg>
-      <div class="tiles">
-        <div class="tile"><span>Péndulo &gt; 30°</span><b>LISTO</b><small>deja de balancear y frena</small></div>
-        <div class="tile"><span>Carro &gt; ±15 cm</span><b>LISTO</b><small>límite de software</small></div>
-        <div class="tile"><span>Pasos perdidos</span><b style="color:var(--bad)">FALLA</b><small>encoder y motor difieren 5 mm</small></div>
-        <div class="tile"><span>Final de carrera</span><b style="color:var(--bad)">FALLA</b><small>tocó el switch</small></div>
-        <div class="tile"><span>control() no corre 10 ms</span><b style="color:var(--bad)">FALLA</b><small>la interrupción de pasos frena sola a 10 m/s²</small></div>
-        <div class="tile"><span>Programa colgado 250 ms</span><b style="color:var(--bad)">reinicio</b><small>watchdog independiente (IWDG)</small></div>
-        <div class="tile"><span>Comando fuera de lugar</span><b>rechazado</b><small>p. ej. «Calibrar θ» balanceando</small></div>
-        <div class="tile"><span>K inestable</span><b>rechazada</b><small>Routh-Hurwitz con α, β ±20 %</small></div>
-      </div>
-    </div></details>
+    <p class="intro">La explicación completa (sistema, modelo, LQR, observador, swing-up, feedforward, rescate, seguridad y resultados) está en una página aparte para compartir: <a href="https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru" target="_blank" rel="noopener" style="color:var(--acc)">abrir la explicación ↗</a>. La ▶ Presentación de arriba sigue llevando paso a paso con la placa.</p>
   </section>
 
   <aside id="guia" hidden><button class="gx" onclick="guiaCerrar()" title="Cerrar (el avance se recuerda)">✕</button>
@@ -662,7 +500,6 @@ function explicar(){
   if(!ult)return;const n=EST[ult.st]||'',q=QUE[n]||[n,''];
   $('qtit').textContent=q[0];$('qtit').className='est-'+n;
   $('que').className='card est-'+n;
-  document.querySelectorAll('.sm g[id]').forEach(g=>{const on=g.id==='sm-'+n;g.classList.toggle('act',on);g.classList.toggle('mal',on&&n==='FALLA')});
   $('qtxt').textContent=n==='FALLA'?(razon?'Causa: '+razon+'. ':'')+'Toca DESHABILITAR y luego Homing.':q[1]+(n==='LISTO'&&razon?' (Lo último: '+razon+'.)':'');
   if(n==='INACTIVO'||n==='HOMING')razon='';
   const K=curK||[0,1,2,3].map(i=>parseFloat($('k'+i).value)||0),th=Math.atan2(Math.sin(ult.th),Math.cos(ult.th));
@@ -672,9 +509,6 @@ function explicar(){
   {$('ley').innerHTML=[...T,['total',tot,'']].map(([l,v,m])=>{const p=Math.min(50,Math.abs(v)/10*50);
     return '<div class="bar"><span>'+l+(m?' <small>('+m+')</small>':'')+'</span><div class="trk"><div class="fil" style="'+(v>=0?'left:50%':'right:50%')+';width:'+p+'%;'+(l==='total'?'background:var(--a);':'')+(act?'':'opacity:.35')+'"></div></div><span>'+v.toFixed(2)+'</span></div>'}).join('')
     +(act?'':'<small>(fuera de BALANCE el control no usa esta ley; las barras son solo lo que pediría)</small>')}
-  const P=curP;if(P){const g=P[0]/P[1],ok=Math.abs(g-9.81)<0.5;$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=g.toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0);
-    $('mGok').textContent=ok?'✓ cuadra con g = 9.81':'revisa la calibración';$('mGok').className='badge '+(ok?'ok':'mal')}
-  if(K.some(k=>k))K.forEach((k,i)=>$('mK'+i).textContent=k.toFixed(1));
   metricas();
 }
 let tUlt=0;const rastro=[];
@@ -719,7 +553,7 @@ function fase(){
   g.stroke();
   if(n){g.fillStyle=css('--a');g.beginPath();g.arc(X(d.th[n-1]),Y(d.w[n-1]),4,0,7);g.fill()}
   if(ult){const al=curP?curP[0]:84.5,E=(0.5*ult.w*ult.w+al*(Math.cos(ult.th)-1)+2*al)/(2*al),pc=Math.round(E*100);
-    $('vE').textContent='energía '+pc+' %';$('ePct').textContent=pc+' %';$('eBar').style.width=Math.max(0,Math.min(100,pc))+'%'}
+    $('vE').textContent='energía '+pc+' %'}
 }
 // ---------- Exportar a Python / MATLAB ----------
 function modelo(){

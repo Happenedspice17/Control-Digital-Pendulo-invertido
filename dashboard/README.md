@@ -12,7 +12,7 @@ Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic e
 - **☀ / A+** (arriba): fondo claro para proyector y letra 125 / 150 %; se recuerda en ese navegador
 - «Qué está pasando»: explica el estado actual y, si hay FALLA, la causa
 - Ley de control en vivo (cuánto pide cada término de K) y plano de fase θ–ω con la energía del swing-up
-- «¿Cómo funciona?»: diagrama, modelo con los α y β actuales, LQR, swing-up, calibración y seguridad
+- «¿Cómo funciona?»: enlace a la explicación completa para compartir (https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru); el dashboard queda solo para operar
 - Checklist «Arranque desde cero» para el día de la demo
 - Referencias: onda cuadrada (`w`), rampa ±8 cm con feedforward (`v`), centro y a mano
 - «Habilitar / Subir» empieza a grabar y «DESHABILITAR» detiene; «Exportar» baja la corrida (CSV) con un script de Python o MATLAB: polos, θ/a, LQR continuo y discreto, lugar de las raíces, Bode, respuestas y real contra simulación
@@ -25,7 +25,7 @@ Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic e
 - **Autoajuste**: prueba 9 pesos del LQR balanceando y se queda con el de menor costo medido
 - **Caja negra**: los últimos 3.5 s a 500 Hz, gráfica y CSV
 - **Gemelo digital**: θ del modelo integrado con la aceleración medida, encima de θ real
-- «¿Cómo funciona?» explica además el observador, la fricción, la seguridad por software y las rutinas
+- **Rescate** on/off y «Golpe fuerte» en Rutinas
 
 > El paro de emergencia **físico** sigue siendo obligatorio.
 
