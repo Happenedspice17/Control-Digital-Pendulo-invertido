@@ -13,6 +13,13 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ---
 
+## Varilla de 6 mm y gobernador sin trabas
+
+- **Cubo para la varilla nueva de Ø6:** `d_var` 8 → 6 en `cad/pendulo.scad`, `stl/cubo.stl` regenerado (barreno de 6.2 mm; el del eje del encoder no cambia). Al cambiar la varilla: «Calibrar varilla» en el dashboard (α, β y la fricción cambian).
+- **FALLA al atrapar el swing-up (primera prueba en la placa):** la grabación muestra un hueco de 29 ms justo en SUBIR → BALANCE. El gobernador evaluaba el polinomio del feedforward ~200 veces en un STM32 sin FPU (~10 ms) y disparaba el freno de «control detenido». Ahora usa tablas de 33 puntos calculadas al arrancar y una bisección acotada (≤ 7 evaluaciones, < 1 ms). Mismos tiempos de trayectoria que antes (±5 %) y la aceleración pico sigue ≤ 6 m/s².
+
+---
+
 ## Mejoras de software y firmware (sin hardware nuevo)
 
 - **Ley de control en C puro** (`firmware/src/ley.c`): el firmware la compila y `python/sil.py` la simula tal cual con la planta identificada. Reproduce sin ajustes la captura (19.8°, ω −4.3 rad/s) y el ciclo de 2.6 Hz medidos. `verificar_parametros.py` revisa que Python, firmware y MATLAB coincidan. GitHub Actions corre las dos cosas y compila el firmware.

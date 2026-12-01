@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 float ley_envolver(float ang);
+void ley_iniciar(void);   // tablas del gobernador: una vez al arrancar, fuera del lazo
 
 // Observador (Kalman estacionario) de [θ, ω, d]: d es la aceleración angular que el modelo no explica
 // (fricción, golpes). Usa la aceleración que realmente se aplicó al carro, que se conoce exacta.

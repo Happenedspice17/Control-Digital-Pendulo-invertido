@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1796086721.2917657,
-    "seen": 1796087195.375743,
-    "ast_hash": "fa600ebdf4db1c674022cfc1347d035e",
+    "mtime": 1796088287.4199069,
+    "seen": 1796088451.2264512,
+    "ast_hash": "da4b09ff4142f3ec6bd4ed56367fbf82",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "cad/README.md": {
-    "mtime": 1796081440.5696263,
-    "seen": 1796084204.847984,
-    "ast_hash": "3c0ac6fdc974cea5dbece4c895a6d169",
+    "mtime": 1796088450.407365,
+    "seen": 1796088451.2264853,
+    "ast_hash": "e0ef6858a6770c2c531af04196ac1ba8",
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1796087193.1625175,
-    "seen": 1796087195.3758059,
-    "ast_hash": "463187c0ecb1897845083391fccdcf48",
+    "mtime": 1796088450.4079955,
+    "seen": 1796088451.2264912,
+    "ast_hash": "0e3a08eafb48b361208ddeb33c253b44",
     "semantic_hash": ""
   },
   "firmware/subir.py": {
@@ -402,21 +402,21 @@
     "semantic_hash": ""
   },
   "firmware/include/ley.h": {
-    "mtime": 1796085327.5742407,
-    "seen": 1796087195.375739,
-    "ast_hash": "852749ff270b08d295ebf44b9bac67b8",
+    "mtime": 1796088275.4549115,
+    "seen": 1796088451.2264476,
+    "ast_hash": "a8e6334236dac652e4051d03c1f802b0",
     "semantic_hash": ""
   },
   "firmware/src/ley.c": {
-    "mtime": 1796085936.390828,
-    "seen": 1796087195.375741,
-    "ast_hash": "51d1fff4fce219147fd1030a18cabb25",
+    "mtime": 1796088274.2109115,
+    "seen": 1796088451.22645,
+    "ast_hash": "4a6b2553989181ed56a2660dc476b191",
     "semantic_hash": ""
   },
   "python/sil.py": {
-    "mtime": 1796086721.3087153,
-    "seen": 1796087195.3757756,
-    "ast_hash": "d026b2d8b912ae754038daedc1aa097d",
+    "mtime": 1796088287.4203975,
+    "seen": 1796088451.2264707,
+    "ast_hash": "38066cdd1510b7a8d5f518bac82b008c",
     "semantic_hash": ""
   },
   "python/verificar_parametros.py": {

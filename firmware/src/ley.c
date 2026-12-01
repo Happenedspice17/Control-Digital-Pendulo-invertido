@@ -79,31 +79,53 @@ void ley_ff(float u, float T, float xA, float d, float alpha, float beta, Ref *r
   ley_plana(y, alpha, beta, r);
 }
 
+// El gobernador corre dentro de control(), en un STM32 sin FPU: evaluar el polinomio cientos de veces tardaba
+// ~10 ms y disparaba el freno de «control detenido». s, s'' y s'''' se tabulan una vez (ley_iniciar) y cada
+// evaluación es un barrido de 33 multiplicaciones; ley_ff_tiempo hace a lo más 7.
+#define NU 33
+static float P0[NU], P2[NU], P4[NU];
+static int tablas = 0;
+
+void ley_iniciar(void) {
+  float p[5];
+  for (int i = 0; i < NU; i++) {
+    poli7(i / (NU - 1.0f), p);
+    P0[i] = p[0]; P2[i] = p[2]; P4[i] = p[4];
+  }
+  tablas = 1;
+}
+
 static float pico_aff(float T, float alpha) {   // máx |s'' − s''''/α| con d = 1
-  float m = 0, p[5];
-  for (int i = 0; i <= 64; i++) {
-    poli7(i / 64.0f, p);
-    float v = fabsf(p[2] / (T * T) - p[4] / (alpha * T * T * T * T));
+  if (!tablas) ley_iniciar();
+  float k = 1 / (alpha * T * T), m = 0;
+  for (int i = 0; i < NU; i++) {
+    float v = fabsf(P2[i] - k * P4[i]);
     if (v > m) m = v;
   }
-  return m;
+  return 1.02f * m / (T * T);   // 2 % por el muestreo de la tabla
 }
 
 float ley_ff_tiempo(float d, float alpha, float tMin, float aMax) {
-  float T = tMin;
-  for (int i = 0; i < 60 && fabsf(d) * pico_aff(T, alpha) > aMax; i++) T *= 1.08f;
-  return T;
+  float r = fabsf(d) * pico_aff(tMin, alpha) / aMax;
+  if (r <= 1) return tMin;
+  // el pico baja entre 1/T² y 1/T⁴: con tMin·r^½ seguro alcanza; con tMin·r^¼ a lo más justo
+  float hi = tMin * sqrtf(r), lo = tMin * sqrtf(sqrtf(r));
+  for (int i = 0; i < 6; i++) {
+    float m = 0.5f * (lo + hi);
+    if (fabsf(d) * pico_aff(m, alpha) > aMax) lo = m; else hi = m;
+  }
+  return hi;
 }
 
 float ley_ff_exceso(float d, float T, float alpha) {
-  float lo = 0, hi = 1, p[5];
-  for (int i = 0; i <= 64; i++) {
-    poli7(i / 64.0f, p);
-    float v = p[0] - p[2] / (alpha * T * T);
+  if (!tablas) ley_iniciar();
+  float k = 1 / (alpha * T * T), lo = 0, hi = 1;
+  for (int i = 0; i < NU; i++) {
+    float v = P0[i] - k * P2[i];
     if (v < lo) lo = v;
     if (v > hi) hi = v;
   }
-  return fabsf(d) * fmaxf(-lo, hi - 1);
+  return 1.02f * fabsf(d) * fmaxf(-lo, hi - 1);
 }
 
 // s⁴ + a3 s³ + a2 s² + a1 s + a0 de det(sI − (A − BK)) con γ = 0 (sin fricción: el peor caso)

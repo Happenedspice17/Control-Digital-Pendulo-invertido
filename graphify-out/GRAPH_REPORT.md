@@ -1,25 +1,24 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-12-01)
 
 ## Corpus Check
-- 47 files · ~65,067 words
+- 47 files · ~65,446 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
 - WARNING: 26 of 101 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 376 nodes · 579 edges · 26 communities (22 shown, 4 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 37 edges (avg confidence: 0.86)
+- 378 nodes · 583 edges · 25 communities (21 shown, 4 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `166f8bbf`
+- Built from commit: `1b1c80a9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - firmware/src/main.cpp
 - BOM — Opciones evaluadas (referencia)
-- Salida
 - Conexiones — Mecánicas y Eléctricas
 - Firmware — Creality 4.2.2 (STM32F103RET6)
 - BOM_opciones.md
@@ -52,9 +51,9 @@
 5. `Manual de ensamble` - 15 edges
 6. `Estado` - 11 edges
 7. `swingup()` - 11 edges
-8. `Puesta en marcha` - 11 edges
-9. `bode_medido()` - 10 edges
-10. `Historial de cambios y revisiones` - 10 edges
+8. `Historial de cambios y revisiones` - 11 edges
+9. `Puesta en marcha` - 11 edges
+10. `bode_medido()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Qué tiene` --references--> `control()`  [INFERRED]
@@ -65,25 +64,21 @@
   firmware/README.md → firmware/src/main.cpp
 - `Protecciones` --references--> `control()`  [INFERRED]
   firmware/README.md → firmware/src/main.cpp
-- `control()` --calls--> `ley_bajar()`  [INFERRED]
+- `encCero()` --calls--> `obs_iniciar()`  [INFERRED]
   firmware/src/main.cpp → firmware/src/ley.c
 
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 4 thin omitted)
+## Communities (25 total, 4 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
 Cohesion: 0.09
-Nodes (39): bode_acum(), bode_iniciar(), bode_resultado(), aBootloader(), ayuda(), bkpAcceso(), bodeTicks(), cajaDescargar() (+31 more)
+Nodes (35): aBootloader(), ayuda(), bkpAcceso(), cajaDescargar(), cambiar(), colgandoAlCentro(), comando(), encCero() (+27 more)
 
 ### Community 1 - "BOM — Opciones evaluadas (referencia)"
 Cohesion: 0.15
 Nodes (13): 1. Selección de actuador, 2.1 Control y electrónica, 2.2 Mecánica, 2.3 Opción A+ (stepper de lazo cerrado), 2. BOM — Opción A: Stepper (recomendada), 3. BOM — Opción B: Motor DC con encoder (control por fuerza), 4. Herramientas / consumibles, 5. Asignación de pines (Arduino Mega, opción A) (+5 more)
-
-### Community 2 - "Salida"
-Cohesion: 0.40
-Nodes (3): Salida, b, n
 
 ### Community 3 - "Conexiones — Mecánicas y Eléctricas"
 Cohesion: 0.22
@@ -110,8 +105,8 @@ Cohesion: 0.20
 Nodes (10): Estado, BAJAR, BALANCE, FALLA, HOMING, IDENT, INACTIVO, LISTO (+2 more)
 
 ### Community 9 - "ley.c"
-Cohesion: 0.11
-Nodes (22): Bode, Obs, Ref, hurwitz(), ley_amax(), ley_bajar(), ley_balance(), ley_energia() (+14 more)
+Cohesion: 0.10
+Nodes (30): Bode, Obs, Ref, bode_acum(), bode_iniciar(), bode_resultado(), hurwitz(), ley_amax() (+22 more)
 
 ### Community 10 - "Manual de ensamble"
 Cohesion: 0.09
@@ -147,7 +142,7 @@ Nodes (3): Boundaries, Output, Scan
 
 ### Community 20 - "Cableado y firmware"
 Cohesion: 0.08
-Nodes (24): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación final (reporte, manual, CAD), Documentación y herramientas, ESP32 alimentado desde la placa, Estado actual (+16 more)
+Nodes (25): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación final (reporte, manual, CAD), Documentación y herramientas, ESP32 alimentado desde la placa, Estado actual (+17 more)
 
 ### Community 22 - "Puesta en marcha"
 Cohesion: 0.11
@@ -163,22 +158,22 @@ Nodes (4): Conclusión, Modelo de dinámica del péndulo (física + red neuronal
 
 ## Knowledge Gaps
 - **13 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+8 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 191 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 192 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `control()` connect `firmware/src/main.cpp` to `ley.c`, `Firmware — Creality 4.2.2 (STM32F103RET6)`, `Cableado y firmware`, `BOM_opciones.md`?**
-  _High betweenness centrality (0.368) - this node is a cross-community bridge._
+- **Why does `control()` connect `ley.c` to `firmware/src/main.cpp`, `Firmware — Creality 4.2.2 (STM32F103RET6)`, `Cableado y firmware`, `BOM_opciones.md`?**
+  _High betweenness centrality (0.369) - this node is a cross-community bridge._
 - **Are the 17 inferred relationships involving `control()` (e.g. with `Qué tiene` and `Solo USB y salida serie que no frena el control`) actually correct?**
   _`control()` has 17 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
-  _Cohesion score 0.09343200740055504 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08879492600422834 - nodes in this community are weakly interconnected._
 - **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.224) - this node is a cross-community bridge._
+  _High betweenness centrality (0.227) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `comando()` (e.g. with `bode_iniciar()` and `ley_k_valido()`) actually correct?**
   _`comando()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `BOM_opciones.md` be split into smaller, more focused modules?**

@@ -259,8 +259,11 @@ float frenar(float vel) {
 void planear(float objetivo, float tMin) {
   const float lim = XR_LIM;
   float al = prm[P_ALPHA], T = ley_ff_tiempo(objetivo - xr, al, tMin, AFF_MAX);
-  while (fmaxf(fabsf(xr), fabsf(objetivo)) + ley_ff_exceso(objetivo - xr, T, al) > lim && T < 4) T *= 1.1f;
-  float ex = ley_ff_exceso(objetivo - xr, T, al), pedido = objetivo;
+  float m = fmaxf(fabsf(xr), fabsf(objetivo)), ex = ley_ff_exceso(objetivo - xr, T, al), pedido = objetivo;
+  if (m + ex > lim && lim > m) {   // el sobrepaso baja como 1/T²: se alarga T de una vez
+    T = fminf(4, T * sqrtf(ex / (lim - m)));
+    ex = ley_ff_exceso(objetivo - xr, T, al);
+  }
   if (fabsf(objetivo) + ex > lim) objetivo = copysignf(fmaxf(lim - ex, 0), objetivo);
   if (T > tMin * 1.05f || objetivo != pedido) {
     ser.print("# gobernador: "); ser.print(xr * 1000, 0); ser.print(" -> "); ser.print(objetivo * 1000, 0);
@@ -772,6 +775,7 @@ void setup() {
   pinMode(PIN_LIM_IZQ, INPUT_PULLUP);
   pinMode(PIN_LIM_DER, INPUT_PULLUP);
 
+  ley_iniciar();
   encInit();
   encCero();
   encXInit();

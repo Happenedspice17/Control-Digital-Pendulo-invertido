@@ -46,6 +46,7 @@ class Bode(ctypes.Structure):
 
 for nombre, res, args in [
     ("ley_envolver", F, [F]),
+    ("ley_iniciar", None, []),
     ("obs_iniciar", None, [ctypes.POINTER(Obs), F]),
     ("obs_paso", None, [ctypes.POINTER(Obs), F, F, F, F, F, PF, F]),
     ("ley_balance", F, [PF, F, F, PF, PF, F, F, F, F, F, F, ctypes.c_int]),
@@ -65,6 +66,9 @@ for nombre, res, args in [
 ]:
     fn = getattr(ley, nombre)
     fn.restype, fn.argtypes = res, args
+
+
+ley.ley_iniciar()
 
 
 def fa(v):
@@ -307,8 +311,9 @@ def baile(th_amp=np.radians(8), f=1.2, dur=10):
 def planear(xr, obj, tmin):
     """Lo mismo que planear() en main.cpp: alarga T si el feedforward pide más de AFF_MAX o si xr se acerca a XREF_MAX."""
     lim = G["XR_LIM"]; T = ley.ley_ff_tiempo(F(obj - xr), F(AL), F(tmin), F(G["AFF_MAX"]))
-    while max(abs(xr), abs(obj)) + ley.ley_ff_exceso(F(obj - xr), F(T), F(AL)) > lim and T < 4: T *= 1.1
-    ex = ley.ley_ff_exceso(F(obj - xr), F(T), F(AL))
+    m = max(abs(xr), abs(obj)); ex = ley.ley_ff_exceso(F(obj - xr), F(T), F(AL))
+    if m + ex > lim > m:
+        T = min(4, T * np.sqrt(ex / (lim - m))); ex = ley.ley_ff_exceso(F(obj - xr), F(T), F(AL))
     if abs(obj) + ex > lim: obj = np.copysign(max(lim - ex, 0), obj)
     return obj, T
 
