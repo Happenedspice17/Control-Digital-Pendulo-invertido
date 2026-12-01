@@ -58,7 +58,7 @@
 #define A_MAX         10.0f      // m/s^2; con 15 el motor perdió pasos ante un golpe (FALLA); 9.6 probado sin perder
 #define V_MAX         0.6f       // m/s
 #define A_FRENO       3.0f       // m/s^2 al detenerse fuera de BALANCE
-#define FC_A          1.0f       // m/s^2, compensación de fricción del pivote (0 = sin compensar); 1.5 sobrecompensa (ver python/sil.py)
+#define FC_A          0.009f     // m/s^2, compensación de fricción del pivote (0 = sin compensar); varilla Ø6 mm casi sin fricción seca (calibración 1-dic-2026)
 #define X_SUAVE       0.15f      // m, límite por software desde el centro (+34 mm de frenado < 194 mm)
 #define ANG_ARMAR     0.087f     // rad (5°) entra a BALANCE
 #define T_ARMAR_MS    3000       // ms derecho y quieto antes de entrar a BALANCE
@@ -74,13 +74,13 @@
 
 // ---- Swing-up (comando e con el péndulo colgando; ver python/swingup.py) ----
 #define SU_KE         3.0f       // ganancia sobre la energía
-#define SU_E0         30.0f      // 1/s², energía extra abajo (baja lineal a 0 arriba): la fricción del pivote se come ~15 por medio columpio
+#define SU_E0         0.1845f    // 1/s², energía extra abajo (baja lineal a 0 arriba); escala con la fricción seca (calibración 1-dic-2026)
 #define SU_AMAX       4.0f       // m/s^2, aceleración máx. para bombear
-#define SU_KX         20.0f      // 1/s^2, resorte que lo mantiene al centro
-#define SU_KV         4.0f       // 1/s, amortiguador del carro
+#define SU_KX         30.0f      // 1/s^2, resorte que lo mantiene al centro
+#define SU_KV         6.0f       // 1/s, amortiguador del carro
 #define SU_WMIN       0.5f       // rad/s: abajo de esto no cambia el signo (quita la vibración inicial)
 #define SU_ANG        0.35f      // rad (20°): entra el LQR
-#define SU_CAP        0.12f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
+#define SU_CAP        0.08f      // m: solo atrapa si |x + SU_TV·v| < SU_CAP (si no, espera el siguiente columpio)
 #define SU_TV         0.0f       // s
 #define SU_XMAX       0.14f      // m: si se pasa, aborta (riel ±0.194, frena en 12 mm)
 #define SU_T_MS       20000      // ms sin subir -> aborta
@@ -113,19 +113,21 @@
 #define BAILE_HZ      1.2f
 #define BAILE_RAMPA   2.5f       // s para entrar y salir suave
 #define GOLPE_A       8.0f       // m/s², pulso del golpe programado (comando g)
-#define GOLPE_MAX     5.0f       // rad/s, golpe más fuerte permitido (sil.py: aguanta ~3.25; más fuerte lo atrapa el rescate)
+#define GOLPE_MAX     5.0f       // rad/s, golpe más fuerte permitido (sil.py, varilla Ø6 mm: aguanta ~2.0; más fuerte lo atrapa el rescate)
 #define RET_MAX       40         // muestras: retardo artificial máximo de la salida (80 ms, comando T)
 #define RESCATE       1          // 1: si un golpe lo saca de la región de captura, lo deja caer y lo vuelve a subir (comando R)
-#define RESC_FV       1.0f       // rescate si V = eᵀPe > RESC_FV·C_CAP (sil.py: el golpe límite ~3.3 rad/s da V ≈ C_CAP)
+#define RESC_FV       1.0f       // rescate si V = eᵀPe > RESC_FV·C_CAP (sil.py: el golpe límite ~2.0–2.25 rad/s da V ≈ 11 400–14 400 ≈ C_CAP)
 #define RESC_N        5          // ciclos seguidos con V > C_CAP para declararlo perdido (10 ms: ignora un pico de ruido)
 #define RESC_FCAP     0.6f       // en el rescate atrapa solo con V < RESC_FCAP·C_CAP: histéresis contra salir y volver a entrar en 2 ms
 #define RESC_GRACIA   0.3f       // s tras atrapar en que no se revisa V (todavía está convergiendo)
-#define RESC_E0       10.0f      // 1/s², energía extra del rescate (escala con SU_E0 calibrado): solo medio columpio de fricción
-#define RESC_KX       40.0f      // 1/s², resorte al centro del rescate (el doble que el swing-up: viene con el carro ya lejos)
+#define RESC_E0       0.0615f    // 1/s², energía extra del rescate = SU_E0/3 (escala con SU_E0 calibrado): solo medio columpio de fricción
+#define RESC_KX       40.0f      // 1/s², resorte al centro del rescate (más que el swing-up: viene con el carro ya lejos)
 #define RESC_KV       8.0f       // 1/s
 #define LOOP_E        0.6f       // energía extra en el looping, en fracciones de α (comando L)
 #define LOOP_MAX      3          // vueltas máximas
-#define BJ_KD         0.3f       // m/s² por rad/s: bajar el péndulo (comando D) quitándole energía
+#define BJ_KD         0.4f       // m/s² por rad/s: bajar el péndulo (comando D) quitándole energía
+#define BJ_KX         20.0f      // 1/s², resorte al centro al bajarlo (propio: con el 30/6 del swing-up de la varilla Ø6 tardaba ~14 s)
+#define BJ_KV         4.0f       // 1/s
 #define BJ_T_MS       15000      // ms para quedar colgando quieto
 
 // ---- Diagnóstico ----

@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Valores de fábrica de la varilla Ø6
+
+parametros.py, parametros.m, config.h y gains.h con la calibración del 1-dic (α 57.693, β 5.8522, γ 0.067, c 0.0088, FC_A 0.009, SU_E0 0.1845, SU_KX 30, SU_KV 6, SU_CAP 0.08, M 7.2/6.4, RESC_E0 = SU_E0/3). diseno_lqr.py da K = [−43.3965, −24.1725, −70.8793, −9.1803] (igual a la del dashboard), L = [0.3002, 27.82, 1106.9], C_CAP 15 000. verificar_parametros: 39/39. SIL con la planta nueva: golpe máximo sin rescate 2.0 rad/s (β menor), rescate 8/8 en las cinco plantas, swing-up en las cinco, g4.5 atrapado en 0.79 s. BAJAR reusaba SU_KX/SU_KV y con 30/6 tardaba ~14 s en aquietarse: ahora tiene los suyos (BJ_KX 20, BJ_KV 4, BJ_KD 0.4) y queda quieto en 5.5 s. El looping simulado con 30/6 llega al riel: pendiente reajustarlo y probarlo en la placa.
+
 ## Corrida final y valores de fábrica (1-dic-2026)
 
 Placa con fw d2f2322 y M7.2,6.4: 142.8 s, 135 s balanceando sin caídas; 4 rescates (ω hasta 4.6 rad/s), todos atrapados; mejor ventana de 8 s θ rms 0.076°, carro ±0.5 mm, a rms 0.65 m/s², a máx 7.15 m/s². En total 13 rescates en la placa, todos atrapados. La sesión corrió con la K de fábrica: al conectar, P, M y k llegaban seguidos y el búfer de entrada de 64 B mezclaba la k («formato»); ahora 256 B, envío espaciado, la K solo se guarda en el navegador si la placa la acepta y una K guardada que la placa rechaza se borra. El autoajuste eligió la K de fábrica por menor costo medido, pero la placa la rechaza con los α, β nuevos (Routh-Hurwitz ±20 %). Los valores calibrados de la varilla Ø6 mm (α 57.69, β 5.852, K −43.40, −24.17, −70.88, −9.18, M 7.2/6.4) pasan a ser los de fábrica.

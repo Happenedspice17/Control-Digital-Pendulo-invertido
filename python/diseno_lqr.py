@@ -51,7 +51,7 @@ gh = AQUI.parent / "firmware" / "include" / "gains.h"
 gh.write_text(
     "#pragma once\n"
     f"// Generado por python/diseno_lqr.py ({datetime.date.today()})\n"
-    f"// m_var = {p.m_var} kg, L_var = {p.L_var} m, a_var = {p.a_var} m, m_tip = {p.m_tip} kg\n"
+    f"// α = {p.alpha}, β = {p.beta}, γ = {p.gam} (varilla Ø6 mm, calibración del 1-dic-2026; ver parametros.py)\n"
     f"// Q = diag({p.Q}), R = {p.R:g}, Ts = {p.Ts:g} s\n"
     f"#define CTL_HZ {round(1 / p.Ts)}\n"
     "static const float K_LQR[4] = {" + ", ".join(f"{k:.6f}f" for k in K) + "};\n"

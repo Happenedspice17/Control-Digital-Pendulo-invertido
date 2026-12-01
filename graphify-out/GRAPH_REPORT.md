@@ -1,31 +1,31 @@
 # Graph Report - Control-Digital-Pendulo-invertido  (2026-12-01)
 
 ## Corpus Check
-- 48 files · ~69,939 words
+- 48 files · ~77,725 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 26 file(s) not represented in the graph (top: .stl 11, .csv 5, (none) 3)
-- WARNING: 26 of 102 files seen (25%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 27 file(s) not represented in the graph (top: .stl 11, .csv 5, .tex 4)
+- WARNING: 27 of 104 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 389 nodes · 610 edges · 25 communities (21 shown, 4 thin omitted)
+- 410 nodes · 634 edges · 25 communities (21 shown, 4 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 43 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `306bdaf9`
+- Built from commit: `855b8a0a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - firmware/src/main.cpp
 - BOM — Opciones evaluadas (referencia)
+- 1. Mecánica
 - Salida
 - Firmware — Creality 4.2.2 (STM32F103RET6)
 - BOM_opciones.md
 - sil.py
 - diseno_lqr.py
 - Estado
-- ley.c
 - Manual de ensamble
 - CLAUDE.md
 - .claude/CLAUDE.md
@@ -45,10 +45,10 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `control()` - 31 edges
-2. `comando()` - 21 edges
-3. `principal()` - 20 edges
-4. `Sim` - 16 edges
-5. `Historial de cambios y revisiones` - 16 edges
+2. `Historial de cambios y revisiones` - 28 edges
+3. `comando()` - 21 edges
+4. `principal()` - 20 edges
+5. `Sim` - 16 edges
 6. `Manual de ensamble` - 15 edges
 7. `Estado` - 11 edges
 8. `swingup()` - 11 edges
@@ -60,12 +60,12 @@
   dashboard/README.md → firmware/src/main.cpp
 - `Solo USB y salida serie que no frena el control` --references--> `control()`  [INFERRED]
   docs/CAMBIOS.md → firmware/src/main.cpp
-- `Gobernador: tope de velocidad` --references--> `ley_ff_vpico()`  [INFERRED]
-  docs/CAMBIOS.md → firmware/src/ley.c
 - `Comandos serie` --references--> `control()`  [INFERRED]
   firmware/README.md → firmware/src/main.cpp
 - `Protecciones` --references--> `control()`  [INFERRED]
   firmware/README.md → firmware/src/main.cpp
+- `Gobernador: tope de velocidad` --references--> `ley_ff_vpico()`  [INFERRED]
+  docs/CAMBIOS.md → firmware/src/ley.c
 
 ## Import Cycles
 - None detected.
@@ -73,12 +73,16 @@
 ## Communities (25 total, 4 thin omitted)
 
 ### Community 0 - "firmware/src/main.cpp"
-Cohesion: 0.09
-Nodes (40): bode_acum(), bode_iniciar(), bode_resultado(), aBootloader(), ayuda(), bkpAcceso(), bodeTicks(), cajaDescargar() (+32 more)
+Cohesion: 0.06
+Nodes (65): Gobernador: tope de velocidad, Bode, Obs, Ref, bode_acum(), bode_iniciar(), bode_resultado(), hurwitz() (+57 more)
 
 ### Community 1 - "BOM — Opciones evaluadas (referencia)"
 Cohesion: 0.15
 Nodes (13): 1. Selección de actuador, 2.1 Control y electrónica, 2.2 Mecánica, 2.3 Opción A+ (stepper de lazo cerrado), 2. BOM — Opción A: Stepper (recomendada), 3. BOM — Opción B: Motor DC con encoder (control por fuerza), 4. Herramientas / consumibles, 5. Asignación de pines (Arduino Mega, opción A) (+5 more)
+
+### Community 2 - "1. Mecánica"
+Cohesion: 0.22
+Nodes (9): 1. Mecánica, 2. Eléctrica, Conexiones — Mecánicas y Eléctricas, Detalle de conectores, Idea clave, Reglas de montaje, Verificaciones antes de energizar, Vista frontal (todo el sistema) (+1 more)
 
 ### Community 3 - "Salida"
 Cohesion: 0.40
@@ -89,7 +93,7 @@ Cohesion: 0.18
 Nodes (11): Cableado, Comandos serie, Compilar y cargar, Código, Filtro RC de los conectores de final de carrera, Firmware — Creality 4.2.2 (STM32F103RCT6), Máquina de estados, Opciones en `config.h` (+3 more)
 
 ### Community 5 - "BOM_opciones.md"
-Cohesion: 0.07
+Cohesion: 0.08
 Nodes (25): Ajustar si no coincide, Cómo va, Piezas impresas, Revisado en el modelo, Calibrar varilla, Dashboard (USB), Qué tiene, Uso (+17 more)
 
 ### Community 6 - "sil.py"
@@ -103,10 +107,6 @@ Nodes (7): entrar(), puerto(), git(), regresores(), f(), _prueba(), simular()
 ### Community 8 - "Estado"
 Cohesion: 0.20
 Nodes (10): Estado, BAJAR, BALANCE, FALLA, HOMING, IDENT, INACTIVO, LISTO (+2 more)
-
-### Community 9 - "ley.c"
-Cohesion: 0.11
-Nodes (24): Bode, Obs, Ref, hurwitz(), ley_amax(), ley_bajar(), ley_balance(), ley_energia() (+16 more)
 
 ### Community 10 - "Manual de ensamble"
 Cohesion: 0.09
@@ -141,8 +141,8 @@ Cohesion: 0.50
 Nodes (3): Boundaries, Output, Scan
 
 ### Community 20 - "Cableado y firmware"
-Cohesion: 0.07
-Nodes (30): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Dashboard: modo proyector, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación final (reporte, manual, CAD), Documentación y herramientas, ESP32 alimentado desde la placa (+22 more)
+Cohesion: 0.05
+Nodes (41): 5 V y GND compartidos por los dos encoders, Cableado y firmware, Conectores con su nombre real, Corrida final y valores de fábrica (1-dic-2026), Dashboard: modo proyector, Diseño mínimo (sin ejes, rodamientos ni acoples), Documentación final (reporte, manual, CAD), Documentación y herramientas (+33 more)
 
 ### Community 22 - "Puesta en marcha"
 Cohesion: 0.11
@@ -158,23 +158,23 @@ Nodes (4): Conclusión, Modelo de dinámica del péndulo (física + red neuronal
 
 ## Knowledge Gaps
 - **13 isolated node(s):** `INACTIVO`, `HOMING`, `LISTO`, `BALANCE`, `FALLA` (+8 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 196 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 216 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `control()` connect `firmware/src/main.cpp` to `ley.c`, `Firmware — Creality 4.2.2 (STM32F103RET6)`, `Cableado y firmware`, `BOM_opciones.md`?**
-  _High betweenness centrality (0.247) - this node is a cross-community bridge._
+- **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `firmware/src/main.cpp`, `BOM_opciones.md`?**
+  _High betweenness centrality (0.280) - this node is a cross-community bridge._
 - **Are the 17 inferred relationships involving `control()` (e.g. with `Qué tiene` and `Solo USB y salida serie que no frena el control`) actually correct?**
   _`control()` has 17 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `INACTIVO`, `HOMING`, `LISTO` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `firmware/src/main.cpp` be split into smaller, more focused modules?**
-  _Cohesion score 0.09219858156028368 - nodes in this community are weakly interconnected._
-- **Why does `Historial de cambios y revisiones` connect `Cableado y firmware` to `BOM_opciones.md`?**
-  _High betweenness centrality (0.244) - this node is a cross-community bridge._
+  _Cohesion score 0.055944055944055944 - nodes in this community are weakly interconnected._
+- **Why does `control()` connect `firmware/src/main.cpp` to `Firmware — Creality 4.2.2 (STM32F103RET6)`, `Cableado y firmware`, `BOM_opciones.md`?**
+  _High betweenness centrality (0.243) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `comando()` (e.g. with `bode_iniciar()` and `ley_k_valido()`) actually correct?**
   _`comando()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `BOM_opciones.md` be split into smaller, more focused modules?**
-  _Cohesion score 0.07226890756302522 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0773109243697479 - nodes in this community are weakly interconnected._

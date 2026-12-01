@@ -6,21 +6,21 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1796093972.7856224,
-    "seen": 1796094088.328001,
-    "ast_hash": "e3ce75504903ea21ee5070f18077f28b",
+    "mtime": 1796105889.6378226,
+    "seen": 1796106156.6610491,
+    "ast_hash": "f798f036913086efa0071dcaf02070ec",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
-    "mtime": 1796086816.4623926,
-    "seen": 1796087195.3757372,
-    "ast_hash": "0e0a00855ab7f0a08480733962b7fc03",
+    "mtime": 1796105440.3358786,
+    "seen": 1796106156.6610518,
+    "ast_hash": "b57391a3c135daeb2c7ba9a84b5dca90",
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1796094024.1434207,
-    "seen": 1796094088.3280082,
-    "ast_hash": "ea580b6a5185d28a0e58881207b90496",
+    "mtime": 1796105889.6385386,
+    "seen": 1796106156.6610575,
+    "ast_hash": "e5a5c809cfa76b2d114316aaccde5505",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796087177.024276,
-    "seen": 1796087195.375795,
-    "ast_hash": "4b4e7153e34d8bdfb6511c34ea07015f",
+    "mtime": 1796105413.1117828,
+    "seen": 1796106156.661099,
+    "ast_hash": "af42018572255198aa515240b40026f2",
     "semantic_hash": ""
   },
   "docs/BOM.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1796093688.7506227,
-    "seen": 1796094088.3280723,
-    "ast_hash": "34424dbef878fbbcc1b9bbd9a2c2088d",
+    "mtime": 1796105388.400143,
+    "seen": 1796106156.6611142,
+    "ast_hash": "bccec09e8efd8a217edb2efc4fa47d18",
     "semantic_hash": ""
   },
   ".claude/skills/ponytail-audit/SKILL.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "cad/README.md": {
-    "mtime": 1796088450.407365,
-    "seen": 1796088451.2264853,
-    "ast_hash": "e0ef6858a6770c2c531af04196ac1ba8",
+    "mtime": 1796105387.2401428,
+    "seen": 1796106156.6611001,
+    "ast_hash": "c30e2c38235d9b5a8c335730c2b4d8f9",
     "semantic_hash": ""
   },
   "docs/ENSAMBLE.md": {
@@ -168,15 +168,15 @@
     "semantic_hash": ""
   },
   "python/diseno_lqr.py": {
-    "mtime": 1796086160.9300356,
-    "seen": 1796087195.375769,
-    "ast_hash": "efa817376e42d1a25e580ecc9070f323",
+    "mtime": 1796105436.8317697,
+    "seen": 1796106156.6610785,
+    "ast_hash": "640305bb1d88c37a09b68147bc2fb4a8",
     "semantic_hash": ""
   },
   "python/parametros.py": {
-    "mtime": 1796086815.7668593,
-    "seen": 1796087195.3757741,
-    "ast_hash": "e02eb30ce671751af5b490c21a133acb",
+    "mtime": 1796105743.546098,
+    "seen": 1796106156.661083,
+    "ast_hash": "35701966fcfc4443bb0b32a59b6789df",
     "semantic_hash": ""
   },
   "python/telemetria.py": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1796093688.7511842,
-    "seen": 1796094088.3280642,
-    "ast_hash": "8378584e21507e6b999b97f8b40959fc",
+    "mtime": 1796106138.8611252,
+    "seen": 1796106156.6611078,
+    "ast_hash": "9fa60785ac4aab42230caacf55c7b9e4",
     "semantic_hash": ""
   },
   "firmware/subir.py": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "matlab/parametros.m": {
-    "mtime": 1796086147.801573,
-    "seen": 1796087195.3757634,
-    "ast_hash": "0695a31ffdeb1ff54c20e90fff44aee2",
+    "mtime": 1796105436.831383,
+    "seen": 1796106156.6610742,
+    "ast_hash": "1cff9e7352d2e90e712976653538b204",
     "semantic_hash": ""
   },
   "matlab/resultados_exp.m": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "docs/reporte/reporte.pdf": {
-    "mtime": 1796094080.1245503,
-    "seen": 1796094088.328081,
-    "ast_hash": "da703c924f08ac4408099ab8ddb0261f",
+    "mtime": 1796106145.0761878,
+    "seen": 1796106156.6611216,
+    "ast_hash": "edd8bbe3382e219e2b53cc30e6e82172",
     "semantic_hash": ""
   },
   "docs/reporte/fig/escalon_interno.png": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "docs/manual/manual.pdf": {
-    "mtime": 1796094049.7165484,
-    "seen": 1796094088.3280773,
-    "ast_hash": "c1d760269c4a9c31ff4a454a4fe075a8",
+    "mtime": 1796105520.3481507,
+    "seen": 1796106156.6611195,
+    "ast_hash": "12dc05f9b96c750631b085e9cfca9c67",
     "semantic_hash": ""
   },
   "docs/reporte/fig/experimental_nuevo.png": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "dashboard/README.md": {
-    "mtime": 1796091453.2011054,
-    "seen": 1796091726.4270272,
-    "ast_hash": "6451905a48ba9f11dd71fd7e274d7901",
+    "mtime": 1796105389.268143,
+    "seen": 1796106156.6611018,
+    "ast_hash": "6dd5f2c36af1d2b1c81588380bacec4e",
     "semantic_hash": ""
   },
   "dashboard/index.html": {
-    "mtime": 1796093664.5948985,
-    "seen": 1796094088.328058,
-    "ast_hash": "abef255e8093bc3629eff1e175415f54",
+    "mtime": 1796105232.4601336,
+    "seen": 1796106156.6611028,
+    "ast_hash": "ea66583fca5584a4c1b86b3df7502471",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
@@ -414,45 +414,51 @@
     "semantic_hash": ""
   },
   "python/sil.py": {
-    "mtime": 1796094024.1584458,
-    "seen": 1796094088.328036,
-    "ast_hash": "ff1765212653085244e5d05d7b2a168d",
+    "mtime": 1796105889.6393044,
+    "seen": 1796106156.6610844,
+    "ast_hash": "5cd139e154b2048130589134e7ba529f",
     "semantic_hash": ""
   },
   "python/verificar_parametros.py": {
-    "mtime": 1796086147.8061383,
-    "seen": 1796087195.3757806,
-    "ast_hash": "251d59292d7c832ccb236e7306bc7b7f",
+    "mtime": 1796105430.1669123,
+    "seen": 1796106156.6610882,
+    "ast_hash": "fdaeb86a1b269a27d7a2214278086b08",
     "semantic_hash": ""
   },
   "docs/mini_manual/mini_manual.pdf": {
-    "mtime": 1796094080.9005504,
-    "seen": 1796094088.3280787,
-    "ast_hash": "29fe04bcc93f8db2215980f10b0fbc25",
+    "mtime": 1796105521.5321507,
+    "seen": 1796106156.6611204,
+    "ast_hash": "3eb05ceb7d6a5a6642d0c638c2a335d3",
     "semantic_hash": ""
   },
   "docs/reporte/fig/sil_bode.png": {
-    "mtime": 1796086900.6268623,
-    "seen": 1796087195.3758533,
-    "ast_hash": "cb7067f297b46c4de56dd5b36a8661a7",
+    "mtime": 1796106130.168187,
+    "seen": 1796106156.661145,
+    "ast_hash": "2deb7b3d3b1429c252f8b9d9541fc317",
     "semantic_hash": ""
   },
   "docs/reporte/fig/sil_observador.png": {
-    "mtime": 1796086900.4028623,
-    "seen": 1796087195.3758545,
-    "ast_hash": "4059e41be021f14df48c199f111c942e",
+    "mtime": 1796106129.928187,
+    "seen": 1796106156.6611462,
+    "ast_hash": "f804c44f05f8995eb2a1b5e0f2f10640",
     "semantic_hash": ""
   },
   "docs/reporte/fig/sil_rutinas.png": {
-    "mtime": 1796086900.8988624,
-    "seen": 1796087195.3758562,
-    "ast_hash": "e67a3474c8d20dd56fac37b6ebb1cbb5",
+    "mtime": 1796106130.532187,
+    "seen": 1796106156.6611474,
+    "ast_hash": "ccc26c79e8576c6f2e4c29bd558f945e",
     "semantic_hash": ""
   },
   "firmware/version.py": {
     "mtime": 1796089530.9676063,
     "seen": 1796089561.7906284,
     "ast_hash": "59c1b46534f1832ff4652fd9a592503b",
+    "semantic_hash": ""
+  },
+  "docs/folleto/folleto.pdf": {
+    "mtime": 1796105523.9881508,
+    "seen": 1796106156.661118,
+    "ast_hash": "9997737c594899877c86540e151cea2a",
     "semantic_hash": ""
   }
 }

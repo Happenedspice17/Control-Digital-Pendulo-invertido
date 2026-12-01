@@ -5,7 +5,7 @@
 \usepackage{lmodern,microtype}
 \addto\extrasspanish{\def\%{\char37\relax}}
 \usepackage[margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb,siunitx,booktabs,tabularx,graphicx,float,caption,subcaption,xcolor,listings,enumitem}
+\usepackage{amsmath,amssymb,siunitx,booktabs,tabularx,graphicx,longtable,float,caption,subcaption,xcolor,listings,enumitem}
 \usepackage{tikz,verbatim}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,babel}
 \usepackage[hidelinks]{hyperref}
@@ -899,7 +899,7 @@ Las rutinas usan las mismas leyes y protecciones (figura~\ref{fig:silrut}):
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{sil_rutinas.png}
-\caption{Rutinas en la simulación SIL: swing-up con captura sin salto, looping de dos vueltas, baile y traslado rápido.}
+\caption{Rutinas en la simulación SIL con los valores de fábrica de la varilla Ø6: swing-up con captura sin salto, looping de dos vueltas, baile y traslado rápido. Con el resorte del swing-up de esta varilla ($k_x=30$, $k_v=6$) el looping simulado llega al límite del riel; queda pendiente reajustarlo y probarlo en la placa.}
 \label{fig:silrut}
 \end{figure}
 
@@ -961,6 +961,71 @@ Con la varilla de \O6~mm el menor costo medido lo dio la $K$ de fábrica, pero e
 \textbf{Pendiente:} (1) la prueba estadística de 20 vueltas; (2) el retardo en vivo \texttt{T}, solo simulado; (3) el Bode real (\texttt{n}) con la varilla nueva.
 
 %% ---------------------------------------------------------------- 9
+\section{Iteraciones del proyecto}
+\label{sec:iter}
+
+Esta sección cuenta el proyecto en orden cronológico, de la primera confirmación (\texttt{3251d0f}, 29 de septiembre de 2026) a la corrida final del 1 de diciembre de 2026. Las fechas salen del historial de git (incluidos los \emph{pull requests} \#1 a \#8 ya mezclados) y los números, de \texttt{docs/CAMBIOS.md}, \texttt{docs/PUESTA\_EN\_MARCHA.md} y de los logs de \texttt{data/}. Casi todo el trabajo ocurrió en tres bloques: el diseño sobre papel (29 sep a 15 nov), la puesta en marcha con la placa y las primeras identificaciones (28 a 30 nov) y las mejoras de software con sus correcciones sobre la placa (1 dic).
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{1.55cm}p{4.3cm}p{4.2cm}p{5.5cm}@{}}
+\caption{Línea de tiempo del proyecto: qué se cambió, por qué y qué se midió.}\label{tab:iter}\\
+\toprule
+Fecha & Cambio & Por qué & Evidencia \\
+\midrule
+\endfirsthead
+\toprule
+Fecha & Cambio & Por qué & Evidencia \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+29--30 sep & Lista de materiales (Arduino con motor a pasos o DC), diseño del LQR en MATLAB, primer firmware para la Creality 4.2.2 y diagramas de conexión. & Reutilizar la electrónica y la mecánica de dos impresoras 3D en lugar de comprar un controlador. & Compila para el STM32F103; las $K$ del LQR en Python coinciden exactamente con las de MATLAB ($[-13.8752,\,-11.0687,\,-49.7174,\,-7.9815]$). \\
+29 oct & Primera versión con ESP32 y panel WiFi, segundo puerto serie en la placa y encoder de 600 PPR. & Ver y ajustar el control desde el celular. & Sin medición; se alimentaba el ESP32 de EXP1 (5~V), lo que apagaba el panel con el paro de emergencia. \\
+30 sep a 28 nov & Diseño mecánico en OpenSCAD: perfil 2020 con ruedas V $\varnothing$24 (39.6~mm entre centros), luego versión mínima sin ejes, rodamientos ni acoples; el encoder $\theta$ lleva la varilla directo y el encoder $x$ es la polea loca. & No comprar piezas adicionales; la referencia fue un péndulo con la varilla sobre el eje del encoder. & Revisión de choques en el modelo con el carro al centro y en $\pm256$~mm y el péndulo girando $360^\circ$: dos choques reales (cubo contra tuercas de las ruedas; tornillos del clamp contra los del motor) corregidos antes de imprimir. \\
+15 nov & Swing-up, controladores conmutables, CAD imprimible y validación en Python. & Poder subir el péndulo solo y comparar controladores. & Base de los \emph{commits} del 29 nov. \\
+28--29 nov & Puesta en marcha: la placa trae un STM32F103\textbf{RCT6} (no RET6), \texttt{board\_build.flash\_offset = 0x7000}, \texttt{ststm32@19.7.1}, carga por USB con \texttt{B} y \texttt{stm32flash}. & Con el RET6 la pila quedaba fuera de la RAM; sin el \emph{offset} el firmware se enlazaba en 0x08000000; el \emph{core}~3.0 rompe \texttt{HardwareSerial(rx, tx)}. & Firmware compila y arranca; primer homing chocó del lado contrario, de ahí que ahora se niegue a arrancar con el switch activo y falle tras \texttt{HOMING\_MAX}. \\
+29 nov & Encoders: alimentación de \texttt{BL\_T} (5~V) en vez de \texttt{J1} (3.3~V); $\theta$ por interrupciones (\texttt{TH\_EXTI 1}) en lugar de los conectores \texttt{Y-}/\texttt{Z-}; signos de $x$ y $\theta$. & \texttt{J1} da 3.3~V y ningún encoder contaba; el filtro de 10~k$\Omega$ + 100~nF (C12, C13) se comía los pulsos rápidos. & Con el filtro, 5 vueltas rápidas corrían $\approx20^\circ$; con interrupciones, 10 vueltas rápidas dejan $1.5^\circ$. Encoder $x$: 100 mm reales leen 100.3~mm. Recorrido útil del primer carro: 259.4~mm. \\
+29 nov & Swing-up por energía (Åström--Furuta), con captura al pasar a BALANCE. & Subir el péndulo sin ayuda manual. & Ganancias elegidas en simulación ajustada a los logs: sube en 64 de 81 casos contra 19 de 81 de la versión inicial (commit \texttt{234d85e}). Con el carro nuevo, 4 de 4 en \SI{1.82}{s} a \SI{1.84}{s}. \\
+29 nov & Identificación de $\alpha$, $\beta$, $\gamma$ y fricción seca con los logs de swing-up (\texttt{data/swingup\_1..3.csv}, \texttt{python/identificar.py}). & Los parámetros por masas y geometría diferían del prototipo (el plumón no es una barra uniforme). & $R^2=0.9987$, dispersión de $\alpha$ entre corridas de $0.2\,\%$, periodo del ciclo límite validado dentro de $5\,\%$. \\
+29 nov & PID en cascada (\texttt{CONTROL\_PID}) obtenido del LQR, con integral; compensación de fricción del pivote. & El LQR del primer carro dejaba un ciclo límite de $\pm$55~mm; la cascada permite analizar cada lazo y agregar la integral. & Primer carro: $x$ pico a pico de \SI{111}{mm} (LQR sin compensación) a \SI{12}{mm}; $|\theta|_{\max}$ de $3.60^\circ$ a $2.70^\circ$, $\theta$ RMS de $2.30^\circ$ a $1.66^\circ$. \\
+29 nov & \texttt{FC\_A} se sube a 1.5 (primero 1.0, luego 1.5 con \texttt{5fe2687}). & La fricción cerca de $\omega\approx0$ ($\approx\SI{3.2}{rad/s^2}$) parecía mayor que la identificada en columpios grandes. & Resultado de la tabla anterior. Se revierte el 1 dic (ver más abajo). \\
+29 nov & Carro nuevo: varilla (plumón de 150~mm, 8~g) y cubo (17~g), ruedas con M5$\times$40, extremos de una pieza con base a la mesa, switch de home en una pieza con el soporte del motor; \texttt{MOTOR\_SIGNO -1}. & Rigidez y recorrido: el primer carro daba $\pm90$~mm útiles. & Recorrido útil de \SI{388.1}{mm}. Masas pesadas en \texttt{parametros.py}. Log \texttt{device-monitor-261129-181032.log}: 4 swing-ups y \SI{77}{s} de balanceo con golpes. \\
+30 nov & Calibración de la varilla desde el dashboard (comando \texttt{y}): $\alpha$ y $\beta$ identificados en el navegador, y el panel pasa a Web Serial por USB. & Cambiar de varilla sin recompilar; el ESP32 sobraba. & La prueba se rechaza si $\theta$ en reposo no marca la vertical; con la varilla de $\varnothing$6, $\alpha/\beta$ queda a $0.6\,\%$ de $g$. \\
+30 nov & \texttt{A\_MAX} baja de 15 a \SI{10}{m/s^2}. & Con el cubo nuevo un golpe pidió \SI{15}{m/s^2} y el motor perdió pasos (FALLA). & Después, \SI{9.6}{m/s^2} máximo en golpes y pasos perdidos $\le\SI{0.8}{mm}$ en el log de \SI{77}{s}. \\
+1 dic & Sin ESP32: solo USB; salida serie que no bloquea el lazo; hombre muerto a \SI{10}{ms}; búfer de TX de 256 a 1024~B; watchdog de \SI{250}{ms}; comandos permitidos por estado. & Un \texttt{?} o \texttt{i} en BALANCE podía detener el lazo decenas de ms. El ESP32 se quitó para tener un solo enlace: el WiFi tenía la contraseña fija en el código y el WebSocket sin autenticación, guardaba y reenviaba \texttt{k}/\texttt{P} sin validar, y su alimentación desde EXP1 se cortaba con el paro. & \texttt{i} muestra el tiempo de \texttt{control()}, los ciclos perdidos y las líneas descartadas; RAM 8.8~\%, flash 19.4~\%. \\
+1 dic & Ley de control en C puro (\texttt{ley.c}) compartida con la simulación SIL; \texttt{FC\_A} 1.5 a 1.0 con $\tanh(\omega/0.1)$. & La SIL reprodujo sin ajustes el ciclo de \SI{2.6}{Hz}: 1.5 era nueve veces la fricción identificada. & Simulado: $\theta$ RMS $-39\,\%$, $a$ RMS $-42\,\%$. En la placa, $\theta$ RMS $0.9^\circ$ $\to$ $0.41$--$0.56^\circ$, $x$ de 10--15~mm a $\pm10$~mm y ciclo de \SI{2.6}{Hz} a \SI{0.8}{Hz}. \\
+1 dic & Observador de Kalman estacionario de $[\theta,\omega,d]$ en lugar de derivar $\omega$. & La derivada limita el margen de fase y de retardo. & Margen de fase $39^\circ\to69^\circ$, margen de retardo $16\to\SI{35}{ms}$ (simulado); con la fricción real $\theta$ RMS sube de $0.71^\circ$ a $0.89^\circ$ y \texttt{o0} vuelve a la derivada. \\
+1 dic & Validación de $K$ por Routh--Hurwitz con $\alpha,\beta\pm20\,\%$ y gobernador de referencia. & Que ninguna $K$ ni referencia mal escrita desestabilice o sature el carro. & $r$ máx. $\pm10$~cm, $x_r$ nunca pasa de $\pm12$~cm, feedforward $\le\SI{6}{m/s^2}$. \\
+1 dic & Gobernador con tablas de 33 puntos y bisección acotada; cubo para varilla de $\varnothing$6 (\texttt{d\_var} 8 a 6). & Sin FPU, el gobernador evaluaba el polinomio unas 200 veces ($\approx\SI{10}{ms}$) y disparaba el hombre muerto: FALLA al atrapar el swing-up, con un hueco de \SI{29}{ms} en telemetría. & Ahora $\le7$ evaluaciones, $<\SI{1}{ms}$, mismos tiempos de trayectoria ($\pm5\,\%$). Varilla nueva: $\alpha=57.69$, $\beta=5.852$, $K=[-43.40,-24.17,-70.88,-9.18]$. \\
+1 dic & Caja negra (\SI{3.5}{s} a \SI{500}{Hz}, descarga automática), versión del firmware en cada archivo, Bode medido, autoajuste, presentación guiada, modo proyector. & Diagnosticar sin interrumpir la prueba. & Sesiones de \SI{85}{s} y \SI{207}{s} sin huecos de telemetría; $\theta$ RMS $0.41$--$0.56^\circ$; el autoajuste confirmó que la $K$ vigente era la mejor de 10. \\
+1 dic & Prueba del motor: criterio nuevo (lo que queda corrido ya parado), registro por tramo, encoders con prioridad 0 sobre el timer de pasos, separación de arranque en frío y en movimiento. & El criterio anterior (pico $<\SI{0.5}{mm}$) fallaba desde \SI{0.2}{m/s} y proponía \texttt{M0.8,1}; la caja negra cortaba la prueba tras el primer tramo; a \SI{0.6}{m/s} aparecían +15 cuentas ilegales. & El encoder va $\approx\SI{3.2}{ms}$ detrás de los pasos sin perder; \SI{7}{m/s^2} pierde \SI{0.80}{mm} solo al arrancar en frío; \SI{8}{m/s^2} se traba (de 1.5 a \SI{6.9}{mm} de diferencia). Envolvente medida \texttt{M7.2,6.4}. \\
+1 dic & Gobernador con tope de velocidad de la referencia (\texttt{VFF\_MAX} $=\SI{0.45}{m/s}$) y feedforward $\le0.8\,a_{V1}$. & Un traslado de $+10$ a $-\SI{10}{cm}$ en \SI{0.78}{s} pedía más de \SI{0.6}{m/s}, saturaba el carro y caía a $-\SI{165}{mm}$. & El mismo traslado dura \SI{1.44}{s} con $v_{\max}=\SI{0.35}{m/s}$. \\
+1 dic & Rescate: si $V=\mathbf e^\top P\mathbf e$ supera \texttt{C\_CAP} \SI{10}{ms}, deja caer el péndulo y lo captura con energía; después, con histéresis (sale con $V<0.6\,$\texttt{C\_CAP}). & El LQR solo recupera golpes hasta $\approx\SI{3.3}{rad/s}$ en SIL. & SIL: 39 de 40 golpes. En la placa, un rebote (V justo en la frontera) llevó el carro a \SI{155}{mm} en el noveno empujón; con histéresis, 13 de 13 rescates atrapados. \\
+1 dic & Dashboard: reto de empujones, prueba estadística, retardo en vivo (\texttt{T}), tarjeta de matrices (presentación de 21 pasos). & Mostrar y medir la robustez. & Retardo simulado: $\theta$ RMS de $0.90^\circ$ (sin retardo) a $1.48^\circ$ (\SI{36}{ms}), cae entre 42 y \SI{48}{ms}; polos de lazo cerrado en $-18.11$, $-9.95$ y $-3.79\pm2.56j$ con el modelo de fábrica. \\
+1 dic & Búfer de entrada de 64 a 256~B, envío espaciado; la $K$ solo se guarda en el navegador si la placa la acepta. & Al conectar, \texttt{P}, \texttt{M} y \texttt{k} llegaban seguidos y la \texttt{k} se mezclaba («formato»): la sesión corrió con la $K$ de fábrica sin querer. & Detectado solo con la placa real. \\
+1 dic & Valores de fábrica finales: \texttt{M7.2,6.4}, \texttt{A\_MAX} 10, $K=[-43.40,-24.17,-70.88,-9.18]$, \texttt{FC\_A} 1.0 con $\tanh$. & Cerrar el diseño con la varilla de $\varnothing$6. & Firmware \texttt{d2f2322}: \SI{142.8}{s}, \SI{135}{s} balanceando sin caídas, 4 rescates (hasta \SI{4.6}{rad/s}) atrapados; mejor ventana de \SI{8}{s}: $\theta$ RMS $0.076^\circ$, carro $\pm\SI{0.5}{mm}$, $a$ máx. \SI{7.15}{m/s^2}. \\
+\end{longtable}
+\endgroup
+
+\section{Lecciones aprendidas}
+\label{sec:lecciones}
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \textbf{Medir antes de compensar.} Se puso \texttt{FC\_A} en 1.5 porque la fricción cerca de $\omega\approx0$ parecía alta; la identificación daba \SI{1.43}{rad/s^2} y la compensación aportaba \SI{12.9}{rad/s^2}, nueve veces más. Produjo el ciclo de \SI{2.6}{Hz}; con 1.0 y $\tanh$, $\theta$ RMS bajó $39\,\%$ en simulación.
+\item \textbf{Simular con el mismo código que corre.} La SIL con \texttt{ley.c} reprodujo sin ajustes la captura (\SI{19.8}{\degree}, $-\SI{4.3}{rad/s}$) y el ciclo de \SI{2.6}{Hz} medidos en la placa.
+\item \textbf{En un micro sin FPU, el tiempo de cómputo es parte del diseño.} El gobernador, con unas 200 evaluaciones de polinomio ($\approx\SI{10}{ms}$), disparó el hombre muerto de \SI{10}{ms} y causó FALLA al atrapar el swing-up. Tablas de 33 puntos y $\le7$ evaluaciones lo bajaron a menos de \SI{1}{ms}.
+\item \textbf{La telemetría puede bloquear el lazo.} Un \texttt{?} o \texttt{i} en BALANCE podía detener el control decenas de ms; ahora una línea se manda solo si cabe en el búfer de TX y, si no, se descarta y se cuenta.
+\item \textbf{La prueba debe separar las causas.} La prueba del motor mezclaba tres cosas distintas: la caja negra que la cortaba, +15 cuentas ilegales del encoder (interrupción por debajo del timer de pasos) y un salto de \SI{0.8}{mm} solo al arrancar en frío con \SI{7}{m/s^2}. Hasta separarlas proponía \texttt{M0.8,1}.
+\item \textbf{También hay que limitar la velocidad, no solo la aceleración.} Un traslado de \SI{20}{cm} en \SI{0.78}{s} saturó \texttt{V\_MAX} de \SI{0.6}{m/s} y el carro se fue a $-\SI{165}{mm}$; se agregó \texttt{VFF\_MAX} $=\SI{0.45}{m/s}$ y el traslado pasó a \SI{1.44}{s}.
+\item \textbf{Toda conmutación de modos necesita histéresis.} El rescate entraba y volvía a «atrapar» en el mismo ciclo con $V$ en la frontera de \texttt{C\_CAP}; el carro llegó a \SI{155}{mm}. Con salida en $V<0.6\,$\texttt{C\_CAP} atrapó 13 de 13. La misma idea ya se había usado en el signo del swing-up.
+\item \textbf{Validar entradas por estado y la $K$ por Routh--Hurwitz.} Los comandos solo se aceptan donde tienen sentido, y toda $K$ se revisa con $\alpha,\beta\pm20\,\%$ antes de usarse.
+\item \textbf{Un criterio robusto puede contradecir al costo medido.} Con la varilla de $\varnothing$6 el menor costo medido lo dio la $K$ de fábrica, pero el firmware la rechaza por Routh--Hurwitz a $\pm20\,\%$; la placa conserva la $K$ validada.
+\item \textbf{Probar con la placa real encuentra lo que la simulación no.} El búfer de entrada de 64~B mezclaba \texttt{P}, \texttt{M} y \texttt{k}; la caja negra cortaba la prueba del motor; el filtro RC de \texttt{Y-}/\texttt{Z-} perdía cuentas ($\approx20^\circ$ en 5 vueltas); \texttt{J1} daba 3.3~V. Nada de eso aparecía en la SIL.
+\item \textbf{Medir el prototipo cuando cambia.} Al pasar a la varilla de $\varnothing$6 y su cubo cambiaron $\alpha$, $\beta$ y la fricción; la calibración desde el dashboard (\texttt{y}) lo resolvió sin recompilar. Un golpe de \SI{15}{m/s^2} con el cubo nuevo bajó \texttt{A\_MAX} de 15 a 10.
+\item \textbf{Documentar cada cambio con datos.} \texttt{docs/CAMBIOS.md} anota qué cambió, por qué y qué se midió; con él se reconstruyó esta cronología sin depender de la memoria.
+\end{enumerate}
+
+%% ---------------------------------------------------------------- 11
 \section{Conclusiones}
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]

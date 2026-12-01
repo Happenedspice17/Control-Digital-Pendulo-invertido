@@ -40,6 +40,11 @@ pares = [
     ("matlab a_max", p.a_max, m["a_max"]), ("matlab v_max", p.v_max, m["v_max"]), ("matlab x_lim", p.x_lim, m["x_lim"]),
     ("matlab fc_a", p.fc_a, m["fc_a"]), ("matlab Ts", p.Ts, m["Ts"]), ("matlab Ki_x", p.Ki_x, m["Ki_x"]),
     ("matlab I_max", p.I_max, m["I_max"]),
+    ("SU_E0", p.su_e0, fw["SU_E0"]), ("SU_KE", p.su_ke, fw["SU_KE"]), ("SU_AMAX", p.su_amax, fw["SU_AMAX"]),
+    ("SU_KX", p.su_kx, fw["SU_KX"]), ("SU_KV", p.su_kv, fw["SU_KV"]), ("SU_CAP", p.su_cap, fw["SU_CAP"]),
+    ("RESC_E0", p.resc_e0, fw["RESC_E0"]), ("matlab c_s", p.c_s, m["c_s"]), ("matlab su_e0", p.su_e0, m["su_e0"]),
+    ("matlab su_kx", p.su_kx, m["su_kx"]), ("matlab su_kv", p.su_kv, m["su_kv"]), ("matlab su_cap", p.su_cap, m["su_cap"]),
+    ("matlab a_v0", p.a_v0, m["a_v0"]), ("matlab a_v1", p.a_v1, m["a_v1"]),
 ]
 mal = [(n, a, b) for n, a, b in pares if abs(a - b) > 1e-3 * max(1, abs(a))]
 for n, a, b in mal:

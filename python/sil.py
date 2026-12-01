@@ -3,9 +3,10 @@
     python sil.py            # corre todas las pruebas, imprime métricas y guarda las figuras del reporte
     python sil.py --check    # solo las pruebas (para CI): sale con error si alguna no pasa
 
-La planta "real" usa el modelo identificado con física + red (python/modelo_ml.md): α 88.76, β 8.543,
-γ 0.358, fricción seca 1.43 rad/s², mientras el firmware usa sus α 84.46 y β 8.61: el mismo desfase
-de ~5 % que hay en el prototipo. θ se cuantiza a 2400 cuentas/vuelta y x a 60 000 cuentas/m.
+La planta "real" es la varilla Ø6 mm identificada en la placa el 1-dic-2026 (python/parametros.py: α, β, γ y
+fricción seca c_s); el desfase de modelo se prueba con α ±5 % y fricción ×0.7/×1.5. (La varilla anterior usaba
+el modelo física + red de python/modelo_ml.md: α 88.76, β 8.543, γ 0.358, 1.43 rad/s², contra α 84.46 del
+firmware.) θ se cuantiza a 2400 cuentas/vuelta y x a 60 000 cuentas/m.
 """
 import ctypes, subprocess, sys
 from pathlib import Path
@@ -97,7 +98,7 @@ TS = 1 / G["CTL_HZ"]
 AL, BE, GA = G["ALPHA_P"], G["BETA_P"], G["GAMMA_P"]
 QTH = 2 * np.pi / p.enc_cpr
 QX = 1 / 60000
-REAL = dict(al=88.76, be=8.543, ga=0.358, c=1.432)   # planta "real" (modelo identificado con física + red)
+REAL = dict(al=p.alpha, be=p.beta, ga=p.gam, c=p.c_s)   # planta "real": varilla Ø6 mm identificada (1-dic-2026)
 
 
 def planta(s, u, h, pl, dist=0.0):
@@ -290,7 +291,7 @@ def bajar():
     s = Sim(th0=0.02)
     def fn(k, x, th, w, thf):
         if k < 10: return 1.0   # empujoncito para que deje la cima
-        return float(np.clip(ley.ley_bajar(thf, w, x, s.v, G["BJ_KD"], G["SU_KX"], G["SU_KV"]), -G["SU_AMAX"], G["SU_AMAX"]))
+        return float(np.clip(ley.ley_bajar(thf, w, x, s.v, G["BJ_KD"], G["BJ_KX"], G["BJ_KV"]), -G["SU_AMAX"], G["SU_AMAX"]))
     log = correr(s, int(6 / TS), fn)
     quieto = np.flatnonzero((np.abs(np.abs(log[:, 3]) - np.pi) < 0.05) & (np.abs(log[:, 4]) < 0.2))
     return log, (log[quieto[0], 0] if len(quieto) else None)
@@ -378,7 +379,7 @@ def principal(graficar=True):
     print("Validación de K: la de fábrica pasa, la de signo invertido se rechaza")
 
     r = prueba_observador()
-    for k, txt in (("antes", "derivada, FC_A 1.5 con signo"), ("fricción", "derivada, FC_A 1.0 con tanh"), ("observador", "observador, FC_A 1.0 con tanh")):
+    for k, txt in (("antes", "derivada, FC_A 1.5 con signo"), ("fricción", f"derivada, FC_A {G['FC_A']:g} con tanh"), ("observador", f"observador, FC_A {G['FC_A']:g} con tanh")):
         q = r[k]; print(f"Balance {txt:31}: θ_rms={q['th_rms']:.2f}°  a_rms={q['a_rms']:.2f} m/s²  x_rms={q['x_rms']:.1f} mm  error ω={q['w_err']:.3f} rad/s")
     ok &= r["fricción"]["a_rms"] < r["antes"]["a_rms"] and r["fricción"]["th_rms"] < r["antes"]["th_rms"] and r["observador"]["w_err"] < r["antes"]["w_err"]
     sin = {**REAL, "c": 0.0}

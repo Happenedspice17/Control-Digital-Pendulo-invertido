@@ -489,7 +489,7 @@ void control() {
 
     case BAJAR: {   // de arriba a colgando quieto: empujoncito, cae, y a = BJ_KD·ω·cos θ le quita la energía
       if (fabsf(x) > SU_XMAX || millis() - tBajar > BJ_T_MS) { ser.println("# bajar: se abortó"); cambiar(LISTO); break; }
-      a = millis() - tBajar < 20 ? 1.0f : ley_bajar(th, w, x, v, BJ_KD, prm[P_KX], prm[P_KV]);   // empujoncito y luego frena
+      a = millis() - tBajar < 20 ? 1.0f : ley_bajar(th, w, x, v, BJ_KD, BJ_KX, BJ_KV);   // empujoncito y luego frena
       a = constrain(a, -prm[P_AMAX], prm[P_AMAX]);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       if (fabsf(th) > PI - 0.05f && fabsf(w) < 0.2f) {
