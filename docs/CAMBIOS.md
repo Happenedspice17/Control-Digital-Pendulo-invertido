@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Reto de empujones y prueba estadística
+
+Dashboard: «Reto de empujones» detecta cada empujón en BALANCE (|ω| > 0.8 rad/s o |θ| > 3°), mide ω pico, θ máx, recorrido del carro y tiempo hasta quedar quieto (|θ| < 0.7°, |ω| < 0.2 por 0.3 s), da 100·ω puntos (+100 si lo atrapa el rescate) y guarda los 10 mejores en el navegador. «Prueba estadística» repite N veces swing-up → 3 s de balance (θ rms, a rms) → golpe g2 (tiempo de recuperación, θ y x máx) → traslado de 8 cm ida y vuelta (θ máx) → bajarlo, y da tasa de éxito, promedio ± desviación estándar y CSV.
+
 ## Explicación fuera del dashboard
 
 «¿Cómo funciona?» (≈165 líneas de diagramas y texto) se movió a una página aparte para compartir con el equipo: https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru. El dashboard deja solo el enlace y la ▶ Presentación.

@@ -25,6 +25,8 @@ Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic e
 - **Autoajuste**: prueba 9 pesos del LQR balanceando y se queda con el de menor costo medido
 - **Caja negra**: los últimos 3.5 s a 500 Hz, gráfica y CSV
 - **Gemelo digital**: θ del modelo integrado con la aceleración medida, encima de θ real
+- **Reto de empujones**: califica cada empujón (ω pico, tiempo de recuperación, recorrido del carro) con tabla de récords; +100 si lo atrapa el rescate
+- **Prueba estadística**: N vueltas automáticas de swing-up, golpe de 2 rad/s, traslado y bajarlo; tasa de éxito, promedio ± desviación y CSV para el reporte
 - **Rescate** on/off y «Golpe fuerte» en Rutinas
 
 > El paro de emergencia **físico** sigue siendo obligatorio.

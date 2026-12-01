@@ -207,6 +207,24 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
     <small>Todas usan las mismas protecciones: el gobernador limita la referencia, el swing-up se aborta si pasa de ±14 cm y el balance sale si pasa de 30° o ±15 cm.</small>
   </section>
 
+  <section class="card" id="cReto">
+    <div class="ttl"><i>✊</i>Reto de empujones<small id="retoEst">balanceando, empújalo con el dedo</small></div>
+    <div class="met" id="retoUlt"><div><span>fuerza (ω pico)</span><b>—</b></div><div><span>se recuperó en</span><b>—</b></div><div><span>carro se movió</span><b>—</b></div><div><span>puntos</span><b>—</b></div></div>
+    <div class="lbl" style="margin-top:10px;align-items:center"><span>Nombre para la tabla</span><input id="retoNom" maxlength="14" placeholder="anónimo" style="width:140px;background:#11141c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px"></div>
+    <div id="retoTab"></div>
+    <div class="row"><button onclick="retoBorrar()">Borrar récords</button></div>
+    <small>Puntos = 100 × la ω que alcanzó por el empujón. Si se pasa de lo recuperable y el rescate lo vuelve a atrapar, +100. Si se cae, 0. Los récords se guardan en este navegador.</small>
+  </section>
+
+  <section class="card" id="cEst">
+    <div class="ttl"><i>Σ</i>Prueba estadística<small id="estEst">colgando quieto, en LISTO</small></div>
+    <small>Repite solo N veces: swing-up → 3 s balanceando → golpe de 2 rad/s → traslado de 8 cm ida y vuelta → lo baja. Mide cada uno y saca tasa de éxito, promedio y dispersión para el reporte. ~35 s por vuelta.</small>
+    <div class="row" style="align-items:center"><label style="flex:none;font-size:14px">Vueltas <input id="estN" type="number" min="1" max="50" value="20" style="width:60px;background:#11141c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:14px"></label>
+      <button onclick="estadistica()">Empezar</button><button onclick="estOn=false">Detener</button><button onclick="estCSV()">CSV</button></div>
+    <div id="estRes"></div>
+    <div id="estTab" style="max-height:260px;overflow:auto"></div>
+  </section>
+
   <section class="card" id="cSen">
     <div class="ttl"><i>∿</i>Señales (últimos 10 s)<small id="hz">0 Hz</small></div>
     <div class="met">
@@ -398,6 +416,7 @@ function datos(s){
     if(d.t.length>N) for(const k in d) d[k].shift();
     if(rec){rec.push(l);if(st===0&&stAnt>0)grabar()}   // DESHABILITAR detiene la grabación
     stAnt=st;
+    medPaso(th,w,x,a);retoPaso(t,th,w,x,xr,st);
     cuenta++;
     $('est').textContent=EST[st]||st;$('est').className='est-'+(EST[st]||'');
   }
@@ -1090,6 +1109,80 @@ function dibCaja(){
 }
 function cajaCSV(){if(!caja.length){log('# caja negra vacía: toca Descargar');return}
   bajar('caja_'+fwTag()+'_'+Date.now()+'.csv','t_s,x_m,v_m_s,theta_rad,omega_rad_s,a_m_s2,x_ref_m,theta_medida_rad,estado\n'+caja.map(r=>[(r[0]*0.002).toFixed(3),r[1]*1e-4,r[2]*1e-4,r[3]*1e-4,r[4]*0.01,r[5]*0.01,r[6]*1e-4,r[7]*1e-4,r[8]].join(',')).join('\n'))}
+
+// ---------- Reto de empujones ----------
+const envT=th=>Math.atan2(Math.sin(th),Math.cos(th));
+let reto=null,retoRec=[];try{retoRec=JSON.parse(localStorage.getItem('reto'))||[]}catch(e){}
+function retoPaso(t,th,w,x,xr,st){
+  const n=EST[st],a=Math.abs(envT(th));
+  if(!reto){
+    if(n!=='BALANCE'||showOn||estOn||Math.abs(xr)>0.002||!(Math.abs(w)>0.8||a>0.05))return;
+    reto={t0:t,w:0,th:0,x0:x,x:0,res:false,tq:0};$('retoEst').textContent='empujón…';
+  }
+  if(n==='SUBIR')reto.res=true;
+  if(!reto.res){reto.w=Math.max(reto.w,Math.abs(w));reto.th=Math.max(reto.th,a);reto.x=Math.max(reto.x,Math.abs(x-reto.x0))}   // en el rescate el columpio no cuenta
+  if(n==='BALANCE'&&a<0.012&&Math.abs(w)<0.2){if(!reto.tq)reto.tq=t;if(t-reto.tq>300)return retoFin((reto.tq-reto.t0)/1000,'ok')}
+  else reto.tq=0;
+  if(['LISTO','FALLA','INACTIVO'].includes(n))return retoFin(null,'cayó');
+  if(t-reto.t0>15000)retoFin(null,'no se aquietó');
+}
+function retoFin(tr,txt){
+  const r=reto;reto=null;if(r.w<0.8&&r.th<0.05)return;
+  const pts=tr===null?0:Math.round(r.w*100)+(r.res?100:0),nom=($('retoNom').value||'anónimo').slice(0,14);
+  const v=$('retoUlt').querySelectorAll('b');
+  v[0].textContent=r.w.toFixed(2)+' rad/s';v[1].textContent=tr===null?txt:tr.toFixed(2)+' s'+(r.res?' (rescate)':'');v[2].textContent=(r.x*1000).toFixed(0)+' mm';v[3].textContent=pts;
+  $('retoEst').textContent=tr===null?'se cayó: 0 puntos':(r.res?'¡rescatado! ':'recuperado ')+pts+' puntos';
+  retoRec.push({nom,pts,w:+r.w.toFixed(2),tr:tr===null?null:+tr.toFixed(2),x:Math.round(r.x*1000),res:r.res});
+  retoRec.sort((a,b)=>b.pts-a.pts);retoRec=retoRec.slice(0,10);try{localStorage.setItem('reto',JSON.stringify(retoRec))}catch(e){}
+  retoTabla();
+}
+function retoTabla(){
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('retoTab').innerHTML=retoRec.length?'<table class="tabla"><tr><th>#</th><th>nombre</th><th>puntos</th><th>ω pico</th><th>recuperó</th><th>carro</th></tr>'+retoRec.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nom)+'</td><td><b>'+r.pts+'</b></td><td>'+r.w+'</td><td>'+(r.tr===null?'cayó':r.tr+' s'+(r.res?' ↻':''))+'</td><td>'+r.x+' mm</td></tr>').join('')+'</table>':'<small>Sin récords todavía.</small>'}
+function retoBorrar(){retoRec=[];try{localStorage.removeItem('reto')}catch(e){}retoTabla()}
+retoTabla();
+
+// ---------- Prueba estadística ----------
+let med=null,estOn=false,estFilas=[];
+function medIni(){med={th:0,x:0,s2:0,a2:0,n:0}}
+function medPaso(th,w,x,a){if(!med)return;const e=envT(th);med.th=Math.max(med.th,Math.abs(e));med.x=Math.max(med.x,Math.abs(x));med.s2+=e*e;med.a2+=a*a;med.n++}
+async function estEsperar(f,ms,txt){const t=performance.now();while(!f()){if(!estOn)throw new Error('detenido');if(ult&&['FALLA','INACTIVO'].includes(est()))throw new Error('se detuvo: '+est());if(performance.now()-t>ms)throw new Error(txt);await dormir(50)}return(performance.now()-t)/1000}
+const colgado=()=>ult&&Math.abs(ult.x)<0.006&&Math.abs(Math.abs(envT(ult.th))-Math.PI)<0.1&&Math.abs(ult.w)<0.3&&est()==='LISTO';
+async function estadistica(){
+  if(!ult||est()!=='LISTO'){$('estEst').textContent='primero Homing, con el péndulo colgando quieto';return}
+  const N=Math.max(1,Math.min(50,+$('estN').value||20));estOn=true;estFilas=[];if(!rec)grabar();
+  const D=ms=>estEsperar(()=>false,ms,'').catch(e=>{if(e.message)throw e});
+  for(let i=1;i<=N&&estOn;i++){
+    const f={i};estFilas.push(f);
+    try{
+      $('estEst').textContent='vuelta '+i+'/'+N+': esperando que cuelgue quieto';
+      await estEsperar(colgado,30000,'no quedó colgando al centro');
+      $('estEst').textContent='vuelta '+i+'/'+N+': swing-up';medIni();tx('e');
+      f.tSub=await estEsperar(()=>est()==='BALANCE',25000,'no subió');f.xSub=med.x*1000;
+      await D(2000);medIni();await D(3000);f.thRms=Math.sqrt(med.s2/med.n)*180/Math.PI;f.aRms=Math.sqrt(med.a2/med.n);
+      $('estEst').textContent='vuelta '+i+'/'+N+': golpe';medIni();const x0=ult.x;tx('g2');await D(150);
+      f.tGol=0.15+await estEsperar(()=>Math.abs(envT(ult.th))<0.012&&Math.abs(ult.w)<0.2&&Math.abs(ult.x-x0)<0.005||est()!=='BALANCE',6000,'no se recuperó del golpe');
+      if(est()!=='BALANCE')throw new Error('el golpe lo tiró');f.thGol=med.th*180/Math.PI;f.xGol=med.x*1000;
+      await D(1500);$('estEst').textContent='vuelta '+i+'/'+N+': traslado';medIni();tx('f0.08');await D(2500);tx('f0');await D(2500);
+      if(est()!=='BALANCE')throw new Error('se cayó en el traslado');f.thTr=med.th*180/Math.PI;
+      $('estEst').textContent='vuelta '+i+'/'+N+': bajarlo';tx('D');await estEsperar(()=>est()==='LISTO',20000,'no bajó');
+      f.ok=true;
+    }catch(e){f.ok=false;f.err=e.message;if(est()==='BALANCE'||est()==='SUBIR')tx('D');if(!estOn||['FALLA','INACTIVO'].includes(est()))break}
+    estPintar();
+  }
+  estOn=false;estPintar();$('estEst').textContent='terminó: '+estFilas.filter(f=>f.ok).length+'/'+estFilas.length+' vueltas completas';
+}
+function estPintar(){
+  const F=estFilas,ok=F.filter(f=>f.ok),sub=F.filter(f=>f.tSub!==undefined);
+  const ms=(k,dec=2)=>{const v=ok.map(f=>f[k]).filter(Number.isFinite);if(!v.length)return'—';const m=v.reduce((a,b)=>a+b,0)/v.length,s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,v.length-1));return m.toFixed(dec)+' ± '+s.toFixed(dec)};
+  const mx=(k,dec=0)=>{const v=ok.map(f=>f[k]).filter(Number.isFinite);return v.length?Math.max(...v).toFixed(dec):'—'};
+  $('estRes').innerHTML='<div class="met"><div><span>swing-up exitosos</span><b>'+sub.length+'/'+F.length+'</b></div><div><span>vueltas completas</span><b>'+ok.length+'/'+F.length+'</b></div><div><span>tiempo de subida</span><b>'+ms('tSub')+' s</b></div><div><span>recuperación del golpe</span><b>'+ms('tGol')+' s</b></div><div><span>θ rms balanceando</span><b>'+ms('thRms')+'°</b></div><div><span>θ máx en el golpe</span><b>'+ms('thGol',1)+'°</b></div><div><span>|x| máx subiendo / golpe</span><b>'+mx('xSub')+' / '+mx('xGol')+' mm</b></div><div><span>θ máx en el traslado</span><b>'+ms('thTr',1)+'°</b></div></div>';
+  const c=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
+  $('estTab').innerHTML='<table class="tabla"><tr><th>#</th><th>subida s</th><th>θ rms °</th><th>golpe s</th><th>θ golpe °</th><th>θ trasl °</th><th></th></tr>'+F.map(f=>'<tr><td>'+f.i+'</td><td>'+c(f.tSub)+'</td><td>'+c(f.thRms)+'</td><td>'+c(f.tGol)+'</td><td>'+c(f.thGol,1)+'</td><td>'+c(f.thTr,1)+'</td><td>'+(f.ok?'✓':(f.err||'…'))+'</td></tr>').join('')+'</table>';
+}
+function estCSV(){
+  if(!estFilas.length)return;const K=['i','ok','tSub','xSub','thRms','aRms','tGol','thGol','xGol','thTr','err'];
+  bajar('estadistica_'+fwTag()+'_'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')+'.csv',K.join(',')+'\n'+estFilas.map(f=>K.map(k=>f[k]===undefined?'':typeof f[k]==='number'?+f[k].toFixed(4):String(f[k]).replace(/,/g,';')).join(',')).join('\n'))}
 
 // ---------- Rutinas y show ----------
 let lado=1,showOn=false;
