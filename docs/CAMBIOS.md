@@ -13,6 +13,14 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ---
 
+## Presentación guiada y prueba del motor corregida
+
+- **▶ Presentación** (dashboard): panel de 18 pasos en tres partes — calibraciones (cero de θ, homing, identificar la varilla, motor, tiempo real), el control (swing-up, LQR, observador, feedforward, Bode, seguridad con demostraciones que la placa rechaza) y los modos divertidos (baile, traslado, golpe, bajarlo, looping, show). Cada paso explica con números en vivo, tiene botones, marca ✓ cuando se cumple y lleva la página a su tarjeta. Recuerda en qué paso ibas.
+- **Prueba del motor:** ahora mide lo que queda corrido ya parado. Con 207 s de balanceo se midió que el encoder x va ~3.2 ms detrás de los pasos (3.2 mm por m/s) sin perder pasos; el criterio anterior (pico < 0.5 mm) fallaba todo desde 0.2 m/s y proponía `M0.8,1`. El dashboard ya no propone ni guarda envolventes inválidas y borra la que se haya guardado.
+- **Prototipo (firmware 0be2eb3 y ea8173f):** swing-up y 85 s y 207 s de balanceo sin huecos de telemetría; θ rms 0.41–0.56°, a rms 0.47 m/s², x ±10 mm, ciclo de 0.8 Hz (antes 0.9°, 0.8 m/s², 10–15 mm y 2.6 Hz). El autoajuste confirmó que la K actual es la mejor de 10.
+
+---
+
 ## Versión del firmware y botón Desconectar
 
 - `firmware/version.py` mete el commit y la fecha de compilación (`FW_VER`); la placa lo imprime al arrancar y con `i`. El dashboard lo muestra arriba y lo pone en el nombre de los CSV, de la caja negra y de los scripts exportados (`fw-0be2eb3_…`).

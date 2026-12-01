@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "firmware/include/config.h": {
-    "mtime": 1796086133.842835,
-    "seen": 1796087195.3757348,
-    "ast_hash": "b6f792190731b9a315332f2ae26299e2",
+    "mtime": 1796090240.0913146,
+    "seen": 1796090417.157373,
+    "ast_hash": "bec7dbc3ad834c645038248659b3a7e4",
     "semantic_hash": ""
   },
   "firmware/include/gains.h": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1796089530.9838986,
-    "seen": 1796089561.790621,
-    "ast_hash": "b963977471c2ec20f4b6621df29f14f7",
+    "mtime": 1796090240.0918915,
+    "seen": 1796090417.1573815,
+    "ast_hash": "33abc9be7843feb219598ff71cfc7980",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1796089554.4255252,
-    "seen": 1796089561.7907188,
-    "ast_hash": "6a66d970454ace748cb94a9e2d43e543",
+    "mtime": 1796090409.0100195,
+    "seen": 1796090417.157433,
+    "ast_hash": "c6ea3c92fc55407faac55aade761ac8c",
     "semantic_hash": ""
   },
   "firmware/subir.py": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "dashboard/index.html": {
-    "mtime": 1796089530.9863293,
-    "seen": 1796089561.7907104,
-    "ast_hash": "7a083ac19463fe94b86f3cb7958872a8",
+    "mtime": 1796090390.709694,
+    "seen": 1796090417.1574283,
+    "ast_hash": "2dfe3ab3371814ee5a6dfbee1278f926",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
