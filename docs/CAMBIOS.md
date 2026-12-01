@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Dashboard: modo proyector
+
+Botones ☀ (fondo claro, invierte colores incluyendo gráficas) y A+ (letra 100/125/150 %, gráficas nítidas). Se guarda en el navegador.
+
 ## Estado actual
 
 - **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla (plumón de 150 mm, 8 g) va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron y M5×40. Extremos de una pieza con base a la mesa (`soporte_motor_home`, `soporte_encoder_pata`). Recorrido útil **388.1 mm**.

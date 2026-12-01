@@ -9,6 +9,7 @@ Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic e
 ## Qué tiene
 
 - Estado, θ, x, a en grande
+- **☀ / A+** (arriba): fondo claro para proyector y letra 125 / 150 %; se recuerda en ese navegador
 - «Qué está pasando»: explica el estado actual y, si hay FALLA, la causa
 - Ley de control en vivo (cuánto pide cada término de K) y plano de fase θ–ω con la energía del swing-up
 - «¿Cómo funciona?»: diagrama, modelo con los α y β actuales, LQR, swing-up, calibración y seguridad
