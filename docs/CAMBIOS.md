@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Corrida final y valores de fábrica (1-dic-2026)
+
+Placa con fw d2f2322 y M7.2,6.4: 142.8 s, 135 s balanceando sin caídas; 4 rescates (ω hasta 4.6 rad/s), todos atrapados; mejor ventana de 8 s θ rms 0.076°, carro ±0.5 mm, a rms 0.65 m/s², a máx 7.15 m/s². En total 13 rescates en la placa, todos atrapados. La sesión corrió con la K de fábrica: al conectar, P, M y k llegaban seguidos y el búfer de entrada de 64 B mezclaba la k («formato»); ahora 256 B, envío espaciado, la K solo se guarda en el navegador si la placa la acepta y una K guardada que la placa rechaza se borra. El autoajuste eligió la K de fábrica por menor costo medido, pero la placa la rechaza con los α, β nuevos (Routh-Hurwitz ±20 %). Los valores calibrados de la varilla Ø6 mm (α 57.69, β 5.852, K −43.40, −24.17, −70.88, −9.18, M 7.2/6.4) pasan a ser los de fábrica.
+
 ## Rescate con histéresis
 
 En la placa (fw 4ca4724, M7.2,6.4) el balance aguantó solo 8 empujones de ω 1.5–1.9 rad/s, con |x| hasta 121 mm. En el noveno, V pasó de C_CAP 10 ms, entró el rescate y en el mismo ciclo SUBIR lo volvió a «atrapar» (V seguía justo en la frontera): x_ref saltó de 0 a 36 mm (captura sin salto), el LQR dejó de jalar al centro, el carro se saturó en 0.6 m/s y llegó a 155 mm (límite de software, LISTO). Ahora, en el rescate, solo atrapa con V < 0.6·C_CAP (`RESC_FCAP`): entra con V > C_CAP y sale con V < 0.6·C_CAP. SIL: 39/40 golpes con la envolvente de fábrica y con M7.2,6.4.
