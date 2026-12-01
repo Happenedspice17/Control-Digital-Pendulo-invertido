@@ -459,7 +459,7 @@ void control() {
       }
       thAnt = th;
       float ec[4] = {enRescate ? x : 0, v, th, w};   // en el rescate solo atrapa cerca del centro
-      if (eObj == 0 && fabsf(th) < SU_ANG && ley_lyap(P_LYAP, ec) < C_CAP && fabsf(x + SU_TV * v) < prm[P_CAP]) {
+      if (eObj == 0 && fabsf(th) < SU_ANG && ley_lyap(P_LYAP, ec) < (enRescate ? RESC_FCAP * C_CAP : C_CAP) && fabsf(x + SU_TV * v) < prm[P_CAP]) {
         cambiar(BALANCE);
         xr = xA = xB = x;   // captura sin salto: la referencia sale de donde está el carro y va al centro
         tMinRef = FF_T_CAPTURA;

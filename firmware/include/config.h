@@ -118,6 +118,7 @@
 #define RESCATE       1          // 1: si un golpe lo saca de la región de captura, lo deja caer y lo vuelve a subir (comando R)
 #define RESC_FV       1.0f       // rescate si V = eᵀPe > RESC_FV·C_CAP (sil.py: el golpe límite ~3.3 rad/s da V ≈ C_CAP)
 #define RESC_N        5          // ciclos seguidos con V > C_CAP para declararlo perdido (10 ms: ignora un pico de ruido)
+#define RESC_FCAP     0.6f       // en el rescate atrapa solo con V < RESC_FCAP·C_CAP: histéresis contra salir y volver a entrar en 2 ms
 #define RESC_GRACIA   0.3f       // s tras atrapar en que no se revisa V (todavía está convergiendo)
 #define RESC_E0       10.0f      // 1/s², energía extra del rescate (escala con SU_E0 calibrado): solo medio columpio de fricción
 #define RESC_KX       40.0f      // 1/s², resorte al centro del rescate (el doble que el swing-up: viene con el carro ya lejos)

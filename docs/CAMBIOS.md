@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Rescate con histéresis
+
+En la placa (fw 4ca4724, M7.2,6.4) el balance aguantó solo 8 empujones de ω 1.5–1.9 rad/s, con |x| hasta 121 mm. En el noveno, V pasó de C_CAP 10 ms, entró el rescate y en el mismo ciclo SUBIR lo volvió a «atrapar» (V seguía justo en la frontera): x_ref saltó de 0 a 36 mm (captura sin salto), el LQR dejó de jalar al centro, el carro se saturó en 0.6 m/s y llegó a 155 mm (límite de software, LISTO). Ahora, en el rescate, solo atrapa con V < 0.6·C_CAP (`RESC_FCAP`): entra con V > C_CAP y sale con V < 0.6·C_CAP. SIL: 39/40 golpes con la envolvente de fábrica y con M7.2,6.4.
+
 ## Prueba del motor: arranque en frío contra en movimiento
 
 Con los encoders arriba del timer de pasos, a 0.6 m/s ya no hay cuentas ilegales (antes +15). Tabla completa en la placa: 5 y 6 m/s² OK a 0.2, 0.4 y 0.6 m/s; 7 m/s² pierde 0.80–0.81 mm a las tres velocidades, siempre y solo en el tramo 1 (los tramos 2–4, que también arrancan de v = 0 en cada vuelta, no pierden nada). Es el arranque desde el reposo, con la corriente de reposo del driver, no el par en movimiento. La prueba ahora separa «frío» (tramo 1) de «caliente» (tramos 2–4, mismo sentido para cancelar el juego de la correa), aprueba por lo caliente porque balanceando el motor nunca está quieto, marca ❄ los saltos en frío y prueba también 9 m/s².

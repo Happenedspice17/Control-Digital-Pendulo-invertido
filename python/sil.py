@@ -274,7 +274,7 @@ def rescate(w0, pl=REAL, tmax=15, g=0.0):
                 if k < gN: a = gA
                 if t - max(tcap, 0) > 4: return dict(ok=True, n=n, xmax=xm, tcap=max(tcap, 0))
         if est == "SUBIR":
-            if abs(thf) < G["SU_ANG"] and ley.ley_lyap(P, fa([x, s.v, thf, w])) < G["C_CAP"] and abs(x) < G["SU_CAP"]:
+            if abs(thf) < G["SU_ANG"] and ley.ley_lyap(P, fa([x, s.v, thf, w])) < G["RESC_FCAP"] * G["C_CAP"] and abs(x) < G["SU_CAP"]:
                 est = "BAL"; tcap = t; xA = x; tff = k; s.iX = F(0); malo = 0
             else:
                 a = float(np.clip(ley.ley_energia_ctl(thf, w, x, s.v, 0, AL, G["RESC_E0"], G["SU_KE"], G["SU_AMAX"],
