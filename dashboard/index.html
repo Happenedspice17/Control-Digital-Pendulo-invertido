@@ -378,17 +378,18 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
       <p>«Probar» manda los valores; «Guardar» además los recuerda y los manda solo cada vez que te conectas.</p>
     </div></details>
 
-    <details class="ac"><summary><span class="ic b">ω̂</span><span class="st"><b>Observador: ω sin derivar</b><span>Por qué el control ahora tiembla la mitad y tiene más margen</span></span></summary><div class="cuerpo">
+    <details class="ac"><summary><span class="ic b">ω̂</span><span class="st"><b>Observador: ω sin derivar</b><span>El doble de margen de fase y las rutinas grandes funcionan</span></span></summary><div class="cuerpo">
       <p class="lead">Antes ω salía de restar la posición de hace 5 muestras. Cada cuenta del encoder vale 0.26 rad/s en esa resta; por K₄ son saltos de 1.7 m/s² en el carro, y el filtro que los suaviza atrasa ~6 ms.</p>
       <div class="eqb">θ̂′ = θ̂ + T·ω̂ &nbsp; ω̂′ = ω̂ + T·(<span class="t1">α sin θ̂</span> − <span class="t2">β cos θ̂·a</span> + d̂) &nbsp; + <span class="t3">L·(θ medido − θ̂′)</span></div>
       <div class="leyenda"><span style="color:var(--acc)">predice con el modelo</span><span style="color:var(--ok)">usa la a que el carro sí aplicó</span><span>corrige con lo que mide el encoder</span></div>
       <div class="tiles">
-        <div class="tile"><span>Error de ω</span><b>−53 %</b><small>0.076 → 0.036 rad/s</small></div>
-        <div class="tile"><span>a rms balanceando</span><b>−52 %</b><small>1.06 → 0.51 m/s²</small></div>
-        <div class="tile"><span>Margen de fase</span><b>39° → 67°</b><small>medido por inyección (SIL)</small></div>
-        <div class="tile"><span>Margen de retardo</span><b>16 → 32 ms</b><small>el doble</small></div>
+        <div class="tile"><span>Margen de fase</span><b>39° → 69°</b><small>medido por inyección (SIL)</small></div>
+        <div class="tile"><span>Margen de retardo</span><b>16 → 35 ms</b><small>el doble</small></div>
+        <div class="tile"><span>Error de ω</span><b>−42 %</b><small>0.066 → 0.038 rad/s</small></div>
+        <div class="tile"><span>Looping y bajarlo</span><b>sí / no</b><small>con observador / con derivada</small></div>
       </div>
-      <p>El motor a pasos obedece la velocidad que se le manda, así que la aceleración que entra a la planta se conoce exacta: el observador (un Kalman estacionario de 3 estados) la usa para predecir y solo corrige con el encoder. El tercer estado, d̂, es la aceleración angular que el modelo no explica (fricción, golpes); su innovación detecta los golpes. Puedes compararlo en vivo en «Diagnóstico».</p>
+      <p>El motor a pasos obedece la velocidad que se le manda, así que la aceleración que entra a la planta se conoce exacta: el observador (un Kalman estacionario de 3 estados) la usa para predecir y solo corrige con el encoder. El tercer estado, d̂, es la aceleración angular que el modelo no explica (fricción, golpes); su innovación detecta los golpes.</p>
+      <p>El costo, honesto: balanceando con la fricción real, θ rms sube de 0.71° a 0.89° en simulación (la derivada reacciona más rápido al pegarse y despegarse el pivote). Se dejó el observador porque duplica el margen y sin él el looping y el bajarlo no funcionan. «Derivada (antes)» en «Diagnóstico» regresa a lo que ya se probó en la placa.</p>
     </div></details>
 
     <details class="ac"><summary><span class="ic y">≈</span><span class="st"><b>Fricción y el ciclo de 2.6 Hz</b><span>Lo que la simulación encontró</span></span></summary><div class="cuerpo">
@@ -397,7 +398,7 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
         <div class="tile"><span>Fricción del pivote</span><b>1.4 rad/s²</b><small>identificada</small></div>
         <div class="tile"><span>FC_A = 1.5 m/s² equivale a</span><b>12.9 rad/s²</b><small>β·FC_A: 9 veces más</small></div>
         <div class="tile"><span>Sin compensar</span><b>0.8 Hz</b><small>ciclo lento de ±11 mm</small></div>
-        <div class="tile"><span>FC_A 1.0 · tanh</span><b>θ −17 %</b><small>a rms −52 % con el observador</small></div>
+        <div class="tile"><span>FC_A 1.0 · tanh</span><b>θ −39 %</b><small>a rms −42 % (1.06 → 0.61 m/s²)</small></div>
       </div>
       <p>Sin compensación, la fricción seca y la integral hacen un ciclo lento y grande; compensar mucho lo cambia por uno rápido y chico. 1.0 con tanh(ω/0.1) en vez de signo (sin saltos) es el mejor punto del barrido.</p>
     </div></details>

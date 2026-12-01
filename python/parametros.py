@@ -31,12 +31,13 @@ fc_ws = 0.1        # rad/s  ahora: fc_a·tanh(ω/fc_ws), sin saltos
 
 # Observador de [θ, ω, d] (Kalman estacionario). Ruido de medición = cuantización del encoder (q²/12);
 # ruido de proceso en ω y en d (aceleración angular no modelada: fricción, golpes)
-obs_sw = 0.003     # rad/s por paso (barrido en sil.py: menos ruido sin perder margen)
-obs_sd = 0.05      # rad/s² por paso
+obs_sw = 0.006     # rad/s por paso (barrido en sil.py: mismo θ que la derivada con fricción, margen de fase 39° -> 69°)
+obs_sd = 1.0       # rad/s² por paso
 
 # Región de captura del swing-up: V = eᵀPe < c_cap con e = [0, v, θ, ω] y P del LQR.
-# Guarda: además de |θ| < SU_ANG; rechaza estados con ω o v excesivas (sil.py: todas las capturas reales dan V < 4200).
-c_cap = 8000
+# Guarda además de |θ| < SU_ANG: solo rechaza estados con ω o v excesivas. Capturas reales: V = 1700–4100;
+# la más exigente que se recupera en sil.py (α −5 %): V ≈ 9100.
+c_cap = 15000
 
 # Envolvente del motor: a máx a v = 0 y a v = v_max (el par baja con la velocidad). Medir con el comando A.
 a_v0 = 10.0

@@ -43,7 +43,7 @@ static uint32_t ctlUsMax = 0, ctlUsSum = 0, ctlN = 0;
 
 static const float TS = 1.0f / CTL_HZ;
 static const int32_t FRENO_TICK = (int32_t)(A_MAX * PASOS_M / STEP_TICK_HZ);   // Δpasos/s por tick al frenar
-static bool conCero = false, ondaCuad = false, rampa = false, usarObs = true;
+static bool conCero = false, ondaCuad = false, rampa = false, usarObs = true;   // o0: ω por derivada (lo probado antes en la placa)
 static float K[4] = {K_LQR[0], K_LQR[1], K_LQR[2], K_LQR[3]};
 // Lo que depende de la varilla: P<valores> los cambia en vivo (la calibración del dashboard los manda)
 enum { P_ALPHA, P_BETA, P_FCA, P_E0, P_KE, P_AMAX, P_KX, P_KV, P_CAP, N_P };

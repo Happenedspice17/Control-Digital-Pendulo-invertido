@@ -107,7 +107,7 @@ def planta(s, u, h, pl, dist=0.0):
 class Sim:
     """Lazo de 500 Hz como en main.cpp: medir, estimar, ley, integrar v, planta con 10 subpasos."""
 
-    def __init__(self, th0=0.0, w0=0.0, x0=0.0, observador=True, friccion_tanh=True, pl=REAL, ruido=0.0, semilla=1):
+    def __init__(self, th0=0.0, w0=0.0, x0=0.0, observador=True, friccion_tanh=True, pl=REAL, ruido=0.0, semilla=1):   # como el firmware (o1)
         self.s = np.array([th0, w0]); self.x = x0; self.v = 0.0; self.aApl = 0.0
         self.obsOn, self.tanh, self.pl = observador, friccion_tanh, pl
         self.o = Obs(); ley.obs_iniciar(ctypes.byref(self.o), th0)
@@ -163,7 +163,7 @@ def correr(sim, n, ley_fn, dist=lambda k: 0.0):
 def prueba_observador():
     """Balance 10 s: derivada + filtro y FC_A 1.5 con signo (antes) contra observador y FC_A·tanh (ahora)."""
     res = {}
-    for nom, obs, tan, fca in [("antes", False, False, 1.5), ("ahora", True, True, G["FC_A"])]:
+    for nom, obs, tan, fca in [("antes", False, False, 1.5), ("fricción", False, True, G["FC_A"]), ("observador", True, True, G["FC_A"])]:
         s = Sim(th0=0.03, observador=obs, friccion_tanh=tan, ruido=0.5)
         s.fca = fca
         log = correr(s, int(10 / TS), lambda k, x, th, w, thf: s.balance(x, thf, w))
@@ -338,9 +338,14 @@ def principal(graficar=True):
     print("Validación de K: la de fábrica pasa, la de signo invertido se rechaza")
 
     r = prueba_observador()
-    for k in ("antes", "ahora"):
-        q = r[k]; print(f"Balance {k:5}: θ_rms={q['th_rms']:.2f}°  a_rms={q['a_rms']:.2f} m/s²  x_rms={q['x_rms']:.1f} mm  error ω={q['w_err']:.3f} rad/s")
-    ok &= r["ahora"]["a_rms"] < r["antes"]["a_rms"] and r["ahora"]["w_err"] < r["antes"]["w_err"]
+    for k, txt in (("antes", "derivada, FC_A 1.5 con signo"), ("fricción", "derivada, FC_A 1.0 con tanh"), ("observador", "observador, FC_A 1.0 con tanh")):
+        q = r[k]; print(f"Balance {txt:31}: θ_rms={q['th_rms']:.2f}°  a_rms={q['a_rms']:.2f} m/s²  x_rms={q['x_rms']:.1f} mm  error ω={q['w_err']:.3f} rad/s")
+    ok &= r["fricción"]["a_rms"] < r["antes"]["a_rms"] and r["fricción"]["th_rms"] < r["antes"]["th_rms"] and r["observador"]["w_err"] < r["antes"]["w_err"]
+    sin = {**REAL, "c": 0.0}
+    for nom, o in (("derivada", False), ("observador", True)):
+        s_ = Sim(th0=0.03, observador=o, pl=sin, ruido=2.0); s_.fca = 0.0
+        q = correr(s_, int(8 / TS), lambda k, x, th, w, thf: s_.balance(x, thf, w))[int(3 / TS):]
+        print(f"Sin fricción, ruido de par, {nom:10}: a_rms={q[:, 5].std():.2f} m/s²  error ω={np.sqrt(np.mean((q[:, 6] - q[:, 4]) ** 2)):.3f} rad/s")
 
     gol = max(w0 for w0 in np.arange(0.5, 6, 0.25) if prueba_golpe(w0)[1])
     print(f"Golpe más fuerte que aguanta: Δω = {gol:.2f} rad/s")
@@ -360,6 +365,11 @@ def principal(graficar=True):
                      if su["ok"] else f"falla ({su['motivo']})"))
     ok &= all(su["ok"] for _, cap, su in filas if cap == "nueva")
 
+    for nom, o in (("derivada", False), ("observador", True)):   # las rutinas de movimiento grande, con cada estimador
+        Sim.__init__.__defaults__ = (0.0, 0.0, 0.0, o, True, REAL, 0.0, 1)
+        l_, (b_, t_) = swingup(eObj_loops=0.6 * AL, vueltas=2), bajar()
+        print(f"Con ω por {nom:10}: looping {'atrapa' if l_['ok'] else 'falla (' + l_['motivo'] + ')'}, bajar {'quieto en %.1f s' % t_ if t_ else 'no se aquieta'}")
+    Sim.__init__.__defaults__ = (0.0, 0.0, 0.0, True, True, REAL, 0.0, 1)
     lp = swingup(eObj_loops=0.6 * AL, vueltas=2)
     print("Looping 2 vueltas: " + (f"atrapa en {lp['tc']:.2f} s, |x| máx {1e3 * lp['xmax']:.0f} mm" if lp["ok"] else f"falla ({lp['motivo']})"))
     lb, tq = bajar(); print(f"Bajar: queda colgando quieto en {tq:.2f} s, |x| máx {1e3 * np.abs(lb[:, 1]).max():.0f} mm" if tq else "Bajar: no se aquietó")
@@ -399,12 +409,12 @@ def figuras(r, filas, lp, lb, fr, bm, bd, Lt, lbai, lfr, Tf):
     FIG.mkdir(parents=True, exist_ok=True)
 
     fig, ax = plt.subplots(3, 1, sharex=True, figsize=(7, 5.2))
-    for k, c in (("antes", "0.6"), ("ahora", "C0")):
+    for k, c in (("antes", "0.6"), ("observador", "C0")):
         L = r[k]["log"]; t = L[:, 0]
         ax[0].plot(t, L[:, 6], c=c, lw=0.8, label=f"ω estimada ({k})")
         ax[1].plot(t, np.degrees(L[:, 3]), c=c, lw=0.8)
         ax[2].plot(t, L[:, 5], c=c, lw=0.6, label=f"{k}: a_rms {r[k]['a_rms']:.2f} m/s²")
-    ax[0].plot(r["ahora"]["log"][:, 0], r["ahora"]["log"][:, 4], "k--", lw=0.7, label="ω real")
+    ax[0].plot(r["observador"]["log"][:, 0], r["observador"]["log"][:, 4], "k--", lw=0.7, label="ω real")
     ax[0].set_ylabel("ω [rad/s]"); ax[1].set_ylabel("θ [°]"); ax[2].set_ylabel("a [m/s²]"); ax[2].set_xlabel("t [s]")
     ax[0].legend(fontsize=7, ncol=3); ax[2].legend(fontsize=7)
     for a in ax: a.grid(alpha=.3)
