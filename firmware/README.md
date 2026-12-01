@@ -1,6 +1,10 @@
 # Firmware — Creality 4.2.2 (STM32F103RCT6)
 
-Esta placa trae el **RCT6** (48 KB de RAM), no el RET6. `platformio.ini` ya está en `genericSTM32F103RC`: si lo compilas como RE, la pila queda fuera de la RAM y la placa no arranca.
+[← Volver al README principal](../README.md) · [Dashboard](../dashboard/README.md) · [Puesta en marcha](../docs/PUESTA_EN_MARCHA.md) · [Conexiones](../docs/CONEXIONES.md)
+
+**Índice:** [Cableado](#cableado) · [Opciones en `config.h`](#opciones-en-configh) · [Compilar y cargar](#compilar-y-cargar) · [Código](#código) · [Comandos serie](#comandos-serie) · [Protecciones](#protecciones) · [Máquina de estados](#máquina-de-estados) · [Sintonización](#sintonización)
+
+> Esta placa trae el **RCT6** (48 KB de RAM), no el RET6. `platformio.ini` ya está en `genericSTM32F103RC`: si lo compilas como RE, la pila queda fuera de la RAM y la placa no arranca.
 
 Control discreto (500 Hz, PID en cascada o LQR: `CONTROL_PID` en `gains.h`) del péndulo invertido sobre carro con motor a pasos.
 Entrada de control = **aceleración del carro**; el firmware la integra a velocidad → frecuencia de pasos.

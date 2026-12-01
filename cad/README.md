@@ -1,5 +1,7 @@
 # Piezas impresas
 
+[← Volver al README principal](../README.md) · [Ensamble](../docs/ENSAMBLE.md) · [BOM](../docs/BOM.md)
+
 Fuente paramétrica: [`pendulo.scad`](pendulo.scad) (OpenSCAD). STL listos en [`stl/`](stl/), ya orientados para imprimir sin soportes.
 
 Versión mínima: sin ejes, rodamientos ni acoples. La varilla va directo al eje del encoder θ y el encoder x hace de polea loca.

@@ -1,6 +1,10 @@
 # Dashboard (USB)
 
+[← Volver al README principal](../README.md) · [Firmware](../firmware/README.md)
+
 Página única que lee la Creality por el cable USB con Web Serial. El control corre en la placa; el dashboard nunca entra al lazo.
+
+**Índice:** [Uso](#uso) · [Qué tiene](#qué-tiene) · [Calibrar varilla](#calibrar-varilla)
 
 ## Uso
 
