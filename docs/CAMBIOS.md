@@ -13,6 +13,13 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 
 ---
 
+## Versión del firmware y botón Desconectar
+
+- `firmware/version.py` mete el commit y la fecha de compilación (`FW_VER`); la placa lo imprime al arrancar y con `i`. El dashboard lo muestra arriba y lo pone en el nombre de los CSV, de la caja negra y de los scripts exportados (`fw-0be2eb3_…`).
+- Botón **Desconectar** en el dashboard: suelta el COM para cargar firmware o abrir el monitor sin cerrar la página (antes Upload daba «Acceso denegado»).
+
+---
+
 ## Varilla de 6 mm y gobernador sin trabas
 
 - **Cubo para la varilla nueva de Ø6:** `d_var` 8 → 6 en `cad/pendulo.scad`, `stl/cubo.stl` regenerado (barreno de 6.2 mm; el del eje del encoder no cambia). Al cambiar la varilla: «Calibrar varilla» en el dashboard (α, β y la fricción cambian).

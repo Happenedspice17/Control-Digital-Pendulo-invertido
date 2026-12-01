@@ -58,7 +58,7 @@ pio run
 
 **Opción B — USB (después de la primera carga por SD):** `pio run -t upload` o la flecha Upload, con el monitor cerrado. `subir.py` pregunta con `i` a 460800 (firmware nuevo) o 115200 (anterior) y manda `B`: el nuevo se reinicia (el watchdog no se puede apagar) y salta al cargador de fábrica por USART1; `stm32flash -S 0x08007000` escribe sin tocar el bootloader de Creality.
 
-Monitor serie: `pio device monitor`.
+Monitor serie: `pio device monitor` (460800). `version.py` mete el commit y la fecha en el firmware: salen al arrancar (`# firmware 0be2eb3 2026-12-01`) y con `i`; «+» al final = se compiló con cambios sin commit.
 
 ## Código
 

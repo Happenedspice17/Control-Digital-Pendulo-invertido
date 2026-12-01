@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "firmware/src/main.cpp": {
-    "mtime": 1796088287.4199069,
-    "seen": 1796088451.2264512,
-    "ast_hash": "da4b09ff4142f3ec6bd4ed56367fbf82",
+    "mtime": 1796089530.9838986,
+    "seen": 1796089561.790621,
+    "ast_hash": "b963977471c2ec20f4b6621df29f14f7",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "firmware/README.md": {
-    "mtime": 1796087177.0234792,
-    "seen": 1796087195.375814,
-    "ast_hash": "66353360c9a0c15b729e23cc65a7c8a5",
+    "mtime": 1796089554.4261649,
+    "seen": 1796089561.7907288,
+    "ast_hash": "8addcfe21a1c430cd800bfbe788e2974",
     "semantic_hash": ""
   },
   ".claude/skills/ponytail-audit/SKILL.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "docs/CAMBIOS.md": {
-    "mtime": 1796088450.4079955,
-    "seen": 1796088451.2264912,
-    "ast_hash": "0e3a08eafb48b361208ddeb33c253b44",
+    "mtime": 1796089554.4255252,
+    "seen": 1796089561.7907188,
+    "ast_hash": "6a66d970454ace748cb94a9e2d43e543",
     "semantic_hash": ""
   },
   "firmware/subir.py": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "dashboard/index.html": {
-    "mtime": 1796087193.163198,
-    "seen": 1796087195.3757997,
-    "ast_hash": "7e2d727df3b68ca29074ed6dad4d1585",
+    "mtime": 1796089530.9863293,
+    "seen": 1796089561.7907104,
+    "ast_hash": "7a083ac19463fe94b86f3cb7958872a8",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "docs/mini_manual/mini_manual.pdf": {
-    "mtime": 1796087135.7148707,
-    "seen": 1796087195.37582,
-    "ast_hash": "f95d49e245f315e1ca4590c40dc3fb45",
+    "mtime": 1796089558.5516078,
+    "seen": 1796089561.7907372,
+    "ast_hash": "e21b67dc06764a2d275d3a4f86bdb7ad",
     "semantic_hash": ""
   },
   "docs/reporte/fig/sil_bode.png": {
@@ -447,6 +447,12 @@
     "mtime": 1796086900.8988624,
     "seen": 1796087195.3758562,
     "ast_hash": "e67a3474c8d20dd56fac37b6ebb1cbb5",
+    "semantic_hash": ""
+  },
+  "firmware/version.py": {
+    "mtime": 1796089530.9676063,
+    "seen": 1796089561.7906284,
+    "ast_hash": "59c1b46534f1832ff4652fd9a592503b",
     "semantic_hash": ""
   }
 }

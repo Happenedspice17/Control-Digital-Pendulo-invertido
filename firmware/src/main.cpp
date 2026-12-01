@@ -2,6 +2,9 @@
 #include "config.h"
 #include "gains.h"
 #include "ley.h"
+#ifndef FW_VER
+#define FW_VER "?"   // lo pone version.py: commit y fecha de compilación
+#endif
 
 enum Estado : uint8_t { INACTIVO, HOMING, LISTO, BALANCE, FALLA, SUBIR, IDENT, BAJAR, PRUEBA };
 static const char *NOMBRE[] = {"INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR", "IDENT", "BAJAR", "PRUEBA"};
@@ -579,6 +582,7 @@ bool leerP(char *q) {
 }
 
 void info() {
+  ser.println("# firmware " FW_VER);
   ser.print("# est="); ser.print(NOMBRE[est]);
   ser.print(" x="); ser.print(x, 4);
   ser.print(" x_pasos="); ser.print(posPasos / PASOS_M, 4);
@@ -805,6 +809,7 @@ void setup() {
   usb.println("# arranque 3/3");
 
   ser.println("# Péndulo invertido - Creality 4.2.2");
+  ser.println("# firmware " FW_VER);
   ser.println("# Arranque con el péndulo colgando (abajo) y quieto");
   if (RCC->CSR & RCC_CSR_IWDGRSTF) ser.println("# ojo: el arranque anterior terminó por el watchdog");
   RCC->CSR |= RCC_CSR_RMVF;

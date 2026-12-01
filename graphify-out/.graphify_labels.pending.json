@@ -1,7 +1,7 @@
 {
   "0": "firmware/src/main.cpp",
   "1": "BOM — Opciones evaluadas (referencia)",
-  "3": "Conexiones — Mecánicas y Eléctricas",
+  "2": "Salida",
   "4": "Firmware — Creality 4.2.2 (STM32F103RET6)",
   "5": "BOM_opciones.md",
   "6": "sil.py",

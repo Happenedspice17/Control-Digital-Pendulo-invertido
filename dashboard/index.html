@@ -12,6 +12,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16223a 0%,tra
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,13,18,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header svg{flex:none}
 h1{font-size:17px;margin:0;line-height:1.15}h1 small{display:block;font-size:12px;font-weight:400}
+#bdes{padding:5px 12px;font-size:13px;border-radius:999px}
 #con{margin-left:auto;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 24px;position:relative;white-space:nowrap}
 #con::before{content:'';position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--sub)}
 #con.on{color:var(--ok);border-color:rgba(62,207,142,.4)}#con.on::before{background:var(--ok);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulso 1.6s infinite}
@@ -115,8 +116,9 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b90a0"/></marker></defs></svg>
 <header>
   <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="22" width="24" height="8" rx="3" fill="#4ea1ff"/><line x1="17" y1="22" x2="22" y2="4" stroke="#e8eaf0" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="4" r="3.5" fill="#3ecf8e"/></svg>
-  <h1>Péndulo invertido<small>Control digital · LQR + swing-up · Creality 4.2.2</small></h1>
+  <h1>Péndulo invertido<small>Control digital · LQR + swing-up · Creality 4.2.2 · <span id="fwv">firmware ?</span></small></h1>
   <span id="con">desconectado</span>
+  <button id="bdes" onclick="desconectar()" hidden title="Suelta el puerto USB (para cargar firmware o abrir el monitor serie)">Desconectar</button>
 </header>
 <main>
   <section class="card">
@@ -474,15 +476,20 @@ function tx(c){
 let wr=null,tDato=0;
 function guarda(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}if(g)tx(g)}}   // P antes que k: la placa valida K con los α, β nuevos
+let lector=null,tuberia=null;
+async function desconectar(){   // suelta el puerto: así se puede cargar firmware sin cerrar la página
+  try{lector&&await lector.cancel()}catch(e){}
+}
 async function usb(port){
   if(wr)return;
   try{
     port=port||await navigator.serial.requestPort();
     await port.open({baudRate:460800});
     wr=port.writable.getWriter();
-    $('con').textContent='conectado (USB)';$('con').className='on';
+    $('con').textContent='conectado (USB)';$('con').className='on';$('bdes').hidden=false;
     tx('t1');tx('i');guardados();
-    const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    const dec=new TextDecoderStream();tuberia=port.readable.pipeTo(dec.writable).catch(()=>{});
+    const rd=lector=dec.readable.getReader();
     let b='';
     for(;;){
       const{value,done}=await rd.read();if(done)break;
@@ -495,8 +502,11 @@ async function usb(port){
       }
     }
   }catch(e){log('# USB: '+e.message)}
+  try{lector&&lector.releaseLock()}catch(e){}
+  try{await tuberia}catch(e){}
   try{wr&&wr.releaseLock();await port.close()}catch(e){}
-  wr=null;$('con').textContent='toca aquí para conectar USB';$('con').className='';
+  wr=null;lector=null;$('bdes').hidden=true;log('# USB desconectado: el puerto quedó libre');
+  $('con').textContent='toca aquí para conectar USB';$('con').className='';
 }
 function usbInicio(){
   const C=$('con');C.style.cursor='pointer';C.onclick=()=>usb();
@@ -529,6 +539,7 @@ function datos(s){
 function mensaje(s){
   for(const e of espera.slice()) if(e.f(s)){espera.splice(espera.indexOf(e),1);e.ok(s)}
   if(s.startsWith('#P=')) curP=s.slice(3).split(',').map(Number);
+  if(s.startsWith('# firmware ')){fw=s.slice(11).trim();$('fwv').textContent='firmware '+fw}
   diag(s);
   for(const[k,txt]of RAZON)if(s.includes(k))razon=txt;
   if(s.startsWith('#K=')){
@@ -558,9 +569,10 @@ function grabar(){
 }
 function csv(){
   const r=rec||window._ult;if(!r||!r.length){log('# nada grabado');return}
-  bajar('pendulo_'+Date.now()+'.csv',CAB+'\n'+r.join('\n'));
+  bajar('pendulo_'+fwTag()+'_'+Date.now()+'.csv',CAB+'\n'+r.join('\n'));
 }
 const CAB='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d';
+let fw='?';const fwTag=()=>'fw-'+fw.split(' ')[0].replace(/[^\w+-]/g,'');   // commit del firmware en el nombre de cada archivo
 function bajar(n,txt){
   const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),A=document.createElement('a');
   A.href=u;A.download=n;A.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -686,10 +698,10 @@ function modelo(){
   return{al:P[0],be:P[1],ga,K};
 }
 function exportar(tipo){
-  const m=modelo(),r=rec||window._ult,base='corrida_'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,''),csvN=r&&r.length?base+'.csv':'';
+  const m=modelo(),r=rec||window._ult,base='corrida_'+fwTag()+'_'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,''),csvN=r&&r.length?base+'.csv':'';
   const n=v=>(+v).toFixed(4),Ks=m.K.map(n).join(', '),fecha=new Date().toLocaleString();
   let c;
-  if(tipo==='py')c=`'''Péndulo invertido: exportado del dashboard el ${fecha}.
+  if(tipo==='py')c=`'''Péndulo invertido: exportado del dashboard el ${fecha}, firmware ${fw}.
 Modelo identificado, LQR, lugar de las raíces y la corrida grabada contra la simulación.
     pip install numpy matplotlib control
 '''
@@ -772,7 +784,7 @@ if CSV:
         for a_ in ax: a_.grid(True)
 plt.show()
 `;
-  else c=`%% Péndulo invertido: exportado del dashboard el ${fecha}
+  else c=`%% Péndulo invertido: exportado del dashboard el ${fecha}, firmware ${fw}
 % Modelo identificado, LQR, lugar de las raíces y la corrida grabada contra la simulación.
 % Requiere Control System Toolbox (R2019a o más nuevo).
 % Modelo (theta = 0 arriba, a = aceleración del carro): theta'' = alpha*sin(theta) - beta*cos(theta)*a - gamma*theta'
@@ -1140,7 +1152,7 @@ function dibCaja(){
     g.fillStyle='#8b90a0';g.font='11px system-ui';g.fillText(nom+'  '+lo.toFixed(1)+' … '+hi.toFixed(1),4,y0+12)});
 }
 function cajaCSV(){if(!caja.length){log('# caja negra vacía: toca Descargar');return}
-  bajar('caja_'+Date.now()+'.csv','t_s,x_m,v_m_s,theta_rad,omega_rad_s,a_m_s2,x_ref_m,theta_medida_rad,estado\n'+caja.map(r=>[(r[0]*0.002).toFixed(3),r[1]*1e-4,r[2]*1e-4,r[3]*1e-4,r[4]*0.01,r[5]*0.01,r[6]*1e-4,r[7]*1e-4,r[8]].join(',')).join('\n'))}
+  bajar('caja_'+fwTag()+'_'+Date.now()+'.csv','t_s,x_m,v_m_s,theta_rad,omega_rad_s,a_m_s2,x_ref_m,theta_medida_rad,estado\n'+caja.map(r=>[(r[0]*0.002).toFixed(3),r[1]*1e-4,r[2]*1e-4,r[3]*1e-4,r[4]*0.01,r[5]*0.01,r[6]*1e-4,r[7]*1e-4,r[8]].join(',')).join('\n'))}
 
 // ---------- Rutinas y show ----------
 let lado=1,showOn=false;
