@@ -1037,7 +1037,7 @@ function diag(s){
   if(s.includes('bode inicio')){bode=[];$('bodeEst').textContent='midiendo…'}
   if(s.includes('bode fin'))$('bodeEst').textContent='listo';
   if(s.startsWith('#caja fin'))dibCaja();
-  if(s.includes('caja negra: guardada'))setTimeout(()=>{caja=[];tx('x')},300);   // se descarga sola antes de la siguiente corrida
+  if(s.includes('caja negra: guardada'))cajaPend=true;   // se descarga sola en cuanto el motor queda quieto (x solo se acepta en LISTO, INACTIVO o FALLA)
 }
 function obsUI(o){$('bo1').classList.toggle('on',!!o);$('bo0').classList.toggle('on',!o)}
 
@@ -1069,7 +1069,8 @@ function dibBode(){
 }
 
 // ---------- Prueba del motor ----------
-let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6];
+let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
+setInterval(()=>{if(cajaPend&&!motOn&&!estOn&&!showOn&&ult&&['LISTO','INACTIVO','FALLA'].includes(est())&&Math.abs(ult.v)<0.01){cajaPend=false;caja=[];tx('x')}},500);
 function motTabla(){
   $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';
 }
@@ -1078,13 +1079,13 @@ function envolvente(){   // 80 % de lo que aguantó a la v más baja y a la más
   if(a0<4)return null;const a1=Math.min(a0,Math.max(4,0.8*mx(motV[motV.length-1])));return[+a0.toFixed(1),+a1.toFixed(1)]}
 async function probarMotor(){
   if(!ult||EST[ult.st]!=='LISTO'){$('motEst').textContent='primero Homing (estado LISTO)';return}
-  motRes={};motTabla();$('bmot').disabled=true;
+  motRes={};motTabla();$('bmot').disabled=true;motOn=true;
   try{
     for(const v of motV)for(const a of motA){
       $('motEst').textContent='a = '+a+' m/s², v = '+v+' m/s…';
       for(let i=0;i<100&&!(ult&&EST[ult.st]==='LISTO'&&Math.abs(ult.x)<0.004);i++)await dormir(100);
       tx('A'+a+','+v);
-      const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes('no se acepta'),20000);
+      const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes("'A' no se acepta"),20000);
       if(r.includes('FALLA')){motRes[a+','+v]={ok:false};motTabla();throw new Error('perdió más de 5 mm: FALLA. Haz Homing; la envolvente usa lo medido hasta aquí')}
       const m=r.match(/pico=([\d.]+) deriva=([\d.]+) mm ileg_x=\+(\d+)/);if(!m)throw new Error(r.replace('# ',''));
       motRes[a+','+v]={ok:r.includes('OK'),pico:+m[1],dev:+m[2],ileg:+m[3]};motTabla();
@@ -1092,6 +1093,7 @@ async function probarMotor(){
     }
     $('motEst').textContent='listo';
   }catch(e){$('motEst').textContent=e.message}
+  motOn=false;
   const E=envolvente();$('bmot').disabled=!E;
   $('bmot').textContent=E?'Aplicar y guardar M'+E.join(','):'Sin datos para una envolvente (se queda la actual)';
 }

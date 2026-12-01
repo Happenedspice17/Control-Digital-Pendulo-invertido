@@ -240,7 +240,7 @@ void fijarPos(float xm) {
 
 void cambiar(Estado e) {
   if (e == est) return;
-  if (((B_(est) & ACTIVO) && e != BALANCE) || e == FALLA) {   // caja negra: guarda lo que pasó alrededor de la salida
+  if (((B_(est) & ACTIVO) && est != PRUEBA && e != BALANCE) || e == FALLA) {   // caja negra: guarda lo que pasó alrededor de la salida (la prueba del motor no es una caída)
     cajaDisparada = true;
     cajaCongelada = false;
     cajaPost = CAJA_POST;

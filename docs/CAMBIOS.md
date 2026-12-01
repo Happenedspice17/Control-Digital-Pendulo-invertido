@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Prueba del motor: se cortaba en la primera
+
+En la placa la prueba solo llegó a 6 m/s² y propuso M4.8,4. No era el motor: al terminar cada tramo, PRUEBA → LISTO disparaba la caja negra, el dashboard mandaba `x` a los 0.3 s, ya dentro del siguiente tramo, y la respuesta «'x' no se acepta en PRUEBA» se tomaba como el fin de la prueba. Ahora la prueba del motor no dispara la caja negra, el dashboard descarga la caja solo con el motor quieto y fuera de la prueba, la estadística y el show, y la prueba solo se corta con un rechazo de `A`.
+
 ## Matrices del control en el dashboard
 
 Tarjeta «Matrices del control»: A, B y su discretización ZOH a 2 ms, la K que tiene la placa, P de Riccati (la de V = xᵀPx del rescate), L del observador y la matriz de controlabilidad con su determinante, recalculadas con los α, β, γ actuales. Polos sin control (±√α, 0, 0) y de lazo cerrado de A_d − B_d·K como z, |z|, s = ln z / T, ω_n y ζ; coinciden con numpy (−18.11, −9.95, −3.79 ± 2.56j con el modelo de fábrica). Paso nuevo en la Presentación (21 pasos).
