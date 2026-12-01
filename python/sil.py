@@ -381,7 +381,7 @@ def principal(graficar=True):
     r = prueba_observador()
     for k, txt in (("antes", "derivada, FC_A 1.5 con signo"), ("fricción", f"derivada, FC_A {G['FC_A']:g} con tanh"), ("observador", f"observador, FC_A {G['FC_A']:g} con tanh")):
         q = r[k]; print(f"Balance {txt:31}: θ_rms={q['th_rms']:.2f}°  a_rms={q['a_rms']:.2f} m/s²  x_rms={q['x_rms']:.1f} mm  error ω={q['w_err']:.3f} rad/s")
-    ok &= r["fricción"]["a_rms"] < r["antes"]["a_rms"] and r["fricción"]["th_rms"] < r["antes"]["th_rms"] and r["observador"]["w_err"] < r["antes"]["w_err"]
+    ok &= r["fricción"]["a_rms"] < r["antes"]["a_rms"] and r["fricción"]["th_rms"] < r["antes"]["th_rms"] and r["observador"]["w_err"] < r["fricción"]["w_err"]   # mismo FC_A: solo cambia el estimador de ω
     sin = {**REAL, "c": 0.0}
     for nom, o in (("derivada", False), ("observador", True)):
         s_ = Sim(th0=0.03, observador=o, pl=sin, ruido=2.0); s_.fca = 0.0
