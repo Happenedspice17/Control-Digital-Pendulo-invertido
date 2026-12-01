@@ -286,7 +286,7 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
   <section class="card" id="cMot">
     <div class="ttl"><i>⚡</i>Probar el motor<small id="motEst"></small></div>
     <small>En LISTO, con el carro al centro y el péndulo colgando. Va y viene ±6 cm con distintas aceleraciones y velocidades y mide si el encoder x y los pasos se separan. Con eso se ajusta la aceleración máxima según la velocidad (el par del motor a pasos baja con la velocidad). ~1 min.</small>
-    <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button></div>
+    <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button><button onclick="tx('*M10,7')" title="La de fábrica: 10 m/s² parado, 7 m/s² a 0.6 m/s (probada sin perder pasos)">De fábrica (10, 7)</button></div>
     <div id="motTab"></div>
   </section>
 
