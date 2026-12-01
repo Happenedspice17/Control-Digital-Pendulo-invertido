@@ -4,7 +4,7 @@ Página única que lee la Creality por el cable USB con Web Serial. El control c
 
 ## Uso
 
-Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic en **Chrome o Edge**, tocar «toca aquí para conectar USB» y elegir el puerto de la Creality (USB-SERIAL CH340). Cerrar antes el monitor serie de PlatformIO: el puerto solo lo puede usar uno. Telemetría a 50 Hz.
+Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic en **Chrome o Edge**, tocar «toca aquí para conectar USB» y elegir el puerto de la Creality (USB-SERIAL CH340). Cerrar antes el monitor serie de PlatformIO: el puerto solo lo puede usar uno. 460800 baud, telemetría a 100 Hz.
 
 ## Qué tiene
 
@@ -16,7 +16,15 @@ Con la Creality conectada a la PC, abrir `dashboard/index.html` con doble clic e
 - Referencias: onda cuadrada (`w`), rampa ±8 cm con feedforward (`v`), centro y a mano
 - «Habilitar / Subir» empieza a grabar y «DESHABILITAR» detiene; «Exportar» baja la corrida (CSV) con un script de Python o MATLAB: polos, θ/a, LQR continuo y discreto, lugar de las raíces, Bode, respuestas y real contra simulación
 - Gráficas en vivo (10 s): θ, x vs x_ref, a
-- Ganancias K editables en vivo, slider de referencia, log de mensajes de la placa
+- Ganancias K editables en vivo (la placa rechaza las inestables), slider de referencia, log de mensajes de la placa
+- **Rutinas** y **Show completo**: looping, baile, traslado rápido, golpe programado, bajarlo
+- **Diagnóstico**: tiempos de `control()`, ciclos y líneas perdidas, cuentas ilegales, perturbación estimada, golpes detectados y el cambio observador / derivada en vivo
+- **Medir el lazo**: Bode real por inyección contra el modelo, con cruce y márgenes de fase y de retardo
+- **Probar el motor**: barrido de aceleración y velocidad; propone y guarda la envolvente `M`
+- **Autoajuste**: prueba 9 pesos del LQR balanceando y se queda con el de menor costo medido
+- **Caja negra**: los últimos 3.5 s a 500 Hz, gráfica y CSV
+- **Gemelo digital**: θ del modelo integrado con la aceleración medida, encima de θ real
+- «¿Cómo funciona?» explica además el observador, la fricción, la seguridad por software y las rutinas
 
 > El paro de emergencia **físico** sigue siendo obligatorio.
 

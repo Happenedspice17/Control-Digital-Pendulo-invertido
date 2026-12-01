@@ -378,7 +378,7 @@ Interno (ángulo) & $K_p$ & \SI{62.414}{(m/s^2)/rad} \\
 Externo (posición) & $K_{px}$ & \SI{0.6917}{rad/m} \\
  & $K_{ix}$ & \SI{0.3}{rad/(m\cdot s)}, anti-windup $|\!\int\! e_x| \le \SI{0.05}{m\,s}$ \\
  & $K_{dx}$ & \SI{0.3617}{rad/(m/s)} \\
-Compensación de fricción & $a_{fc}$ & \SI{1.5}{m/s^2} si $|\omega|>\SI{0.1}{rad/s}$ \\
+Compensación de fricción & $a_{fc}$ & \SI{1.0}{m/s^2}\,$\tanh(\omega/\SI{0.1}{rad/s})$ (sección~\ref{sec:mejoras}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -429,7 +429,7 @@ La fricción seca del pivote, $c\operatorname{sign}\dot\theta$, es una no lineal
 \begin{equation}
 a \leftarrow a - a_{fc}\operatorname{sign}\omega \quad\text{si } |\omega|>\SI{0.1}{rad/s}, \qquad a_{fc}\approx c/\beta = 1.41/8.61 = \SI{0.16}{m/s^2}\;\text{(teórico)}.
 \end{equation}
-La zona muerta de \SI{0.1}{rad/s} evita que el ruido de $\omega$ cerca de cero haga conmutar la compensación. En la práctica se necesitó más que el valor teórico, por la fricción estática mayor y el retardo del filtro de $\omega$. Con $a_{fc}=1.5$ y las ganancias anteriores, el ciclo medido bajó de \SI{111}{mm} a \SI{12}{mm} pico a pico. En simulación con las ganancias finales, $a_{fc}=1.0$ da el ciclo más pequeño si la fricción es la identificada ($c=1.41$), pero con la fricción alta que reproduce el experimento de validación ($c\approx3.2$) $a_{fc}=1.5$ es más robusto: el ciclo queda entre \SI{9}{mm} y \SI{17}{mm} pico a pico para todo ese rango, contra 6 a \SI{28}{mm} con $a_{fc}=1.0$. Se eligió $a_{fc}=1.5$.
+La zona muerta de \SI{0.1}{rad/s} evita que el ruido de $\omega$ cerca de cero haga conmutar la compensación. En la práctica se necesitó más que el valor teórico, por la fricción estática mayor y el retardo del filtro de $\omega$. Con $a_{fc}=1.5$ y las ganancias anteriores, el ciclo medido bajó de \SI{111}{mm} a \SI{12}{mm} pico a pico. En simulación con las ganancias finales, $a_{fc}=1.0$ da el ciclo más pequeño si la fricción es la identificada ($c=1.41$), pero con la fricción alta que reproduce el experimento de validación ($c\approx3.2$) $a_{fc}=1.5$ es más robusto: el ciclo queda entre \SI{9}{mm} y \SI{17}{mm} pico a pico para todo ese rango, contra 6 a \SI{28}{mm} con $a_{fc}=1.0$. Se eligió $a_{fc}=1.5$. La simulación con el código del firmware (sección~\ref{sec:mejoras}) mostró después que ese valor sobrecompensa y causa el ciclo de \SI{2.6}{Hz}; el firmware actual usa $a_{fc}=1.0$ con $\tanh$.
 
 \subsection{Feedforward por salida plana}
 \label{sec:ff}
@@ -457,7 +457,7 @@ El término $E_0|\theta|/\pi$ pide energía de más mientras el péndulo está a
 
 \begin{itemize}[leftmargin=*,itemsep=1pt]
 \item $T_s=\SI{2}{ms}$ ($\omega_s=\SI{3142}{rad/s}$). El polo más rápido del lazo cerrado es $\SI{48}{rad/s}$, así que $\omega_s/\omega_{\max}=65$: cumple el criterio de la tabla~\ref{tab:criterios}.
-\item $\omega$ se estima como $(\theta_k-\theta_{k-5})/(5T_s)$ seguido de un filtro de primer orden con $\tau=\SI{4}{ms}$: con 2400 cuentas por vuelta, la diferencia de una sola muestra da escalones de $\SI{1.3}{rad/s}$, demasiado ruido para $K_d$.
+\item $\omega$ se estimaba como $(\theta_k-\theta_{k-5})/(5T_s)$ seguido de un filtro de primer orden con $\tau=\SI{4}{ms}$: con 2400 cuentas por vuelta, la diferencia de una sola muestra da escalones de $\SI{1.3}{rad/s}$, demasiado ruido para $K_d$. El firmware actual usa un observador (sección~\ref{sec:mejoras}).
 \item $a$ se satura a $\pm\SI{10}{m/s^2}$ y $v$ a $\pm\SI{0.6}{m/s}$ (\SI{48000}{pasos/s} con un generador de pasos de \SI{100}{kHz}).
 \item Integral por rectángulos hacia adelante con anti-windup por saturación del integrador; el error $e_x$ se limita a $\pm\SI{100}{mm}$.
 \item Los parámetros que dependen de la varilla ($\alpha$, $\beta$, $a_{fc}$ y las ganancias del swing-up) se pueden cambiar en vivo (comando \texttt{P}) sin recompilar. El comando \texttt{y} hace una identificación automática con la varilla colgando: un barrido de frecuencia de 0.5 a \SI{3}{Hz} con $\pm\SI{10}{mm}$ de carro y \SI{6}{s} de oscilación libre; el dashboard ajusta el modelo, calcula el LQR y las ganancias del swing-up en el navegador y las guarda.
@@ -597,7 +597,7 @@ Con la fricción identificada, el diseño final cumple los objetivos. La integra
 \node[blk] (enct) at (7.3,-2.6) {Encoder $\theta$\\(pivote)};
 \node[blk] (encx) at (11.3,-2.6) {Encoder $x$\\(polea loca)};
 \node[blk] (car) at (14.3,-2.6) {Carro sobre\\perfil 2020};
-\draw[arr,<->] (pc) -- node[right,lb]{USB, 115 kbaud} (mcu);
+\draw[arr,<->] (pc) -- node[right,lb]{USB, 460 kbaud} (mcu);
 \draw[arr] (mcu) -- node[above,lb]{STEP/DIR} (drv);
 \draw[arr] (drv) -- (mot);
 \draw[arr] (mot) -- node[right,lb]{correa} (car);
@@ -691,7 +691,7 @@ Dos hallazgos de la puesta en marcha cambiaron el cableado: (1) las entradas de 
 
 \subsection{Firmware y operación}
 
-El firmware (C++ con PlatformIO, \texttt{firmware/src/main.cpp}) reemplaza a Marlin y se carga por microSD la primera vez y después por USB. Las ganancias se generan desde el diseño (\texttt{gains.h}) y también se pueden cambiar en vivo por serie o desde el dashboard. Seguridad: paro de emergencia físico; FALLA si se activa el final de carrera, si $x$ del encoder difiere de los pasos, o si el homing recorre más de \SI{450}{mm} sin tocar el switch; BALANCE sale a LISTO (frena y regresa al centro) si $|\theta|>30^\circ$ o $|x|>\SI{150}{mm}$; el swing-up aborta si $|x|>\SI{140}{mm}$ o si no sube en \SI{20}{s}.
+El firmware (C++ con PlatformIO, \texttt{firmware/src/main.cpp}) reemplaza a Marlin y se carga por microSD la primera vez y después por USB. Las ganancias se generan desde el diseño (\texttt{gains.h}) y también se pueden cambiar en vivo por serie o desde el dashboard. Seguridad (más las protecciones por software de la sección~\ref{sec:mejoras}): paro de emergencia físico; FALLA si se activa el final de carrera, si $x$ del encoder difiere de los pasos, o si el homing recorre más de \SI{450}{mm} sin tocar el switch; BALANCE sale a LISTO (frena y regresa al centro) si $|\theta|>30^\circ$ o $|x|>\SI{150}{mm}$; el swing-up aborta si $|x|>\SI{140}{mm}$ o si no sube en \SI{20}{s}.
 
 Procedimiento de operación en la demostración: encender con el péndulo colgando, \texttt{h} (homing y centro), \texttt{e} (swing-up automático y balanceo), \texttt{w} (onda cuadrada de $\pm\SI{40}{mm}$ con \emph{feedforward}) o \texttt{v} (rampa de $\pm\SI{80}{mm}$), \texttt{d} (apagar el motor). El dashboard tiene los mismos comandos como botones, una animación en vivo del carro y el péndulo, la calibración de la varilla, una lista de revisión de arranque y la exportación de los datos grabados a Python y MATLAB (incluida la respuesta al impulso de un golpe al péndulo).
 
@@ -756,6 +756,123 @@ $x$ pico a pico & \SI{111}{mm} & \SI{12}{mm} & $\le\SI{10}{mm}$ \\
 La compensación de fricción redujo el ciclo límite nueve veces, de \SI{111}{mm} a \SI{12}{mm}, que es el mismo orden que se mide en el prototipo final.
 
 %% ---------------------------------------------------------------- 8
+\section{Mejoras de software y firmware}
+\label{sec:mejoras}
+
+Después de las pruebas del prototipo se revisó el sistema completo buscando qué se podía mejorar \emph{sin agregar hardware}. Las mejoras se ordenaron por prioridad: primero lo que afecta la seguridad y la estabilidad, después el desempeño y al final el diagnóstico y las rutinas de demostración. Todas se validaron en simulación con el mismo código que corre en la placa; las que dependen del hardware (tiempos reales, pérdida de pasos, márgenes medidos) quedan con un procedimiento para medirlas en el prototipo.
+
+\subsection{Simulación con el código del firmware (SIL)}
+
+La ley de control se separó del resto del firmware en un archivo de C puro, \texttt{firmware/src/ley.c} (anexo~\ref{sec:leyc}), sin dependencias de Arduino. El firmware lo compila para el STM32 y \texttt{python/sil.py} lo compila con \texttt{gcc} como biblioteca y lo llama con \texttt{ctypes}: lo que se simula es exactamente lo que se ejecuta, en punto flotante de 32 bits, con la cuantización de los dos encoders, los topes de $a$ y $v$ y la misma máquina de estados. La planta de la simulación es el modelo identificado con el carro nuevo ($\alpha=88.76$, $\beta=8.543$, $\gamma=0.358$, $c=1.43$), mientras que el firmware usa sus valores de diseño ($\alpha=84.46$, $\beta=8.61$): el mismo desfase de $\approx5\,\%$ que existe en el prototipo.
+
+La simulación reproduce dos mediciones independientes del prototipo sin ningún ajuste: el swing-up atrapa a $19.8^\circ$ con $\omega=-4.3$~rad/s y $x=-39$~mm (log real: $19.8^\circ$, $-4.2$~rad/s, $-41$~mm), y el balanceo tiene un ciclo límite de \SI{2.6}{Hz} (real: 2.6 a \SI{2.9}{Hz}). Cada \emph{push} al repositorio corre en GitHub Actions la compilación del firmware, las pruebas de \texttt{sil.py} y \texttt{verificar\_parametros.py}, que comprueba que los 25 parámetros repetidos entre Python, el firmware y MATLAB coincidan.
+
+\subsection{Fricción: el origen del ciclo de \SI{2.6}{Hz}}
+
+La compensación $a_{fc}\operatorname{sign}\omega$ suma una aceleración angular $\beta a_{fc}$. Con $a_{fc}=1.5$ eso es \SI{12.9}{rad/s^2} contra una fricción identificada de \SI{1.43}{rad/s^2}: nueve veces más. La compensación se vuelve una fricción negativa y el sistema cambia el ciclo lento y grande de la fricción ($\approx\SI{0.8}{Hz}$, $\pm\SI{11}{mm}$ sin compensar) por uno rápido de \SI{2.6}{Hz}. Se cambió el signo por $a_{fc}\tanh(\omega/\SI{0.1}{rad/s})$, que no salta cuando $\omega$ cruza por cero, y se barrió $a_{fc}$ (tabla~\ref{tab:fc}).
+
+\begin{table}[H]
+\centering\small
+\caption{Balanceo simulado (SIL, \SI{8}{s} después del transitorio) con la fricción identificada.}
+\label{tab:fc}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuración & $\theta$ RMS & $a$ RMS & error de $\omega$ \\
+\midrule
+Antes: derivada, $a_{fc}=1.5$ con signo & $1.16^\circ$ & \SI{1.06}{m/s^2} & \SI{0.076}{rad/s} \\
+Derivada, $a_{fc}=1.0$ con $\tanh$ & $0.71^\circ$ & \SI{0.61}{m/s^2} & \SI{0.066}{rad/s} \\
+Observador, $a_{fc}=1.0$ con $\tanh$ (firmware actual) & $0.89^\circ$ & \SI{0.61}{m/s^2} & \SI{0.038}{rad/s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El reporte anterior eligió 1.5 porque con una fricción alta ($c\approx3.2$) daba un ciclo de $x$ más chico; con la fricción identificada 1.0 es mejor en todo, y con $c=3.2$ la diferencia en $\theta$ RMS es de $0.1^\circ$. El log de \SI{77}{s} del prototipo ya se tomó con $a_{fc}=1.0$.
+
+\subsection{Observador de estado}
+
+$\omega$ se estimaba como $(\theta_k-\theta_{k-5})/(5T_s)$ más un filtro de \SI{4}{ms}. Con 2400 cuentas por vuelta, cada cuenta vale \SI{0.26}{rad/s} en esa resta, que por $K_4$ son saltos de \SI{1.7}{m/s^2}; el filtro que los suaviza atrasa la estimación unos \SI{6}{ms}. Como el motor a pasos sigue la velocidad que se le ordena, la aceleración que entra a la planta se conoce exactamente: $a_k=(v_{k}-v_{k-1})/T_s$, incluyendo los topes. Se usa en un observador de tres estados, $\theta$, $\omega$ y una perturbación $d$ (la aceleración angular que el modelo no explica):
+\begin{equation}
+\begin{aligned}
+\hat\theta^- &= \hat\theta + T_s\hat\omega, &
+\hat\omega^- &= \hat\omega + T_s\big(\alpha\sin\hat\theta-\beta\cos\hat\theta\,a-\gamma\hat\omega+\hat d\big), &
+\hat d^- &= \hat d,\\
+e &= \theta_{med}-\hat\theta^-, &
+[\hat\theta,\hat\omega,\hat d] &= [\hat\theta^-,\hat\omega^-,\hat d^-] + L\,e .
+\end{aligned}
+\end{equation}
+$L=[0.300,\;27.8,\;1107]$ es la ganancia de Kalman estacionaria del modelo linealizado con el ruido de medición igual a la cuantización ($q^2/12$, $q=2\pi/2400$) y ruido de proceso en $\omega$ y $d$; los polos del error quedan en $-47.8\pm75.3j$ y $-83.3$~rad/s, tanto arriba como colgando. Las intensidades del ruido de proceso se eligieron con un barrido en la simulación.
+
+La mejora más grande es en robustez. Se midió el lazo abierto en la entrada de la planta inyectando un seno (sección~\ref{sec:bode}): con la derivada el margen de fase es $39^\circ$ y el de retardo \SI{16.5}{ms}; con el observador, $69^\circ$ y \SI{34.6}{ms}, igual que el diseño LQR teórico ($67^\circ$, figura~\ref{fig:silbode}). El observador también hace posibles las rutinas de movimiento grande: con la derivada el looping se sale del riel y el bajarlo no termina de detener el péndulo. A cambio, con la fricción real el ciclo límite es un poco mayor (tabla~\ref{tab:fc}: $0.89^\circ$ contra $0.71^\circ$), porque la derivada reacciona antes cuando el pivote se pega y se despega. Por eso el comando \texttt{o0} regresa a la derivada en vivo, y el dashboard permite comparar los dos en la placa.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{sil_bode.png}
+\caption{Lazo $L(j\omega)$ en la entrada de la planta: modelo teórico $K(sI-A)^{-1}B$ y medición por inyección en la simulación SIL, con $\omega$ del observador y por derivada (sin fricción, para comparar con el modelo lineal).}
+\label{fig:silbode}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{sil_observador.png}
+\caption{Balanceo simulado con la fricción identificada: antes (derivada, $a_{fc}=1.5$ con signo) y ahora (observador, $a_{fc}=1.0$ con $\tanh$).}
+\label{fig:silobs}
+\end{figure}
+
+\subsection{Seguridad por software}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Lazo que no se traba.} \texttt{control()} corre en el lazo principal y antes imprimía con escrituras bloqueantes: un \texttt{?} en balanceo (\SI{\approx 900}{bytes} a 115\,200~baud) lo detenía decenas de milisegundos. Ahora cada línea solo sale si cabe completa en el búfer de transmisión (\SI{1}{KB}); si no, se descarta y se cuenta. El enlace subió a 460\,800~baud y la telemetría a \SI{100}{Hz}.
+\item \textbf{Hombre muerto.} La interrupción de \SI{100}{kHz} que genera los pasos sigue corriendo aunque el lazo principal se cuelgue; antes el carro seguía a la última velocidad. Ahora, si \texttt{control()} no corre en \SI{10}{ms}, la misma interrupción frena a \SI{10}{m/s^2} y el estado pasa a FALLA. A \SI{0.4}{m/s}, un paro de \SI{60}{ms} recorría \SI{24}{mm} sin freno; ahora frena en \SI{12}{mm}.
+\item \textbf{Watchdog.} El IWDG reinicia la placa si el programa no responde en \SI{250}{ms}. Como no se puede apagar, el comando \texttt{B} de carga marca un registro de respaldo, reinicia, y el arranque salta al cargador antes de encenderlo.
+\item \textbf{Comandos por estado.} Una tabla dice en qué estados se acepta cada comando: poner en cero el encoder, cambiar $x=0$, los parámetros o el homing solo con el motor quieto; las referencias y rutinas solo balanceando.
+\item \textbf{Ganancias validadas.} Una $K$ nueva solo se acepta si el polinomio característico del lazo cerrado,
+\begin{equation}
+s^4+(k_2-\beta k_4)\,s^3+(k_1-\alpha-\beta k_3)\,s^2-\alpha k_2\,s-\alpha k_1 ,
+\end{equation}
+cumple Routh--Hurwitz para las nueve combinaciones de $\alpha$ y $\beta$ con $\pm20\,\%$. Una $K$ con el signo invertido, que antes tiraba el péndulo al instante, se rechaza.
+\item \textbf{Gobernador de referencia.} Por la fase no mínima, $x_{ref}$ se pasa del tramo pedido en $|d|\max_u|p''(u)|/(\alpha T^2)$. Antes de cada cambio el firmware alarga $T$ hasta que el \emph{feedforward} no pida más de \SI{6}{m/s^2} y $x_{ref}$ no pase de $\pm\SI{120}{mm}$; la referencia pedida se limita a $\pm\SI{100}{mm}$ (antes $\pm\SI{150}{mm}$, que es justo el límite que tira el balanceo).
+\item \textbf{Envolvente del motor.} El par de un motor a pasos baja con la velocidad; el tope de aceleración pasa a ser $a_{\max}(v)=a_0+(a_1-a_0)|v|/v_{\max}$ (10 y \SI{7}{m/s^2} por defecto). El comando \texttt{A} prueba el motor con distintas $a$ y $v$ y mide el desvío entre el encoder y los pasos para ajustar $a_0$ y $a_1$.
+\item \textbf{Integral condicional.} La integral de $x$ solo acumula si la salida no está saturada y fuera de los cambios con \emph{feedforward}.
+\end{itemize}
+
+\subsection{Captura del swing-up}
+
+Antes, al pasar a BALANCE la referencia saltaba a $x_{ref}=0$ con el carro hasta a \SI{120}{mm}, y el error se recortaba a \SI{100}{mm}: un escalón grande justo en el momento más delicado. Ahora la referencia sale de donde está el carro y regresa al centro con el \emph{feedforward} en \SI{1.5}{s}; en simulación el pico de aceleración al atrapar baja de 7.4 a \SI{5.9}{m/s^2}. Además del ángulo, se pide $V=\mathbf e^\top P\mathbf e<15\,000$ con $\mathbf e=[0,v,\theta,\omega]$ y $P$ la solución de Riccati del LQR, que rechaza llegadas demasiado rápidas. En 40 direcciones al azar todo estado con $V\le4\,300$ se recupera; las cuatro capturas reales dieron $V$ entre 1\,700 y 4\,100, y la más exigente que se recupera en simulación (con $\alpha$ $-5\,\%$) $V\approx9\,100$. El swing-up atrapa en todos los casos probados: fricción $\times0.7$ y $\times1.5$, $\alpha\pm5\,\%$.
+
+\subsection{Diagnóstico}
+\label{sec:bode}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Medición del lazo.} El comando \texttt{n} suma $r=\SI{1}{m/s^2}\sin(2\pi ft)$ a la aceleración balanceando, para $f$ de 1 a \SI{14}{Hz}, y correlaciona lo que pide el control $u_c$ y lo que se aplica $u=u_c+r$ durante un número entero de periodos. Con los fasores $U_c$ y $U$, $L(j\omega)=-U_c/U$: el lazo real con todo lo que el modelo no tiene. El dashboard grafica el Bode y calcula el cruce y los márgenes contra el modelo.
+\item \textbf{Tiempos.} \texttt{i} reporta el tiempo de \texttt{control()} (máximo y promedio, con el contador de ciclos DWT), los ciclos de \SI{2}{ms} perdidos, las líneas descartadas y las transiciones imposibles de cuadratura de cada encoder.
+\item \textbf{Caja negra.} Los últimos \SI{3.5}{s} se guardan a \SI{500}{Hz} (\SI{28}{KB} de RAM, enteros de 16 bits) y se congelan medio segundo después de una caída o FALLA; \texttt{x} los descarga sin frenar el lazo.
+\item \textbf{Golpes.} La innovación del observador $e$ no pasa de \SI{2.2}{mrad} con el ciclo límite; un golpe de \SI{0.5}{rad/s} da \SI{4.8}{mrad}. Con el umbral de \SI{4}{mrad} el firmware avisa cada golpe.
+\item \textbf{Gemelo digital y autoajuste.} El dashboard integra el modelo con la aceleración medida, resincronizado cada \SI{0.5}{s}, y muestra el error contra $\theta$ medida. El autoajuste prueba 9 pesos de $Q$ balanceando, mide $\theta$, $a$ y $x$ reales y se queda con el de menor costo.
+\end{itemize}
+
+\subsection{Rutinas de demostración}
+
+Las rutinas usan las mismas leyes y protecciones (figura~\ref{fig:silrut}):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Looping} (\texttt{L2}): el control por energía apunta a $E^*=0.6\alpha>0$, el péndulo da vueltas completas; tras dos pasadas por arriba $E^*=0$ y se atrapa.
+\item \textbf{Bajarlo} (\texttt{D}): $a=k_d\,\omega\cos\theta-k_xx-k_vv$ con $k_d=0.3$. Como $\dot E=-\beta a\omega\cos\theta$, el primer término da $\dot E=-\beta k_d\omega^2\cos^2\theta\le0$: siempre quita energía. Queda colgando quieto en \SI{3.2}{s} con $|x|\le\SI{76}{mm}$.
+\item \textbf{Baile} (\texttt{b}): $y=x_B+A\sin\Omega t$ con envolvente suave; por la salida plana $\theta=(\beta/\alpha)\ddot y$, así que $A=\theta_0\alpha/(\beta\Omega^2)$ da $\pm8^\circ$ a \SI{1.2}{Hz} con $x$ de $\pm\SI{40}{mm}$.
+\item \textbf{Traslado rápido} (\texttt{f}): el polinomio de grado 7 con el $T$ mínimo que permite el gobernador; \SI{8}{cm} en \SI{0.65}{s} y el péndulo llega derecho.
+\item \textbf{Golpe programado} (\texttt{g}): un pulso de \SI{8}{m/s^2} durante $|\Delta\omega|/(8\beta)$ da el $\Delta\omega$ pedido; el balance aguanta hasta \SI{3.25}{rad/s} en simulación.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{sil_rutinas.png}
+\caption{Rutinas en la simulación SIL: swing-up con captura sin salto, looping de dos vueltas, baile y traslado rápido.}
+\label{fig:silrut}
+\end{figure}
+
+\subsection{Lo que falta validar en el prototipo}
+
+Todo lo anterior se compiló y se probó en simulación, pero no en la placa. El orden sugerido: (1) con \texttt{i} balanceando, confirmar que \texttt{control()} tarda mucho menos de \SI{2}{ms} y que no hay ciclos perdidos; (2) comparar \texttt{o1} y \texttt{o0} con el $a$ RMS del dashboard; (3) medir el lazo con \texttt{n}; (4) probar el motor con \texttt{A} y ajustar la envolvente; (5) las rutinas, empezando por el baile y el golpe, y al final el looping.
+
+%% ---------------------------------------------------------------- 9
 \section{Conclusiones}
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
@@ -764,6 +881,7 @@ La compensación de fricción redujo el ciclo límite nueve veces, de \SI{111}{m
 \item El \emph{feedforward} por salida plana ($y=x+\theta/\beta$) resuelve el problema del cero de fase no mínima para el seguimiento: en simulación quita el sobreimpulso y reduce a la mitad el pico de aceleración sin cambiar la realimentación.
 \item El lazo digital a \SI{500}{Hz} es estable para ganancias entre $0.33$ y más de $6$ veces las nominales y para longitudes equivalentes del péndulo de \SI{39}{mm} a \SI{235}{mm}.
 \item El prototipo final sube el péndulo solo en \SI{1.8}{s} (4 de 4), lo balancea por tiempo indefinido y resiste golpes sin perder pasos gracias al límite de \SI{10}{m/s^2} y al segundo encoder. La principal discrepancia con el modelo sigue siendo la fricción seca del pivote, que deja un ciclo de 11 a \SI{16}{mm}.
+\item Separar la ley de control en C puro y simularla tal cual (SIL) reprodujo el ciclo límite y la captura medidos, encontró que la compensación de fricción sobrecompensaba, y permitió validar sin hardware nuevo un observador que duplica el margen de fase, protecciones por software (watchdog, freno automático, comandos por estado, validación de $K$, gobernador) y rutinas de demostración.
 \item Reutilizar la electrónica y la mecánica de impresoras 3D redujo el costo a dos encoders y tornillería; el uso de un motor a pasos simplificó el modelo a costa de tener que vigilar los pasos perdidos, lo que resuelve el segundo encoder.
 \end{itemize}
 
@@ -792,6 +910,11 @@ Funcionan en MATLAB (Control System Toolbox) y en GNU Octave con el paquete \tex
 \lstinputlisting{../../matlab/mco.m}
 \lstinputlisting{../../matlab/cdif.m}
 \lstinputlisting{../../matlab/ciclo.m}
+
+\section{Ley de control del firmware}
+\label{sec:leyc}
+\texttt{firmware/src/ley.c}: la compila el firmware y la usa la simulación \texttt{python/sil.py}.
+\lstinputlisting[language=C,literate={θ}{{$\theta$}}1 {ω}{{$\omega$}}1 {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1 {≈}{{$\approx$}}1 {≤}{{$\le$}}1 {ᵀ}{{$^T$}}1 {²}{{$^2$}}1 {⁴}{{$^4$}}1 {⁵}{{$^5$}}1 {⁶}{{$^6$}}1 {⁷}{{$^7$}}1 {³}{{$^3$}}1 {±}{{$\pm$}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {″}{{''}}1 {′}{{'}}1]{../../firmware/src/ley.c}
 
 \section{Salida de los programas}
 {\scriptsize\verbatiminput{salida_matlab.txt}}

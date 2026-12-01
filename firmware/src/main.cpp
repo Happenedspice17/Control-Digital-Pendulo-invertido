@@ -414,7 +414,7 @@ void control() {
         cambiar(LISTO);
         break;
       }
-      a = ley_energia_ctl(th, w, x, v, eObj, prm[P_ALPHA], vueltasObj ? 0 : prm[P_E0], prm[P_KE], prm[P_AMAX],
+      a = ley_energia_ctl(th, w, x, v, eObj, prm[P_ALPHA], prm[P_E0], prm[P_KE], prm[P_AMAX],
                           prm[P_KX], prm[P_KV], SU_WMIN, &sgSu);
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);

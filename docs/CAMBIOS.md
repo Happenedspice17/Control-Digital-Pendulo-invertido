@@ -7,8 +7,25 @@ Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afec
 - **Mecánica:** versión mínima sin ejes, rodamientos ni acoples. La varilla (plumón de 150 mm, 8 g) va directo al eje del encoder θ y el encoder x es la polea loca. Perfil 2020 con ruedas V del Chiron y M5×40. Extremos de una pieza con base a la mesa (`soporte_motor_home`, `soporte_encoder_pata`). Recorrido útil **388.1 mm**.
 - **Electrónica:** Creality V4.2.2 con **STM32F103RCT6**. Dos encoders de 600 PPR alimentados desde `BL_T` V (5 V), un solo final de carrera (NC). Sin ESP32: el dashboard corre en la PC por el USB de la placa.
 - **Logrado:** swing-up desde abajo en 1.8 s (4 de 4), balanceo de 77 s con golpes sin perder pasos (`A_MAX` 10), onda cuadrada ±40 mm y rampa ±80 mm con feedforward por salida plana, identificación de la varilla desde el dashboard (`y`).
-- **Software:** firmware PlatformIO (`genericSTM32F103RC`). Diseño y simulación en MATLAB/Octave y Python. Modelo física + red neuronal (`python/modelo_ml.py`).
+- **Software:** firmware PlatformIO (`genericSTM32F103RC`) con la ley de control en C puro (`firmware/src/ley.c`) que también simula `python/sil.py`. Observador de estado, watchdog, comandos por estado, gobernador de referencia, caja negra y rutinas (looping, baile, traslado rápido, golpe, bajarlo). Diseño y simulación en MATLAB/Octave y Python. Modelo física + red neuronal (`python/modelo_ml.py`). CI en GitHub Actions.
+- **Pendiente:** probar en la placa todo lo de «Mejoras de software y firmware» (orden sugerido en el reporte, sección 8.8).
 - **Documentos:** [reporte](reporte/reporte.pdf) y [manual para entregar](manual/manual.pdf), regenerados con el prototipo final.
+
+---
+
+## Mejoras de software y firmware (sin hardware nuevo)
+
+- **Ley de control en C puro** (`firmware/src/ley.c`): el firmware la compila y `python/sil.py` la simula tal cual con la planta identificada. Reproduce sin ajustes la captura (19.8°, ω −4.3 rad/s) y el ciclo de 2.6 Hz medidos. `verificar_parametros.py` revisa que Python, firmware y MATLAB coincidan. GitHub Actions corre las dos cosas y compila el firmware.
+- **Fricción:** `FC_A` 1.5 → 1.0 con `tanh(ω/0.1)` en vez de signo. 1.5 era nueve veces la fricción identificada y causaba el ciclo de 2.6 Hz. En simulación θ rms −39 %, a rms −42 %.
+- **Observador** de [θ, ω, d] (Kalman estacionario) con la aceleración aplicada: margen de fase medido 39° → 69°, margen de retardo 16 → 35 ms; looping y bajarlo solo funcionan con él. Con la fricción real θ rms sube 0.71° → 0.89°: `o0` regresa a la derivada.
+- **Seguridad:** watchdog IWDG 250 ms (`B` se reinicia y salta al cargador antes de encenderlo), comandos permitidos por estado, K validada con Routh-Hurwitz para α, β ±20 %, gobernador de referencia (`r` máx. ±10 cm, xr nunca pasa de ±12 cm, feedforward ≤ 6 m/s²), integral condicional, envolvente a(v) del motor (`M`, por defecto 10 y 7 m/s²).
+- **Captura sin salto:** la referencia sale de donde está el carro y vuelve al centro con feedforward; guarda V = eᵀPe < 15 000.
+- **Diagnóstico:** `n` mide L(jω) por inyección; `A` prueba el motor; `x` descarga la caja negra (3.5 s a 500 Hz); `i` muestra tiempos, ciclos y líneas perdidas y cuentas ilegales; aviso de golpes por la innovación del observador.
+- **Rutinas:** `L2` looping, `b` baile, `f` traslado rápido, `g` golpe programado, `D` bajarlo.
+- **Telemetría:** 460800 baud, 100 Hz, dos columnas nuevas (`inov_mrad`, `d`). `subir.py` detecta si la placa tiene el firmware anterior (115200).
+- **Dashboard:** tarjetas de rutinas y show, diagnóstico, Bode, motor, autoajuste, caja negra y gemelo digital; «¿Cómo funciona?» explica cada mejora.
+- **Documentos:** sección 8 nueva en el reporte, manual actualizado y mini manual de una hoja (`docs/mini_manual/`).
+- **Afecta:** recompilar y cargar el firmware (RAM 66 %, flash 23.5 %). No se ha probado en la placa.
 
 ---
 
