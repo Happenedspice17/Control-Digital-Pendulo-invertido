@@ -1046,6 +1046,7 @@ function diag(s){
   if(s.includes('bode inicio')){bode=[];$('bodeEst').textContent='midiendo…'}
   if(s.includes('bode fin'))$('bodeEst').textContent='listo';
   if(s.startsWith('#caja fin'))dibCaja();
+  if(s.includes('caja negra: guardada'))setTimeout(()=>{caja=[];tx('x')},300);   // se descarga sola antes de la siguiente corrida
 }
 function obsUI(o){$('bo1').classList.toggle('on',!!o);$('bo0').classList.toggle('on',!o)}
 

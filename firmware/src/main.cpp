@@ -234,6 +234,8 @@ void cambiar(Estado e) {
     cajaDisparada = true;
     cajaCongelada = false;
     cajaPost = CAJA_POST;
+  } else if ((B_(e) & ACTIVO) && !(B_(est) & ACTIVO) && !dumpOn) {
+    cajaCongelada = false;   // empieza otra corrida: graba desde ya para que el «antes» de la próxima caída sea de esta
   }
   volver = (e == LISTO && (B_(est) & (ACTIVO | B_(IDENT))));
   est = e;
