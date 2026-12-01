@@ -368,12 +368,12 @@ const $=id=>document.getElementById(id);
 function tx(c){
   if(!wr)return;
   if(c==='!borrar'){guarda('k',null);guarda('P',null);c='Pd';log('# calibración borrada: valores de fábrica')}
-  else if(c[0]==='*'){c=c.slice(1);if('kPM'.includes(c[0]))guarda(c[0],c);log('# guardado en esta PC: '+c)}
+  else if(c[0]==='*'){c=c.slice(1);if(c[0]==='k'){kPend=c;log('# se guarda en esta PC si la placa la acepta: '+c)}else{if('PM'.includes(c[0]))guarda(c[0],c);log('# guardado en esta PC: '+c)}}
   wr.write(new TextEncoder().encode(c+'\n')).catch(()=>{});
   if(c!=='i'&&c!=='t1')log('> '+c);
 }
 // Abrir este archivo en Chrome/Edge en la PC y leer la Creality por el cable USB (Web Serial)
-let wr=null,tDato=0;
+let wr=null,tDato=0,kPend=null,kGuard=false;   // K por guardar: solo si la placa la acepta
 let Z=1;const dpr=()=>(devicePixelRatio||1)*Z;
 function vista(q){const h=document.documentElement;let c=h.classList.contains('claro'),z=Z;
   if(q==='claro')c=!c;else if(q==='z')z=z>=1.5?1:z+.25;else{try{const v=JSON.parse(localStorage.getItem('vista'));c=v.c;z=v.z}catch(e){}}
@@ -381,9 +381,9 @@ function vista(q){const h=document.documentElement;let c=h.classList.contains('c
   if(q)guarda('vista',JSON.stringify({c,z:Z}));dispatchEvent(new Event('resize'))}
 function guarda(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function mValida(g){const m=g.slice(1).split(',').map(Number);return m.length===2&&m[0]>=4&&m[0]<=20&&m[1]>=1&&m[1]<=m[0]}
-function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}
+async function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}
   if(g&&k==='M'&&!mValida(g)){guarda('M',null);log('# se borró una envolvente guardada inválida ('+g+')');continue}
-  if(g)tx(g)}}   // P antes que k: la placa valida K con los α, β nuevos
+  if(g){if(k==='k')kGuard=true;tx(g);await dormir(150)}}}   // espaciados: tres líneas seguidas llenaban el búfer de entrada de la placa   // P antes que k: la placa valida K con los α, β nuevos
 let lector=null,tuberia=null;
 async function desconectar(){   // suelta el puerto: así se puede cargar firmware sin cerrar la página
   try{lector&&await lector.cancel()}catch(e){}
@@ -452,6 +452,10 @@ function mensaje(s){
   if(s.startsWith('# firmware ')){fw=s.slice(11).trim();$('fwv').textContent='firmware '+fw}
   diag(s);
   for(const[k,txt]of RAZON)if(s.includes(k))razon=txt;
+  if(kPend&&s.includes('K rechazada')){log('# no se guardó: la placa la rechazó');kPend=null}
+  if(kGuard&&s.includes('K rechazada')){guarda('k',null);log('# se borró la K guardada en esta PC: no es estable con los α, β actuales')}
+  if(s.startsWith('#K='))kGuard=false;
+  if(kPend&&s.startsWith('#K=')){const a=s.slice(3).split(',').map(Number),b=kPend.slice(1).split(',').map(Number);if(a.every((v,i)=>Math.abs(v-b[i])<1e-3)){guarda('k',kPend);log('# guardado en esta PC: '+kPend)}kPend=null}
   if(s.startsWith('#K=')){
     curK=s.slice(3).split(',').map(Number);
     s.slice(3).split(',').forEach((k,i)=>{const e=$('k'+i);if(e&&document.activeElement!==e)e.value=parseFloat(k)});
