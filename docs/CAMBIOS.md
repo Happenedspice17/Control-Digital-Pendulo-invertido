@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Prueba del motor: arranque en frío contra en movimiento
+
+Con los encoders arriba del timer de pasos, a 0.6 m/s ya no hay cuentas ilegales (antes +15). Tabla completa en la placa: 5 y 6 m/s² OK a 0.2, 0.4 y 0.6 m/s; 7 m/s² pierde 0.80–0.81 mm a las tres velocidades, siempre y solo en el tramo 1 (los tramos 2–4, que también arrancan de v = 0 en cada vuelta, no pierden nada). Es el arranque desde el reposo, con la corriente de reposo del driver, no el par en movimiento. La prueba ahora separa «frío» (tramo 1) de «caliente» (tramos 2–4, mismo sentido para cancelar el juego de la correa), aprueba por lo caliente porque balanceando el motor nunca está quieto, marca ❄ los saltos en frío y prueba también 9 m/s².
+
 ## Encoders por encima del timer de pasos
 
 Prueba del motor en la placa (fw ea50693): 6 m/s² no pierde a 0.2 y 0.4 m/s; 7 m/s² salta exactamente 0.8 mm (un ciclo eléctrico, 4 pasos completos de 0.2 mm) solo al arrancar el primer tramo, y luego sigue igual. A 0.6 m/s con 5 m/s² la «pérdida» viene con +15 cuentas ilegales del encoder x: no es el motor, son flancos del encoder leídos tarde (a 0.6 m/s hay uno cada ~28 µs y la interrupción del encoder, con prioridad 6, quedaba debajo del timer de pasos de 100 kHz). Ahora los EXTI de los dos encoders tienen prioridad 0 y el timer de pasos 1. La envolvente que propone la prueba sigue siendo M4.8,4 (80 % de 6 m/s²).

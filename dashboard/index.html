@@ -1072,10 +1072,10 @@ function dibBode(){
 
 // ---------- Prueba del motor ----------
 let motLog=[];
-let motRes={},motA=[5,6,7,8,10,12],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
+let motRes={},motA=[5,6,7,8,9,10,12],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
 setInterval(()=>{if(cajaPend&&!motOn&&!estOn&&!showOn&&ult&&['LISTO','INACTIVO','FALLA'].includes(est())&&Math.abs(ult.v)<0.01){cajaPend=false;caja=[];tx('x')}},500);
 function motTabla(){
-  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+(r&&r.causa?r.causa.replace(/"/g,''):'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';
+  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg+(r.frio>0.3?'. Al arrancar desde el reposo se saltó '+r.frio.toFixed(2)+' mm':''):'')+(r&&r.causa?r.causa.replace(/"/g,''):'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):'')+(r.frio>0.3?' ❄':''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que se corrió en los tramos 2–4, ya en movimiento, en mm (OK si &lt; 0.3). ❄: además se saltó pasos al arrancar desde el reposo (el driver baja la corriente con el motor quieto): balanceando nunca está quieto. Pasa el mouse para ver el detalle.</small>';
 }
 function envolvente(){   // 80 % de lo que aguantó a la v más baja y a la más alta; null si no hay datos suficientes
   const mx=v=>Math.max(0,...motA.filter(a=>motRes[a+','+v]&&motRes[a+','+v].ok)),a0=Math.min(12,0.8*mx(motV[0]));
@@ -1091,7 +1091,7 @@ async function probarMotor(){
       const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes("'A' no se acepta"),20000);
       if(r.includes('FALLA')){const c=[...motLog].reverse().find(l=>!l.startsWith('estado'))||'';motRes[a+','+v]={ok:false,causa:c};motTabla();throw new Error('FALLA: '+(c||'sin causa')+'. Haz Homing; la envolvente usa lo medido hasta aquí')}
       const m=r.match(/pico=([\d.]+) deriva=([\d.]+) mm ileg_x=\+(\d+)/);if(!m)throw new Error(r.replace('# ',''));
-      motRes[a+','+v]={ok:r.includes('OK'),pico:+m[1],dev:+m[2],ileg:+m[3]};motTabla();
+      const fc=r.match(/frio=([\d.]+) caliente=([\d.]+)/);motRes[a+','+v]={ok:r.includes('OK'),pico:+m[1],dev:fc?+fc[2]:+m[2],frio:fc?+fc[1]:0,ileg:+m[3]};motTabla();
       if(!motRes[a+','+v].ok)break;   // a esta v ya no aguanta más aceleración
     }
     $('motEst').textContent='listo';

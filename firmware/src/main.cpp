@@ -86,6 +86,7 @@ static Bode bd;
 // Prueba del motor (comando A)
 static float prA = 0, prV = 0, prObj = 0, prDev = 0, prD0 = 0, prX0 = 0;
 static uint16_t prQuieto = 0;
+static float prT[4];   // enc − pasos al final de cada tramo (mm): 1 y 3 van en un sentido, 2 y 4 en el otro
 static uint32_t prIleg0 = 0;
 static uint8_t prTramo = 0;
 // Caja negra: 500 Hz, se congela CAJA_POST muestras después de una caída o falla
@@ -522,6 +523,7 @@ void control() {
         float e = prObj - x;
         v = constrain(copysignf(fminf(prV, sqrtf(2 * prA * fabsf(e))), e), v - prA * TS, v + prA * TS);
         if (fabsf(e) < 0.002f) {
+          prT[prTramo] = d - prD0;
           ser.print("# tramo "); ser.print(prTramo + 1); ser.print(": enc-pasos="); ser.print(d - prD0, 2);
           ser.print(" mm pico="); ser.print(prDev, 2); ser.print(" ileg_x=+"); ser.println(nIlegX - prIleg0);
           if (++prTramo < 4) prObj = -prObj;
@@ -531,10 +533,13 @@ void control() {
         v = constrain(constrain(4 * e, -0.05f, 0.05f), v - prA * TS, v + prA * TS);
         prQuieto = (fabsf(e) < 0.0005f && fabsf(v) < 0.005f) ? prQuieto + 1 : 0;
         if (prQuieto > CTL_HZ * 3 / 10) {
-          float der = fabsf(d - prD0);
+          // «caliente»: lo que se pierde en los tramos 2–4, ya en movimiento (mismo sentido: el juego de la correa se cancela).
+          // «frío»: el resto, al arrancar desde el reposo (el driver baja la corriente con el motor quieto).
+          float der = fabsf(d - prD0), cal = fmaxf(fabsf(prT[2] - prT[0]), fabsf(prT[3] - prT[1]));
           ser.print("# motor a="); ser.print(prA, 1); ser.print(" v="); ser.print(prV, 2);
           ser.print(" pico="); ser.print(prDev, 2); ser.print(" deriva="); ser.print(der, 2);
-          ser.print(" mm ileg_x=+"); ser.print(nIlegX - prIleg0); ser.println(der < PR_DERIVA_OK ? " OK" : " PIERDE");
+          ser.print(" mm ileg_x=+"); ser.print(nIlegX - prIleg0); ser.print(" frio="); ser.print(fmaxf(0, der - cal), 2);
+          ser.print(" caliente="); ser.print(cal, 2); ser.println(cal < PR_DERIVA_OK ? " OK" : " PIERDE");
           v = 0;
           cambiar(LISTO);
         }
