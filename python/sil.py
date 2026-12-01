@@ -57,6 +57,7 @@ for nombre, res, args in [
     ("ley_ff", None, [F, F, F, F, F, F, ctypes.POINTER(Ref)]),
     ("ley_ff_tiempo", F, [F, F, F, F]),
     ("ley_ff_exceso", F, [F, F, F]),
+    ("ley_ff_vpico", F, [F, F, F]),
     ("ley_k_valido", ctypes.c_int, [PF, F, F]),
     ("ley_lyap", F, [PF, PF]),
     ("ley_amax", F, [F, F, F, F]),
@@ -310,7 +311,9 @@ def baile(th_amp=np.radians(8), f=1.2, dur=10):
 
 def planear(xr, obj, tmin):
     """Lo mismo que planear() en main.cpp: alarga T si el feedforward pide más de AFF_MAX o si xr se acerca a XREF_MAX."""
-    lim = G["XR_LIM"]; T = ley.ley_ff_tiempo(F(obj - xr), F(AL), F(tmin), F(G["AFF_MAX"]))
+    lim = G["XR_LIM"]; T = ley.ley_ff_tiempo(F(obj - xr), F(AL), F(tmin), F(min(G["AFF_MAX"], 0.8 * G["A_V1"])))
+    vp = ley.ley_ff_vpico(F(obj - xr), F(T), F(AL))
+    if vp > G["VFF_MAX"]: T *= vp / G["VFF_MAX"]
     m = max(abs(xr), abs(obj)); ex = ley.ley_ff_exceso(F(obj - xr), F(T), F(AL))
     if m + ex > lim > m:
         T = min(4, T * np.sqrt(ex / (lim - m))); ex = ley.ley_ff_exceso(F(obj - xr), F(T), F(AL))
@@ -318,11 +321,11 @@ def planear(xr, obj, tmin):
     return obj, T
 
 
-def freno(d=0.08):
-    d, T = planear(0.0, d, G["FF_T_RAPIDO"])
-    s = Sim(); n = int((T + 1.5) / TS)
+def freno(d=0.08, x0=0.0):
+    d, T = planear(x0, d, G["FF_T_RAPIDO"]); d -= x0
+    s = Sim(x0=x0); n = int((T + 1.5) / TS)
     def fn(k, x, th, w, thf):
-        r = Ref(); ley.ley_ff(F(min(1, k * TS / T)), F(T), F(0), F(d), F(AL), F(BE), ctypes.byref(r))
+        r = Ref(); ley.ley_ff(F(min(1, k * TS / T)), F(T), F(x0), F(d), F(AL), F(BE), ctypes.byref(r))
         return s.balance(x, thf, w, r, integrar=k * TS > T)
     return correr(s, n, fn), T
 
@@ -398,6 +401,9 @@ def principal(graficar=True):
     lbai, Ab = baile(); print(f"Baile: θ ±{np.degrees(np.abs(lbai[int(4 / TS):int(7 / TS), 3]).max()):.1f}°, x ±{1e3 * np.abs(lbai[:, 1]).max():.0f} mm, a máx {np.abs(lbai[:, 5]).max():.1f} m/s²")
     lfr, Tf = freno(); print(f"Freno en seco: 8 cm en {Tf:.2f} s, |x| máx {1e3 * np.abs(lfr[:, 1]).max():.0f} mm, θ residual {np.degrees(np.abs(lfr[-int(0.5 / TS):, 3]).max()):.2f}°, a máx {np.abs(lfr[:, 5]).max():.1f} m/s²")
     ok &= np.abs(lfr[:, 1]).max() < p.x_lim - 0.01
+    l2, T2 = freno(0.1, -0.1); vm = np.abs(l2[:, 2]).max()
+    print(f"Traslado rápido −10 → +10 cm: {T2:.2f} s, v máx {vm:.2f} m/s (tope {p.v_max}), |x| máx {1e3 * np.abs(l2[:, 1]).max():.0f} mm")
+    ok &= vm < p.v_max - 0.05 and np.abs(l2[:, 1]).max() < p.x_lim - 0.01
     pa, pn = paro_sin_control(); print(f"Control detenido 60 ms a 0.4 m/s: antes recorría {1e3 * pa:.0f} mm sin freno, ahora frena en {1e3 * pn:.0f} mm")
 
     if graficar:

@@ -40,6 +40,8 @@ void ley_ff(float u, float T, float xA, float d, float alpha, float beta, Ref *r
 // y el recorrido extra que hace xr fuera del tramo [xA, xA + d] (por la fase no mínima).
 float ley_ff_tiempo(float d, float alpha, float tMin, float aMax);
 float ley_ff_exceso(float d, float T, float alpha);
+// Velocidad pico de vr (baja al menos como 1/T: multiplicar T por vpico/vmax siempre alcanza).
+float ley_ff_vpico(float d, float T, float alpha);
 
 // K se acepta solo si el lazo cerrado es estable (Routh-Hurwitz) con α y β ±20 % y |K| razonable.
 int ley_k_valido(const float K[4], float alpha, float beta);

@@ -262,10 +262,12 @@ float frenar(float vel) {
 }
 
 // Gobernador de referencia: el cambio de xr a objetivo dura lo necesario para que el feedforward no pida más de
-// AFF_MAX y para que el sobrepaso de fase no mínima no se acerque al límite de software.
+// AFF_MAX (ni más de lo que da el motor a toda velocidad), ni una velocidad mayor a VFF_MAX, y para que el sobrepaso de fase no mínima no se acerque al límite de software.
 void planear(float objetivo, float tMin) {
   const float lim = XR_LIM;
-  float al = prm[P_ALPHA], T = ley_ff_tiempo(objetivo - xr, al, tMin, AFF_MAX);
+  float al = prm[P_ALPHA], T = ley_ff_tiempo(objetivo - xr, al, tMin, fminf(AFF_MAX, 0.8f * aV1));
+  float vp = ley_ff_vpico(objetivo - xr, T, al);
+  if (vp > VFF_MAX) T *= vp / VFF_MAX;
   float m = fmaxf(fabsf(xr), fabsf(objetivo)), ex = ley_ff_exceso(objetivo - xr, T, al), pedido = objetivo;
   if (m + ex > lim && lim > m) {   // el sobrepaso baja como 1/T²: se alarga T de una vez
     T = fminf(4, T * sqrtf(ex / (lim - m)));

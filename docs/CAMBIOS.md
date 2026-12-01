@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Gobernador: tope de velocidad
+
+En la placa (fw 7584e99) un traslado rápido de +10 a −10 cm duró 0.78 s: la referencia pedía más de 0.6 m/s, el carro se saturó en V_MAX y se pasó a −165 mm (cayó). El gobernador ahora también alarga T para que la velocidad pico de vr no pase de VFF_MAX = 0.45 m/s (`ley_ff_vpico`) y limita el feedforward a 0.8·aV1 (lo que da el motor a toda velocidad). El mismo traslado dura 1.44 s con v máx 0.35 m/s; la SIL lo verifica.
+
 ## Dashboard: modo proyector
 
 Botones ☀ (fondo claro, invierte colores incluyendo gráficas) y A+ (letra 100/125/150 %, gráficas nítidas). Se guarda en el navegador.

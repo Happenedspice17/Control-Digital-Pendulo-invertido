@@ -68,6 +68,7 @@
 #define EX_MAX        0.10f      // m, error de x máximo que ve el LQR
 #define XREF_MAX      0.10f      // m, referencia máxima pedida (r, f)
 #define XR_LIM        0.12f      // m, ni el sobrepaso de xr (fase no mínima) pasa de aquí: X_SUAVE − 3 cm de error de seguimiento
+#define VFF_MAX       0.45f      // m/s, velocidad pico de la referencia: deja 25 % de V_MAX para corregir
 #define AFF_MAX       6.0f       // m/s², el gobernador alarga el cambio de referencia si el feedforward pediría más
 #define INOV_GOLPE    0.004f     // rad: con el ciclo límite la innovación no pasa de 0.0022; un golpe de 0.5 rad/s da 0.0048 (sil.py)
 

@@ -83,14 +83,14 @@ void ley_ff(float u, float T, float xA, float d, float alpha, float beta, Ref *r
 // ~10 ms y disparaba el freno de «control detenido». s, s'' y s'''' se tabulan una vez (ley_iniciar) y cada
 // evaluación es un barrido de 33 multiplicaciones; ley_ff_tiempo hace a lo más 7.
 #define NU 33
-static float P0[NU], P2[NU], P4[NU];
+static float P0[NU], P1[NU], P2[NU], P3[NU], P4[NU];
 static int tablas = 0;
 
 void ley_iniciar(void) {
   float p[5];
   for (int i = 0; i < NU; i++) {
     poli7(i / (NU - 1.0f), p);
-    P0[i] = p[0]; P2[i] = p[2]; P4[i] = p[4];
+    P0[i] = p[0]; P1[i] = p[1]; P2[i] = p[2]; P3[i] = p[3]; P4[i] = p[4];
   }
   tablas = 1;
 }
@@ -115,6 +115,16 @@ float ley_ff_tiempo(float d, float alpha, float tMin, float aMax) {
     if (fabsf(d) * pico_aff(m, alpha) > aMax) lo = m; else hi = m;
   }
   return hi;
+}
+
+float ley_ff_vpico(float d, float T, float alpha) {
+  if (!tablas) ley_iniciar();
+  float k = 1 / (alpha * T * T), m = 0;
+  for (int i = 0; i < NU; i++) {
+    float v = fabsf(P1[i] - k * P3[i]);
+    if (v > m) m = v;
+  }
+  return 1.02f * fabsf(d) * m / T;
 }
 
 float ley_ff_exceso(float d, float T, float alpha) {
