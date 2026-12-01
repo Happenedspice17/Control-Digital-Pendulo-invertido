@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Prueba del motor: se traba a 8 m/s² desde parado
+
+Caja negra de la placa (fw bb2f01a): a 8 m/s² y 0.2 m/s el encoder sigue a los pasos 1.5 mm y se queda ahí mientras los pasos llegan a 6.9 mm, con 0 cuentas ilegales: el motor pierde sincronía arrancando (el retraso crece de 0.5 a 1.8 mm en 20 ms, más de dos pasos completos de 0.2 mm). A 6 m/s² no pierde nada. La envolvente M4.8,4 era correcta, no un error de la prueba. Ahora, en PRUEBA, más de 2 mm de diferencia se reporta como «PIERDE se trabo», se resincronizan los pasos con el encoder y la prueba sigue con la siguiente velocidad en vez de entrar en FALLA; rejilla de 5, 6, 7, 8, 10 y 12 m/s². También se corrigió que la caja negra no guardaba θ medido ni el estado (un comentario se comía la línea) y se acortó el mensaje de FALLA por desvío, que no cabía en el búfer de 128 bytes.
+
 ## Prueba del motor: registro detallado
 
 Cada tramo imprime `# tramo n: enc-pasos= pico= ileg_x=`; la FALLA por desvío imprime encoder, pasos, v, estado y cuentas ilegales del encoder x. El dashboard muestra ese registro debajo de la tabla y la causa real en el mensaje y en la celda (antes decía «perdió más de 5 mm» para cualquier FALLA). En PRUEBA la caja negra guarda en la columna xr la x según los pasos, para comparar contra el encoder a 500 Hz.

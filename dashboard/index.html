@@ -286,7 +286,7 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
   <section class="card" id="cMot">
     <div class="ttl"><i>⚡</i>Probar el motor<small id="motEst"></small></div>
     <small>En LISTO, con el carro al centro y el péndulo colgando. Va y viene ±6 cm con distintas aceleraciones y velocidades y mide si el encoder x y los pasos se separan. Con eso se ajusta la aceleración máxima según la velocidad (el par del motor a pasos baja con la velocidad). ~1 min.</small>
-    <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button><button onclick="tx('*M10,7')" title="La de fábrica: 10 m/s² parado, 7 m/s² a 0.6 m/s (probada sin perder pasos)">De fábrica (10, 7)</button></div>
+    <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button><button onclick="tx('*M10,7')" title="10 m/s² parado, 7 m/s² a 0.6 m/s. Solo si la prueba aguanta 8 m/s² o más: si no, el motor se puede trabar balanceando">De fábrica (10, 7)</button></div>
     <div id="motTab"></div>
     <pre id="motLog" hidden style="max-height:200px;overflow:auto;background:#11141c;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;white-space:pre-wrap;margin-top:8px"></pre>
   </section>
@@ -1072,7 +1072,7 @@ function dibBode(){
 
 // ---------- Prueba del motor ----------
 let motLog=[];
-let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
+let motRes={},motA=[5,6,7,8,10,12],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
 setInterval(()=>{if(cajaPend&&!motOn&&!estOn&&!showOn&&ult&&['LISTO','INACTIVO','FALLA'].includes(est())&&Math.abs(ult.v)<0.01){cajaPend=false;caja=[];tx('x')}},500);
 function motTabla(){
   $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+(r&&r.causa?r.causa.replace(/"/g,''):'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';

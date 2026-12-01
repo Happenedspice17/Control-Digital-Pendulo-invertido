@@ -342,10 +342,21 @@ void control() {
     ctlMuerto = false;
     if (est != INACTIVO && est != FALLA) { ser.println("# control detenido >10 ms: el carro frenó solo"); cambiar(FALLA); }
   }
+  float dPr = fabsf((xp - x) * 1000 - prD0);   // mm, encoder − pasos desde que empezó la prueba
+  if (USAR_ENC_X && conCero && est == PRUEBA && dPr > PR_TRABA * 1000) {
+    // en la prueba del motor perder pasos es el resultado, no una falla: se detiene, resincroniza y sigue con la siguiente
+    ser.print("# motor a="); ser.print(prA, 1); ser.print(" v="); ser.print(prV, 2);
+    ser.print(" pico="); ser.print(dPr, 2); ser.print(" deriva="); ser.print(dPr, 2);
+    ser.print(" mm ileg_x=+"); ser.print(nIlegX - prIleg0); ser.print(" PIERDE se trabo enc="); ser.print(x * 1000, 1);
+    ser.print(" pasos="); ser.println(xp * 1000, 1);
+    v = 0; sps = 0;
+    fijarPos(x);
+    xp = x;
+    cambiar(LISTO);
+  }
   if (USAR_ENC_X && conCero && est != FALLA && est != INACTIVO && fabsf(x - xp) > X_DESVIO) {
     ser.print("# encoder x y pasos no coinciden: enc="); ser.print(x * 1000, 1); ser.print(" pasos="); ser.print(xp * 1000, 1);
-    ser.print(" mm v="); ser.print(v, 2); ser.print(" est="); ser.print(NOMBRE[est]); ser.print(" ileg_x="); ser.print(nIlegX);
-    ser.println(" (pasos perdidos, correa floja o cuentas perdidas del encoder)");
+    ser.print(" mm v="); ser.print(v, 2); ser.print(" est="); ser.print(NOMBRE[est]); ser.print(" ileg_x="); ser.println(nIlegX);
     cambiar(FALLA);
   }
   bool li = limIzq(), ld = limDer();
@@ -543,7 +554,8 @@ void control() {
   if (!cajaCongelada && !dumpOn) {
     int16_t *m = caja[cajaI];
     m[0] = q16(x, 1e4f); m[1] = q16(v, 1e4f); m[2] = q16(th, 1e4f); m[3] = q16(w, 1e2f);
-    m[4] = q16(a, 1e2f); m[5] = q16(est == PRUEBA ? xp : xr, 1e4f);   // en la prueba del motor: x según los pasos m[6] = q16(thMed, 1e4f); m[7] = est;
+    m[4] = q16(a, 1e2f); m[5] = q16(est == PRUEBA ? xp : xr, 1e4f);   // en la prueba del motor: x según los pasos
+    m[6] = q16(thMed, 1e4f); m[7] = est;
     cajaI = (cajaI + 1) % N_CAJA;
     if (cajaDisparada && !--cajaPost) { cajaDisparada = false; cajaCongelada = true; ser.println("# caja negra: guardada (x la descarga)"); }
   }
