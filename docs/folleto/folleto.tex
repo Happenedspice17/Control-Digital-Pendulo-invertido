@@ -14,6 +14,7 @@
 \pagestyle{empty}
 \newcommand{\sect}[1]{\par\smallskip{\color{co}\bfseries\large #1}\par\vspace{2pt}}
 \newcommand{\dato}[2]{\begin{minipage}[t]{0.155\linewidth}{\color{co}\bfseries\Large #1}\\[1pt]{\small\color{gris}#2}\end{minipage}}
+\usepackage[hidelinks]{hyperref}
 \begin{document}
 
 %% Encabezado
@@ -45,7 +46,7 @@ Es el mismo truco que equilibrar una escoba en la palma de la mano: cuando la es
 
 \vspace{4pt}
 \noindent\colorbox{zona}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\vspace{4pt}
-\dato{500/s}{decisiones por segundo}\hfill\dato{0.4°}{lo que se mueve la varilla balanceando}\hfill\dato{±1~cm}{lo que se mueve el carro}\hfill\dato{207~s}{balanceando seguido, medido}\hfill\dato{2~s}{de colgando a arriba}\hfill\dato{39/40}{golpes imposibles que rescata (simulado)}\vspace{4pt}\end{minipage}}
+\dato{500/s}{decisiones por segundo}\hfill\dato{0.08°}{lo que se mueve la varilla balanceando}\hfill\dato{±0.5~mm}{lo que se mueve el carro}\hfill\dato{135~s}{balanceando seguido, sin caerse}\hfill\dato{2~s}{de colgando a arriba}\hfill\dato{13/13}{golpes fuertes rescatados en la placa}\vspace{4pt}\end{minipage}}
 
 \sect{¿Cómo funciona? Medir, decidir, mover}
 \begin{center}
@@ -63,9 +64,9 @@ La computadora que decide es la \textbf{placa de una impresora 3D Creality}: bar
 \sect{Lo que viste, uno por uno}
 \begin{description}[leftmargin=0pt,itemsep=3pt,font=\color{co}\bfseries]
 \item[Se sube solo.] Empieza colgando. El carro la columpia como en el parque, empujando a favor del movimiento, hasta que llega arriba con la energía justa; ahí la atrapa.
-\item[Se queda arriba.] Una vez arriba, la corrige todo el tiempo con movimientos de menos de un centímetro. Se mantuvo más de 3 minutos seguidos sin caerse.
+\item[Se queda arriba.] Una vez arriba, la corrige todo el tiempo con movimientos de menos de un centímetro. Aguantó más de 2 minutos seguidos sin caerse.
 \item[Aguanta golpes.] Si le das un empujón, el carro corre debajo y la endereza; la placa además nota el golpe y lo avisa.
-\item[Si el golpe es demasiado, la rescata.] Cuando el golpe es imposible de aguantar, en vez de perseguirla hasta el final del riel la deja caer, la vuelve a columpiar y la atrapa arriba del lado que llegue.
+\item[Si el golpe es demasiado, la rescata.] Cuando el golpe es imposible de aguantar, en vez de perseguirla hasta el final del riel la deja caer, la vuelve a columpiar y la atrapa arriba del lado que llegue: lo logró las 13 veces que se probó, en menos de un segundo.
 \item[Se mueve sin caerse.] Para llevar el carro a otro lado, primero inclina la varilla hacia donde va (como al correr con la escoba) y llega con ella derecha.
 \item[Baila, da vueltas y la baja.] La mece de un lado a otro, le da vueltas completas antes de atraparla, o la baja con cuidado hasta dejarla colgando quieta.
 \end{description}
@@ -91,6 +92,6 @@ La computadora que decide es la \textbf{placa de una impresora 3D Creality}: bar
 
 \vfill
 \noindent\begin{minipage}[c]{0.1\linewidth}\qrcode[height=1.6cm]{https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru}\end{minipage}\hfill
-\begin{minipage}[c]{0.87\linewidth}\small\textbf{\color{co}Para saber más:} escanea el código para ver la explicación completa, capítulo por capítulo, con las ecuaciones y los números. El código, la simulación y el reporte están en GitHub: \textbf{Control-Digital-Pendulo-invertido}.\\[2pt]
-{\color{gris} Proyecto de Control Digital. Las cifras «medido» vienen de corridas en el prototipo; las «simulado», de la simulación que usa el mismo código que la placa.}\end{minipage}
+\begin{minipage}[c]{0.87\linewidth}\small\textbf{\color{co}Para saber más:} escanea el código para ver la explicación completa, capítulo por capítulo, con las ecuaciones y los números. El código, la simulación y el reporte están en GitHub: \url{https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido}.\\[2pt]
+{\color{gris} Proyecto de Control Digital. Todas las cifras son medidas en el prototipo (varilla de 6~mm; la de 0.08° es la mejor ventana de 8~s de la corrida de 135~s).}\end{minipage}
 \end{document}

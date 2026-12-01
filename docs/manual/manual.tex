@@ -5,6 +5,7 @@
 \usepackage{lmodern,microtype}
 \addto\extrasspanish{\def\%{\char37\relax}}
 \usepackage[margin=1.7cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage[hidelinks]{hyperref}
 \usepackage{amsmath,amssymb,siunitx,booktabs,tabularx,graphicx,enumitem,multicol,tikz,caption}
 \usetikzlibrary{arrows.meta}
 \sisetup{output-decimal-marker={.},per-mode=symbol}
@@ -16,7 +17,8 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \tikzset{blk/.style={draw,thick,minimum height=7mm,minimum width=12mm,align=center,font=\small},
   sum/.style={draw,thick,circle,inner sep=0pt,minimum size=4mm},arr/.style={-{Latex[length=2mm]},thick}}
-\newcommand{\sect}[1]{\par\medskip{\large\bfseries #1}\par\vspace{1pt}\hrule\vspace{4pt}}
+\usepackage{needspace}
+\newcommand{\sect}[1]{\par\Needspace{12\baselineskip}\medskip{\large\bfseries #1}\par\vspace{1pt}\hrule\vspace{4pt}}
 
 \begin{document}
 
@@ -24,7 +26,7 @@
 {\LARGE\bfseries Péndulo invertido sobre carro}\par\vspace{2pt}
 {\large Manual y resumen del proyecto · Control Digital}\par\vspace{4pt}
 Carlos Emiliano Escamilla Garibay \quad·\quad Ian Carlo Olivares Chávez \quad·\quad Mario Emiliano Rielli Carmona\par
-1 de diciembre de 2026\par}
+1 de diciembre de 2026\par\small Código y documentos: \url{https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido}\par}
 \vspace{6pt}
 
 \begin{minipage}[c]{0.55\textwidth}
@@ -38,7 +40,8 @@ Un carro sobre un riel mantiene vertical una varilla que gira libre sobre él. E
 \begin{multicols}{2}\small
 \begin{itemize}
 \item \textbf{Sube solo el péndulo} desde colgando en \SI{1.8}{s} (4 de 4 intentos) con control por energía, y lo atrapa en balanceo.
-\item \textbf{Balancea por tiempo indefinido} (\SI{77}{s} medidos, hasta apagarlo) y aguanta golpes con la mano.
+\item \textbf{Balancea por tiempo indefinido}: \SI{135}{s} seguidos sin caídas en la sesión final, con $\theta$ RMS de $0.076^\circ$ y el carro dentro de $\pm\SI{0.5}{mm}$ (mejor ventana de \SI{8}{s}); aguanta golpes con la mano.
+\item \textbf{Rescate}: si un golpe es demasiado fuerte para el LQR, lo deja caer y lo vuelve a atrapar; 13 de 13 en la placa, en 0.6 a \SI{0.8}{s}, hasta \SI{7.6}{rad/s}.
 \item \textbf{Control digital a \SI{500}{Hz}} en el microcontrolador de la impresora (STM32F103, sin unidad de punto flotante).
 \item \textbf{Modelo identificado con datos reales}: mínimos cuadrados sobre tres swing-ups, $R^2=0.9987$, repetible al $0.2\,\%$ y confirmado con el carro nuevo ($0.8\,\%$).
 \item \textbf{LQR discreto reescrito como PID en cascada}: lugar de raíces en $s$ y en $z$ de cada lazo, más acción integral contra el error de cero del encoder.
@@ -49,7 +52,7 @@ Un carro sobre un riel mantiene vertical una varilla que gira libre sobre él. E
 \item \textbf{Simulación con el mismo código} del firmware (\texttt{ley.c}) y pruebas automáticas en GitHub.
 \item \textbf{Rutinas}: looping de 2 vueltas, baile, traslado rápido, golpe programado y bajarlo hasta colgar quieto.
 \item \textbf{Segundo encoder} que detecta pasos perdidos del motor: nunca más de \SI{0.8}{mm} de diferencia.
-\item \textbf{Dashboard web} por USB: animación en vivo, gráficas, calibración automática de la varilla y exportación a MATLAB/Python.
+\item \textbf{Dashboard web} por USB: animación en vivo, gráficas, calibración automática de la varilla, exportación a MATLAB/Python, matrices del control, retardo en vivo, reto de empujones, prueba estadística y modo proyector (fondo claro y letra grande).
 \item \textbf{Diseño mecánico paramétrico} en OpenSCAD, revisado por choques en todo el recorrido; todas las piezas imprimen sin soportes.
 \end{itemize}
 \end{multicols}
@@ -61,7 +64,7 @@ Un carro sobre un riel mantiene vertical una varilla que gira libre sobre él. E
 Controlador & Placa Creality V4.2.2 (STM32F103RCT6, \SI{72}{MHz}) con driver TMC2208 integrado. Reemplaza al firmware Marlin. \\
 Actuador & Motor a pasos NEMA~17, 1/16 de micropaso, correa GT2: el motor impone la aceleración del carro, $|a|\le\SI{10}{m/s^2}$. \\
 Sensores & Encoder de 600 pulsos/vuelta en el pivote ($0.15^\circ$; su eje es el pivote) y otro igual como polea loca para medir $x$ real. \\
-Mecánica & Perfil 2020 con ruedas V, recorrido útil \SI{388.1}{mm}; varilla (plumón) de \SI{150}{mm} y \SI{8}{g}; extremos impresos en PETG con base a la mesa. \\
+Mecánica & Perfil 2020 con ruedas V, recorrido útil \SI{388.1}{mm}; varilla nueva de \O6~mm con cubo ($\alpha=57.69$, $\beta=5.852$); extremos impresos en PETG con base a la mesa. \\
 Seguridad & Paro de emergencia en serie con 24~V, final de carrera normalmente cerrado, límites por software en ángulo y posición, FALLA si el motor pierde pasos. \\
 \bottomrule
 \end{tabularx}
@@ -88,7 +91,7 @@ $l_{eq}$ [mm] & 102 & 116.0 & 117.1 \\
 {\footnotesize El controlador usa la identificación (IC 95\,\%). Es estable para $0.49\beta$ a $3\beta$.}
 \end{minipage}
 
-\newpage\sect{Controlador}
+\sect{Controlador}
 \begin{center}
 \begin{tikzpicture}[font=\small,scale=0.92,transform shape]
 \node (r) at (0,0) {$x_{ref}$};
@@ -111,7 +114,7 @@ $l_{eq}$ [mm] & 102 & 116.0 & 117.1 \\
 \end{center}
 \vspace{-4pt}
 \begin{multicols}{2}\small
-\textbf{Diseño.} LQR discreto sobre el modelo con retenedor de orden cero, $Q=\mathrm{diag}(2000,50,300,3)$, $R=1$: $K=[-43.2,\,-22.6,\,-62.4,\,-6.63]$. Agrupando términos es un PID en cascada: lazo interno $K_p=62.4$, $K_d=6.63$ (polos en $-48$ y $-9.4$, $t_s=\SI{0.44}{s}$) y lazo externo $K_{px}=0.69$, $K_{dx}=0.36$, más $K_{ix}=0.3$ elegido con lugar de raíces. Margen: estable de $0.33$ a más de $6$ veces la ganancia nominal.
+\textbf{Diseño.} LQR discreto sobre el modelo con retenedor de orden cero, $Q=\mathrm{diag}(2000,50,300,3)$, $R=1$: $K=[-43.40,\,-24.17,\,-70.88,\,-9.18]$ con la varilla nueva (valores de fábrica; polos de lazo cerrado $s=-3.81\pm2.36j$ y $-11.26\pm1.27j$). Agrupando términos es un PID en cascada: lazo interno $K_p=62.4$, $K_d=6.63$ (polos en $-48$ y $-9.4$, $t_s=\SI{0.44}{s}$) y lazo externo $K_{px}=0.69$, $K_{dx}=0.36$, más $K_{ix}=0.3$ elegido con lugar de raíces. Margen: estable de $0.33$ a más de $6$ veces la ganancia nominal.
 
 \textbf{Feedforward.} $y=x+\theta/\beta$ es una salida plana: con un polinomio de grado~7 en $y$ se calculan de antemano $x$, $\theta$ y $a$ que el modelo puede seguir. La realimentación solo corrige lo que el modelo no predice.
 
@@ -124,7 +127,7 @@ $l_{eq}$ [mm] & 102 & 116.0 & 117.1 \\
 
 \sect{Resultados}
 \begin{center}
-\includegraphics[width=0.92\textwidth]{experimental_nuevo.png}\\[-2pt]
+\includegraphics[width=0.6\textwidth]{experimental_nuevo.png}\\[-2pt]
 {\footnotesize Prototipo final, datos medidos. Izquierda: 4 swing-ups (las curvas casi se enciman). Derecha: onda cuadrada de $\pm\SI{40}{mm}$ con feedforward.}
 \end{center}
 \small
@@ -141,7 +144,7 @@ Pasos perdidos & $\le\SI{0.8}{mm}$ & $<\SI{5}{mm}$ & Margen de ganancia & $0.33$
 \end{tabularx}
 
 \vspace{3pt}
-Lo que falta: la simulación con el código del firmware reproduce el ciclo de \SI{2.6}{Hz} medido y lo explica: $a_{fc}=1.5$ equivale a nueve veces la fricción identificada. Con $a_{fc}=1.0$ y $\tanh$, $\theta$ RMS baja $39\,\%$ y $a$ RMS $42\,\%$ en simulación; falta confirmarlo en la placa. La integral sigue tardando \SI{5.6}{s} en cerrar el último \SI{1}{cm}.
+Con la varilla nueva y la $K$ de fábrica, la placa balanceó \SI{135}{s} sin caídas con $\theta$ RMS de $0.076^\circ$ en la mejor ventana (antes $0.9^\circ$, luego $0.41^\circ$ y $0.16^\circ$). Pendiente: prueba estadística de 20 vueltas, retardo en vivo y Bode real con la varilla nueva. Antecedente: la simulación con el código del firmware reproduce el ciclo de \SI{2.6}{Hz} medido y lo explica: $a_{fc}=1.5$ equivale a nueve veces la fricción identificada. Con $a_{fc}=1.0$ y $\tanh$, $\theta$ RMS bajó $39\,\%$ y $a$ RMS $42\,\%$ en simulación, y la placa lo confirmó.
 
 \sect{Cómo operarlo en la demostración}
 \begin{multicols}{2}\small
@@ -151,13 +154,15 @@ Lo que falta: la simulación con el código del firmware reproduce el ciclo de \
 \item \texttt{h}: \emph{homing}. El carro busca el final de carrera y regresa al centro.
 \item \texttt{e}: swing-up automático; a los \SI{2}{s} queda balanceando.
 \item \texttt{w}: onda cuadrada de $\pm\SI{40}{mm}$ con feedforward; \texttt{v}: rampa de $\pm\SI{80}{mm}$. Se puede empujar el péndulo con un dedo.
-\item Rutinas: \texttt{b} baile, \texttt{f0.08} traslado rápido, \texttt{g1} golpe, \texttt{g4.5} golpe fuerte (lo rescata: \texttt{R1}/\texttt{R0}), \texttt{D} bajarlo, \texttt{L2} looping (desde colgando). O el botón «Show completo».
+\item Rutinas: \texttt{b} baile, \texttt{f0.08} traslado rápido, \texttt{g1} golpe, \texttt{g4.5} golpe fuerte (lo rescata, \texttt{R1}/\texttt{R0} lo enciende o apaga), \texttt{T30} retardo artificial de 30~ms (\texttt{T0} lo quita), \texttt{D} bajarlo, \texttt{L2} looping (desde colgando). O el botón «Show completo».
 \item \texttt{d}: apaga el motor. Ante cualquier cosa rara: \textbf{paro de emergencia}.
 \end{enumerate}
 \columnbreak
-\textbf{Otros comandos.} \texttt{y} identifica la varilla; \texttt{P}, \texttt{k} y \texttt{M} cambian parámetros, ganancias y aceleración máxima; \texttt{n} mide el lazo (Bode); \texttt{A} prueba el motor; \texttt{x} descarga la caja negra; \texttt{o0}/\texttt{o1} derivada u observador; \texttt{i} estado y tiempos.
+\textbf{Otros comandos.} \texttt{y} identifica la varilla; \texttt{P}, \texttt{k} y \texttt{M} cambian parámetros, ganancias y aceleración máxima; \texttt{n} mide el lazo (Bode); \texttt{A} prueba el motor (separa arranque en frío de pérdida en movimiento; en la placa aguanta 9~m/s² a 0.2 y 0.4~m/s y 8 a 0.6, envolvente \texttt{M7.2,6.4}); \texttt{x} descarga la caja negra; \texttt{o0}/\texttt{o1} derivada u observador; \texttt{i} estado y tiempos.
 
 \textbf{Protecciones automáticas.} Sale de balanceo si $|\theta|>30^\circ$ o $|x|>\SI{150}{mm}$ (frena y regresa al centro). FALLA si se pisa el final de carrera, si el encoder $x$ y los pasos difieren más de \SI{5}{mm} o si el homing no encuentra el switch. El swing-up se cancela si $|x|>\SI{140}{mm}$ o si no sube en \SI{20}{s}. Si el control deja de correr \SI{10}{ms} el carro frena solo; si el programa se cuelga, el watchdog reinicia la placa.
+
+\textbf{Tarjetas nuevas del dashboard.} \emph{Matrices del control}: $A$, $B$, $A_d$, $B_d$, $K$, $P$, $L$, controlabilidad y polos con los $\alpha$, $\beta$ actuales. \emph{Retardo en vivo} (\texttt{T}): retrasa la aceleración 0--60~ms; en simulación tiembla desde $\sim$25~ms y cae entre 42 y 48~ms (margen calculado $\sim$35~ms); no probado en la placa. \emph{Reto de empujones}: califica cada empujón ($\omega$ pico, recuperación, recorrido) y guarda los 10 mejores; solo con LQR se recuperaban 1.3--1.9~rad/s, con rescate 1.98, 3.59 y 4.11. \emph{Prueba estadística}: $N$ vueltas automáticas con tasa de éxito, promedio $\pm$ desviación y CSV (pendiente de correr en la placa). \emph{Rescate} on/off. La Presentación tiene 21 pasos.
 
 \textbf{Material entregado.} Reporte escrito (estimación de parámetros, diseño, simulaciones en MATLAB y construcción), programas en MATLAB y Python, firmware, dashboard, CAD y manual de ensamble en el repositorio del proyecto.
 \end{multicols}

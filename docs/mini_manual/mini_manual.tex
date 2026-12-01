@@ -1,11 +1,11 @@
-\documentclass[9pt,letterpaper]{extarticle}
+\documentclass[8pt,letterpaper]{extarticle}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage{lmodern,microtype}
-\usepackage[margin=1.2cm,top=1.0cm,bottom=1.0cm]{geometry}
+\usepackage[margin=1.0cm,top=0.8cm,bottom=0.7cm]{geometry}
 \usepackage{multicol,enumitem,tabularx,booktabs,xcolor,newunicodechar}
-\newunicodechar{θ}{$\theta$}\newunicodechar{→}{$\rightarrow$}\newunicodechar{▲}{$\blacktriangle$}\newunicodechar{▶}{$\blacktriangleright$}\newunicodechar{□}{$\square$}\newunicodechar{µ}{\textmu}\newunicodechar{✓}{$\checkmark$}
+\newunicodechar{θ}{$\theta$}\newunicodechar{→}{$\rightarrow$}\newunicodechar{▲}{$\blacktriangle$}\newunicodechar{▶}{$\blacktriangleright$}\newunicodechar{□}{$\square$}\newunicodechar{µ}{\textmu}\newunicodechar{✓}{$\checkmark$}\newunicodechar{ω}{$\omega$}\newunicodechar{☀}{$\odot$}
 \usepackage{amssymb,textcomp,xurl}
 \setlist{itemsep=0pt,topsep=1pt,leftmargin=*}
 \setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\setlength{\columnsep}{14pt}
@@ -13,9 +13,10 @@
 \newcommand{\sect}[1]{\par\smallskip{\bfseries\large #1}\par\vspace{1pt}\hrule\vspace{3pt}}
 \newcommand{\bt}[1]{\textsf{\bfseries #1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage[hidelinks]{hyperref}
 \begin{document}
 {\centering{\LARGE\bfseries Péndulo invertido: mini manual}\par
-\small Cómo cargarlo, prenderlo y qué hace cada botón. Todo por USB, sin ESP32.\par}
+\small Cómo cargarlo, prenderlo y qué hace cada botón. Todo por USB, sin ESP32. Repositorio: \url{https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido}\par}
 \vspace{4pt}
 \begin{multicols}{2}
 
@@ -44,7 +45,7 @@
 \small
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
-\bt{▶ Presentación} & Recorrido de 21 pasos para el profe: calibraciones, control y modos divertidos; botones y ✓ en cada uno. \\
+\bt{▶ Presentación} & Recorrido de 21 pasos: calibraciones, control y modos divertidos; botones y ✓ en cada uno. \\
 \bt{DESHABILITAR} & Apaga el motor al instante (el carro queda libre). \\
 \bt{Calibrar θ} / \bt{Homing} / \bt{x=0} & Cero del péndulo colgando / busca el switch y centra / toma esta posición como centro. Solo con el motor quieto. \\
 \bt{Habilitar / Subir} & Colgando y al centro: swing-up. Sostenido arriba: lo atrapa. \\
@@ -54,11 +55,16 @@
 \bt{Baile} & Se mece ±8° a 1.2~Hz. Otra vez el botón para terminar suave. \\
 \bt{Traslado rápido} & ±8~cm lo más rápido posible y llega derecho. \\
 \bt{Golpe programado} & El carro le da un tirón y lo recupera. \\
-\bt{Golpe fuerte} & Uno que no se puede recuperar: con \bt{Rescate} activado lo deja caer y lo vuelve a atrapar (también con un manotazo). \\
+\bt{Golpe fuerte} & Uno que no se puede recuperar: con \bt{Rescate} activado (\texttt{R1}/\texttt{R0}) lo deja caer y lo vuelve a atrapar (también con un manotazo). \\
 \bt{Bajarlo} & Lo deja caer y lo frena hasta colgar quieto. \\
+\bt{Retardo en vivo} & Comando \texttt{T<ms>} (0--60): la aceleración llega tarde. Tiembla desde $\sim$25~ms, cae a 42--48 (solo simulado). \texttt{T0} lo quita. \\
+\bt{Reto de empujones} & Califica cada empujón (ω pico, recuperación, recorrido) y guarda los 10 mejores. \\
+\bt{Prueba estadística} & $N$ vueltas automáticas: tasa de éxito, promedio $\pm$ desviación, CSV. \\
+\bt{Matrices del control} & $A$, $B$, $K$, $P$, $L$, controlabilidad y polos con los $\alpha$, $\beta$ actuales. \\
+\bt{☀} / \bt{A+} & Modo proyector: fondo claro y letra 100/125/150\,\%. \\
 \bt{Diagnóstico} & Tiempos del control, ciclos perdidos, golpes detectados y el botón \bt{Observador / Derivada}. \\
 \bt{Medir el lazo} & Bode real y margen de fase ($\sim$40~s, balanceando). \\
-\bt{Probar el motor} & Busca la aceleración máxima sin perder pasos (en LISTO). \\
+\bt{Probar el motor} & Aceleración máxima sin perder pasos, separando arranque en frío de movimiento (en LISTO). \\
 \bt{Autoajuste} & Prueba 9 ganancias balanceando y deja la mejor ($\sim$75~s). \\
 \bt{Caja negra} & Los últimos 3.5~s a 500~Hz; se guarda sola al caer. \\
 \bt{Calibrar varilla} & Si cambias varilla o masa: identifica y recalcula todo ($\sim$1~min). \\
@@ -67,7 +73,7 @@
 \end{tabularx}
 
 \sect{4. Si algo sale mal}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}Y@{}}
 \toprule
 \textbf{Ves esto} & \textbf{Haz esto} \\
 \midrule
