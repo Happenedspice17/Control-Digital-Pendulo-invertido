@@ -1,0 +1,96 @@
+\documentclass[10pt,letterpaper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype,amssymb,amsmath}
+\usepackage[margin=1.3cm,top=0.9cm,bottom=0.8cm]{geometry}
+\usepackage{multicol,enumitem,xcolor,tikz,qrcode,newunicodechar,tabularx,booktabs}
+\usetikzlibrary{babel}
+\newunicodechar{θ}{$\theta$}\newunicodechar{°}{\textdegree}
+\definecolor{co}{HTML}{1240E0}\definecolor{zona}{HTML}{EEF2FF}\definecolor{amb}{HTML}{D97706}\definecolor{gris}{HTML}{4A5368}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\setlength{\columnsep}{18pt}
+\pagestyle{empty}
+\newcommand{\sect}[1]{\par\smallskip{\color{co}\bfseries\large #1}\par\vspace{2pt}}
+\newcommand{\dato}[2]{\begin{minipage}[t]{0.155\linewidth}{\color{co}\bfseries\Large #1}\\[1pt]{\small\color{gris}#2}\end{minipage}}
+\begin{document}
+
+%% Encabezado
+\noindent\colorbox{co}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\vspace{8pt}
+\color{white}{\fontsize{24}{27}\selectfont\bfseries Péndulo invertido}\par\vspace{3pt}
+{\large Lo que acabas de ver, explicado en una página}\vspace{8pt}\end{minipage}}
+
+\vspace{6pt}
+\begin{minipage}[c]{0.56\linewidth}
+{\large Un carrito sobre un riel mantiene \textbf{de cabeza} una varilla que gira libre en su punta. Nadie la sostiene: si el carrito dejara de moverse, la varilla caería en menos de un segundo.}
+
+\medskip
+Es el mismo truco que equilibrar una escoba en la palma de la mano: cuando la escoba se empieza a ir hacia un lado, mueves la mano hacia ese lado para ponerte debajo. Aquí eso lo hace una computadora diminuta, \textbf{500 veces por segundo}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.40\linewidth}\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[line width=3pt,gris!70,line cap=round] (-2.4,0) -- (2.4,0);
+  \fill[amb] (-2.5,-0.25) rectangle (-2.38,0.25); \fill[amb] (2.38,-0.25) rectangle (2.5,0.25);
+  \fill[co,rounded corners=3pt] (-0.55,0.08) rectangle (0.55,0.45);
+  \draw[gris,dashed] (0,0.3) -- (0,3.3);
+  \draw[line width=3pt,black,line cap=round] (0,0.3) -- (0.45,3.2);
+  \fill[amb,rotate around={-8:(0.47,3.3)}] (0.3,3.13) rectangle (0.64,3.47);
+  \fill[white,draw=black] (0,0.3) circle (2.5pt);
+  \draw[amb,thick] (0,1.6) arc (90:81:1.3); \node[amb] at (0.35,1.95) {$\theta$};
+  \draw[co,very thick,-latex] (-0.5,-0.4) -- (0.6,-0.4); \node[co,right] at (0.6,-0.4) {\small el carro corre};
+  \node[gris,align=center,font=\small] at (-1.6,2.4) {la varilla\\se empieza\\a caer};
+\end{tikzpicture}
+\end{minipage}
+
+\vspace{4pt}
+\noindent\colorbox{zona}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\vspace{4pt}
+\dato{500/s}{decisiones por segundo}\hfill\dato{0.4°}{lo que se mueve la varilla balanceando}\hfill\dato{±1~cm}{lo que se mueve el carro}\hfill\dato{207~s}{balanceando seguido, medido}\hfill\dato{2~s}{de colgando a arriba}\hfill\dato{39/40}{golpes imposibles que rescata (simulado)}\vspace{4pt}\end{minipage}}
+
+\sect{¿Cómo funciona? Medir, decidir, mover}
+\begin{center}
+\begin{tikzpicture}[caja/.style={draw=co,fill=zona,rounded corners=5pt,minimum width=4.6cm,minimum height=1.35cm,align=center,font=\small},>=latex]
+  \node[caja] (m) at (0,0) {\textbf{Mide}\\dos sensores: el ángulo de la\\varilla y dónde está el carro};
+  \node[caja] (d) at (5.6,0) {\textbf{Decide}\\la placa de una impresora 3D\\calcula cuánto acelerar};
+  \node[caja] (v) at (11.2,0) {\textbf{Mueve}\\un motor jala al carro\\con una banda};
+  \draw[->,co,very thick] (m) -- (d); \draw[->,co,very thick] (d) -- (v);
+  \draw[->,co,very thick] (v.south) -- ++(0,-0.45) -| (m.south) node[pos=0.25,below,font=\small,gris] {y otra vez, cada 2 milésimas de segundo};
+\end{tikzpicture}
+\end{center}
+La computadora que decide es la \textbf{placa de una impresora 3D Creality}: barata y hecha para mover motores. La laptop solo \emph{mira} y manda órdenes por USB; si se desconecta, la varilla sigue arriba.
+
+\begin{multicols}{2}
+\sect{Lo que viste, uno por uno}
+\begin{description}[leftmargin=0pt,itemsep=3pt,font=\color{co}\bfseries]
+\item[Se sube solo.] Empieza colgando. El carro la columpia como en el parque, empujando a favor del movimiento, hasta que llega arriba con la energía justa; ahí la atrapa.
+\item[Se queda arriba.] Una vez arriba, la corrige todo el tiempo con movimientos de menos de un centímetro. Se mantuvo más de 3 minutos seguidos sin caerse.
+\item[Aguanta golpes.] Si le das un empujón, el carro corre debajo y la endereza; la placa además nota el golpe y lo avisa.
+\item[Si el golpe es demasiado, la rescata.] Cuando el golpe es imposible de aguantar, en vez de perseguirla hasta el final del riel la deja caer, la vuelve a columpiar y la atrapa arriba del lado que llegue.
+\item[Se mueve sin caerse.] Para llevar el carro a otro lado, primero inclina la varilla hacia donde va (como al correr con la escoba) y llega con ella derecha.
+\item[Baila, da vueltas y la baja.] La mece de un lado a otro, le da vueltas completas antes de atraparla, o la baja con cuidado hasta dejarla colgando quieta.
+\end{description}
+
+\columnbreak
+\sect{Lo ingenioso}
+\begin{itemize}
+\item \textbf{Se ajusta solo a cualquier varilla.} En un minuto la mece, mide cómo responde y recalcula todo. Prueba: dos de los números medidos, divididos, deben dar la gravedad (9.8~m/s²); dan 9.79.
+\item \textbf{Lo que se simula es lo que corre.} El mismo código de control se prueba en la computadora con miles de casos antes de subirlo.
+\item \textbf{Estima lo que no mide.} La velocidad de giro no se resta de lecturas (ruidoso y lento): se predice con un modelo físico y se corrige con el sensor. Duplicó el margen del control.
+\item \textbf{Seguro sin piezas extra.} Si el programa se traba o el motor se salta pasos, el carro frena solo y se apaga.
+\end{itemize}
+
+\sect{Palabras que vas a oír}
+\begin{description}[leftmargin=0pt,itemsep=2pt,font=\bfseries]
+\item[Control LQR:] la regla que decide cuánto mover el carro: suma posición, velocidad, inclinación y giro, cada uno por un número calculado para el mejor equilibrio.
+\item[Swing-up:] subirla columpiándola con energía.
+\item[Observador:] la parte que estima lo que no se mide directo.
+\item[Feedforward:] adelantarse: mover sabiendo de antemano qué va a pasar, no solo corregir.
+\end{description}
+
+\end{multicols}
+
+\vfill
+\noindent\begin{minipage}[c]{0.1\linewidth}\qrcode[height=1.6cm]{https://claude.ai/artifact/5sUAgEh1iDtpwA9E1yMZru}\end{minipage}\hfill
+\begin{minipage}[c]{0.87\linewidth}\small\textbf{\color{co}Para saber más:} escanea el código para ver la explicación completa, capítulo por capítulo, con las ecuaciones y los números. El código, la simulación y el reporte están en GitHub: \textbf{Control-Digital-Pendulo-invertido}.\\[2pt]
+{\color{gris} Proyecto de Control Digital. Las cifras «medido» vienen de corridas en el prototipo; las «simulado», de la simulación que usa el mismo código que la placa.}\end{minipage}
+\end{document}
