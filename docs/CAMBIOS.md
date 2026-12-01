@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Prueba del motor: registro detallado
+
+Cada tramo imprime `# tramo n: enc-pasos= pico= ileg_x=`; la FALLA por desvío imprime encoder, pasos, v, estado y cuentas ilegales del encoder x. El dashboard muestra ese registro debajo de la tabla y la causa real en el mensaje y en la celda (antes decía «perdió más de 5 mm» para cualquier FALLA). En PRUEBA la caja negra guarda en la columna xr la x según los pasos, para comparar contra el encoder a 500 Hz.
+
 ## Prueba del motor: se cortaba en la primera
 
 En la placa la prueba solo llegó a 6 m/s² y propuso M4.8,4. No era el motor: al terminar cada tramo, PRUEBA → LISTO disparaba la caja negra, el dashboard mandaba `x` a los 0.3 s, ya dentro del siguiente tramo, y la respuesta «'x' no se acepta en PRUEBA» se tomaba como el fin de la prueba. Ahora la prueba del motor no dispara la caja negra, el dashboard descarga la caja solo con el motor quieto y fuera de la prueba, la estadística y el show, y la prueba solo se corta con un rechazo de `A`.

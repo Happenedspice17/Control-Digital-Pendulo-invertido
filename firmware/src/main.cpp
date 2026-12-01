@@ -343,7 +343,9 @@ void control() {
     if (est != INACTIVO && est != FALLA) { ser.println("# control detenido >10 ms: el carro frenó solo"); cambiar(FALLA); }
   }
   if (USAR_ENC_X && conCero && est != FALLA && est != INACTIVO && fabsf(x - xp) > X_DESVIO) {
-    ser.println("# encoder x y pasos no coinciden (pasos perdidos o correa floja)");
+    ser.print("# encoder x y pasos no coinciden: enc="); ser.print(x * 1000, 1); ser.print(" pasos="); ser.print(xp * 1000, 1);
+    ser.print(" mm v="); ser.print(v, 2); ser.print(" est="); ser.print(NOMBRE[est]); ser.print(" ileg_x="); ser.print(nIlegX);
+    ser.println(" (pasos perdidos, correa floja o cuentas perdidas del encoder)");
     cambiar(FALLA);
   }
   bool li = limIzq(), ld = limDer();
@@ -508,7 +510,11 @@ void control() {
       if (prTramo < 4) {
         float e = prObj - x;
         v = constrain(copysignf(fminf(prV, sqrtf(2 * prA * fabsf(e))), e), v - prA * TS, v + prA * TS);
-        if (fabsf(e) < 0.002f && ++prTramo < 4) prObj = -prObj;
+        if (fabsf(e) < 0.002f) {
+          ser.print("# tramo "); ser.print(prTramo + 1); ser.print(": enc-pasos="); ser.print(d - prD0, 2);
+          ser.print(" mm pico="); ser.print(prDev, 2); ser.print(" ileg_x=+"); ser.println(nIlegX - prIleg0);
+          if (++prTramo < 4) prObj = -prObj;
+        }
       } else {   // regreso suave al punto de partida y 0.3 s quieto
         float e = prX0 - x;
         v = constrain(constrain(4 * e, -0.05f, 0.05f), v - prA * TS, v + prA * TS);
@@ -537,7 +543,7 @@ void control() {
   if (!cajaCongelada && !dumpOn) {
     int16_t *m = caja[cajaI];
     m[0] = q16(x, 1e4f); m[1] = q16(v, 1e4f); m[2] = q16(th, 1e4f); m[3] = q16(w, 1e2f);
-    m[4] = q16(a, 1e2f); m[5] = q16(xr, 1e4f); m[6] = q16(thMed, 1e4f); m[7] = est;
+    m[4] = q16(a, 1e2f); m[5] = q16(est == PRUEBA ? xp : xr, 1e4f);   // en la prueba del motor: x según los pasos m[6] = q16(thMed, 1e4f); m[7] = est;
     cajaI = (cajaI + 1) % N_CAJA;
     if (cajaDisparada && !--cajaPost) { cajaDisparada = false; cajaCongelada = true; ser.println("# caja negra: guardada (x la descarga)"); }
   }

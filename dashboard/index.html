@@ -288,6 +288,7 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
     <small>En LISTO, con el carro al centro y el péndulo colgando. Va y viene ±6 cm con distintas aceleraciones y velocidades y mide si el encoder x y los pasos se separan. Con eso se ajusta la aceleración máxima según la velocidad (el par del motor a pasos baja con la velocidad). ~1 min.</small>
     <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button><button onclick="tx('*M10,7')" title="La de fábrica: 10 m/s² parado, 7 m/s² a 0.6 m/s (probada sin perder pasos)">De fábrica (10, 7)</button></div>
     <div id="motTab"></div>
+    <pre id="motLog" hidden style="max-height:200px;overflow:auto;background:#11141c;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;white-space:pre-wrap;margin-top:8px"></pre>
   </section>
 
   <section class="card" id="cAuto">
@@ -445,6 +446,7 @@ function datos(s){
 }
 function mensaje(s){
   for(const e of espera.slice()) if(e.f(s)){espera.splice(espera.indexOf(e),1);e.ok(s)}
+  if(motOn&&/^# (tramo|motor|encoder|final|control|estado|A)/.test(s)){motLog.push(s.replace(/^# /,''));$('motLog').textContent=motLog.slice(-40).join('\n');$('motLog').hidden=false}
   if(s.startsWith('#P=')) curP=s.slice(3).split(',').map(Number);
   if(s.startsWith('# firmware ')){fw=s.slice(11).trim();$('fwv').textContent='firmware '+fw}
   diag(s);
@@ -1069,24 +1071,25 @@ function dibBode(){
 }
 
 // ---------- Prueba del motor ----------
+let motLog=[];
 let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6],motOn=false,cajaPend=false;
 setInterval(()=>{if(cajaPend&&!motOn&&!estOn&&!showOn&&ult&&['LISTO','INACTIVO','FALLA'].includes(est())&&Math.abs(ult.v)<0.01){cajaPend=false;caja=[];tx('x')}},500);
 function motTabla(){
-  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';
+  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+(r&&r.causa?r.causa.replace(/"/g,''):'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';
 }
 function envolvente(){   // 80 % de lo que aguantó a la v más baja y a la más alta; null si no hay datos suficientes
   const mx=v=>Math.max(0,...motA.filter(a=>motRes[a+','+v]&&motRes[a+','+v].ok)),a0=Math.min(12,0.8*mx(motV[0]));
   if(a0<4)return null;const a1=Math.min(a0,Math.max(4,0.8*mx(motV[motV.length-1])));return[+a0.toFixed(1),+a1.toFixed(1)]}
 async function probarMotor(){
   if(!ult||EST[ult.st]!=='LISTO'){$('motEst').textContent='primero Homing (estado LISTO)';return}
-  motRes={};motTabla();$('bmot').disabled=true;motOn=true;
+  motRes={};motLog=[];motTabla();$('bmot').disabled=true;motOn=true;
   try{
     for(const v of motV)for(const a of motA){
       $('motEst').textContent='a = '+a+' m/s², v = '+v+' m/s…';
       for(let i=0;i<100&&!(ult&&EST[ult.st]==='LISTO'&&Math.abs(ult.x)<0.004);i++)await dormir(100);
       tx('A'+a+','+v);
       const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes("'A' no se acepta"),20000);
-      if(r.includes('FALLA')){motRes[a+','+v]={ok:false};motTabla();throw new Error('perdió más de 5 mm: FALLA. Haz Homing; la envolvente usa lo medido hasta aquí')}
+      if(r.includes('FALLA')){const c=[...motLog].reverse().find(l=>!l.startsWith('estado'))||'';motRes[a+','+v]={ok:false,causa:c};motTabla();throw new Error('FALLA: '+(c||'sin causa')+'. Haz Homing; la envolvente usa lo medido hasta aquí')}
       const m=r.match(/pico=([\d.]+) deriva=([\d.]+) mm ileg_x=\+(\d+)/);if(!m)throw new Error(r.replace('# ',''));
       motRes[a+','+v]={ok:r.includes('OK'),pico:+m[1],dev:+m[2],ileg:+m[3]};motTabla();
       if(!motRes[a+','+v].ok)break;   // a esta v ya no aguanta más aceleración
