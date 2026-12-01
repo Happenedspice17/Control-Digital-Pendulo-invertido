@@ -198,9 +198,12 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
       <button onclick="tx('b')" title="En BALANCE. Vuelve a tocar para terminar"><b>♪ Baile</b><small>se mece ±8° a 1.2 Hz sin caerse</small></button>
       <button onclick="traslado()" title="En BALANCE"><b>⇆ Traslado rápido</b><small>±8 cm y se detiene en seco, derecho</small></button>
       <button onclick="tx('g1')" title="En BALANCE"><b>⚡ Golpe programado</b><small>el carro le da un tirón de Δω = 1 rad/s y lo recupera</small></button>
+      <button onclick="tx('g4.5')" title="En BALANCE, con el rescate activado"><b>💥 Golpe fuerte</b><small>Δω = 4.5 rad/s: no se puede recuperar; lo deja caer y lo atrapa otra vez</small></button>
       <button onclick="tx('D')" title="En BALANCE"><b>⤓ Bajarlo</b><small>lo deja caer y lo frena hasta que cuelga quieto</small></button>
       <button onclick="pararShow()"><b>■ Detener rutina</b><small>vuelve al centro balanceando</small></button>
     </div>
+    <div class="lbl" style="margin-top:10px;align-items:center"><span>Rescate: si un golpe lo tumba, lo vuelve a atrapar · <b id="nResc">0</b> rescates</span>
+      <span class="sw"><button id="br1" class="on" onclick="tx('R1');rescUI(1)">Rescate</button><button id="br0" onclick="tx('R0');rescUI(0)">Apagado</button></span></div>
     <small>Todas usan las mismas protecciones: el gobernador limita la referencia, el swing-up se aborta si pasa de ±14 cm y el balance sale si pasa de 30° o ±15 cm.</small>
   </section>
 
@@ -436,6 +439,7 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
         <div><b>Looping</b>El swing-up apunta a una energía mayor que la de arriba: da vueltas completas; luego baja la meta a 0 y lo atrapa.</div>
         <div><b>Bajarlo</b>a = k·ω·cos θ: dE/dt = −β·k·ω²·cos²θ ≤ 0. Siempre quita energía hasta que cuelga quieto (3 s en simulación).</div>
         <div><b>Golpe</b>Un pulso de 8 m/s² de ~15 ms da Δω = 1 rad/s; aguanta hasta ~3 rad/s.</div>
+        <div><b>Rescate</b>Cada ciclo se calcula V = eᵀPe (la función de Lyapunov del LQR). Si pasa de c = C_CAP 10 ms seguidos, el balance ya no alcanza: en vez de perseguirlo con el carro hasta el límite, lo deja caer y el control de energía lo regresa a E = 0 con el carro amarrado al centro. Lo atrapa arriba del lado que llegue, solo si V(x, v, θ, ω) &lt; c. En simulación atrapa ~9 de cada 10 golpes de 3.5 a 10 rad/s en ~1.2 s; si no, termina en LISTO como antes.</div>
       </div>
     </div></details>
 
@@ -1102,6 +1106,8 @@ const GUIA=[
   a:[['⇆ ±8 cm',()=>traslado()],['Centro',()=>tx('f0')]],ok:null},
  {s:2,c:'cRut',t:'Golpe programado',h:()=>`<p>El carro da un tirón de 8 m/s² por ~15 ms: Δω = −β·a·t. El balance lo recupera (en simulación aguanta hasta ~3 rad/s) y el observador lo detecta por su innovación.</p><p>Golpes detectados: <b>${golpes}</b>.</p>`,
   a:[['⚡ Δω = 1 rad/s',()=>tx('g1')],['⚡ Δω = −1.5',()=>tx('g-1.5')]],ok:()=>golpes>golpesAntes?'Golpe detectado y recuperado':null},
+ {s:2,c:'cRut',t:'Rescate: golpe que no se puede recuperar',h:()=>`<p>La placa calcula cada 2 ms <b>V = eᵀPe</b>, la función de Lyapunov del LQR: mide qué tan lejos está del equilibrio en la «moneda» del controlador. Si V pasa del límite de la región de captura 10 ms seguidos, el LQR ya no lo puede salvar (saturaría el motor o se saldría del riel).</p><p>En vez de pelear, <b>lo deja caer</b>: el control de energía le quita lo que le sobra con el carro amarrado al centro, y lo vuelve a atrapar arriba del lado por el que llegue. Pruébalo con un golpe fuerte o dándole un manotazo.</p><p>Rescates: <b>${nResc}</b>.</p>`,
+  a:[['💥 Golpe fuerte (4.5 rad/s)',()=>tx('g4.5')],['Rescate on',()=>{tx('R1');rescUI(1)}],['off',()=>{tx('R0');rescUI(0)}]],ok:()=>nResc>rescAntes&&est()==='BALANCE'?'Lo dejó caer y lo volvió a atrapar':null},
  {s:2,c:'cRut',t:'Bajarlo y looping',h:()=>`<p><b>Bajarlo</b>: a = k·ω·cos θ hace dE/dt = −β·k·ω²·cos²θ ≤ 0; siempre quita energía hasta que cuelga quieto.</p><p><b>Looping</b>: el swing-up apunta a una energía mayor que la de arriba, da dos vueltas completas y luego lo atrapa.</p>`,
   a:[['⤓ Bajarlo',()=>tx('D')],['↻ Looping (colgando y al centro)',()=>tx('L2')]],ok:()=>est()==='BALANCE'?'Arriba otra vez':null},
  {s:2,c:'cRut',t:'Show completo',h:()=>`<p>Todo seguido (~2 min): sube, onda, rampa, baile, traslados, golpes, lo baja y lo vuelve a subir con looping. Empieza con el péndulo colgando y el carro al centro.</p><p>${$('rutEst').textContent}</p>`,
@@ -1112,7 +1118,7 @@ const GUIA=[
 let gi=0;try{gi=Math.min(GUIA.length-1,+localStorage.getItem('guia')||0)}catch(e){}
 function guiaAbrir(){$('guia').hidden=false;guiaPintar(true)}
 function guiaCerrar(){$('guia').hidden=true;document.querySelectorAll('.foco').forEach(e=>e.classList.remove('foco'))}
-function guiaIr(d){gi=Math.max(0,Math.min(GUIA.length-1,gi+d));try{localStorage.setItem('guia',gi)}catch(e){}golpesAntes=golpes;guiaPintar(true)}
+function guiaIr(d){gi=Math.max(0,Math.min(GUIA.length-1,gi+d));try{localStorage.setItem('guia',gi)}catch(e){}golpesAntes=golpes;rescAntes=nResc;guiaPintar(true)}
 function guiaVer(){const c=$(GUIA[gi].c);if(!c)return;document.querySelectorAll('.foco').forEach(e=>e.classList.remove('foco'));c.classList.add('foco');c.scrollIntoView({behavior:'smooth',block:'start'})}
 function guiaPintar(nuevo){
   if($('guia').hidden)return;const g=GUIA[gi];
@@ -1139,12 +1145,15 @@ function metricas(){
   const E=I.filter(i=>!isNaN(d.tw[i])).map(i=>d.th[i]-d.tw[i]);$('mTw').textContent=E.length?Math.sqrt(E.reduce((s,v)=>s+v*v,0)/E.length).toFixed(2)+'°':'—';
   if(ult)$('dD').textContent=(ult.d||0).toFixed(1)+' rad/s²';
 }
-let golpes=0;
+let golpes=0,nResc=0,rescAntes=0;
+function rescUI(o){$('br1').classList.toggle('on',!!o);$('br0').classList.toggle('on',!o)}
 function diag(s){
   let m=s.match(/ctl_us max=(\d+) prom=(\d+) ticks_perdidos=(\d+) lineas_perdidas=(\d+) ileg_th=(\d+) ileg_x=(\d+) obs=(\d)/);
   if(m){diagUlt=[m[1],m[2],m[3]];$('dCtl').textContent=m[1]+' / '+m[2]+' µs';$('dCtl').className=+m[1]<1500?'ok':'mal';$('dTick').textContent=m[3];$('dTick').className=+m[3]?'mal':'ok';
     $('dLin').textContent=m[4];$('dIleg').textContent=m[5]+' / '+m[6];obsUI(+m[7])}
   if(s.includes('golpe detectado'))$('dGol').textContent=++golpes;
+  if(/^# rescate \d/.test(s))$('nResc').textContent=++nResc;
+  if((m=s.match(/rescate[:=] ?(on|off|0|1)\b/)))rescUI(m[1]==='on'||m[1]==='1');
   if((m=s.match(/bode f=([\d.]+) mag=([\d.]+) fase=(-?[\d.]+)/))){bode.push([+m[1],+m[2],+m[3]]);dibBode()}
   if(s.includes('bode inicio')){bode=[];$('bodeEst').textContent='midiendo…'}
   if(s.includes('bode fin'))$('bodeEst').textContent='listo';

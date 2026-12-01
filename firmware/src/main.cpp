@@ -72,6 +72,9 @@ static bool baile = false;
 static uint32_t tBaile = 0, tBaileFin = 0;
 static float baileAmp = 0, baileOm = 0;
 static uint16_t golpeN = 0;
+static bool rescate = RESCATE, enRescate = false;   // rescate: si un golpe lo saca de la región de captura
+static uint16_t malo = 0, nRescates = 0;
+static uint32_t tCap = 0;
 static float golpeA = 0;
 // Medición del lazo (comando n)
 static const float BODE_F[] = {1, 1.5f, 2, 3, 4, 5, 6, 8, 10, 14};
@@ -249,7 +252,8 @@ void cambiar(Estado e) {
   baile = false;
   golpeN = 0;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
-  if (e == BALANCE) { a = 0; iX = 0; tRef0 = nCtl; xr = xRef = xA = xB = 0; tFF = nCtl; tFFdur = 0; tMinRef = FF_T; }
+  if (e != SUBIR) enRescate = false;
+  if (e == BALANCE) { malo = 0; tCap = nCtl; a = 0; iX = 0; tRef0 = nCtl; xr = xRef = xA = xB = 0; tFF = nCtl; tFFdur = 0; tMinRef = FF_T; }
   ser.print("# estado: ");
   ser.println(NOMBRE[e]);
 }
@@ -259,6 +263,18 @@ float frenar(float vel) {
   if (vel > dv) return vel - dv;
   if (vel < -dv) return vel + dv;
   return 0;
+}
+
+// Rescate: el balance ya no lo puede recuperar (V = eᵀPe > C_CAP varios ciclos, o pasó de ANG_CAIDA). En vez de
+// pelear con el carro hasta el límite, lo deja caer: el control de energía le quita o le da lo que le sobra o le
+// falta y lo vuelve a atrapar arriba, del lado que llegue. Si se sale del riel o tarda, SUBIR aborta a LISTO como siempre.
+void rescatar() {
+  nRescates++;
+  ser.print("# rescate "); ser.print(nRescates); ser.print(": th="); ser.print(th * RAD_TO_DEG, 0);
+  ser.print(" w="); ser.print(w, 1); ser.println(" -> lo deja caer y lo vuelve a atrapar");
+  tSubir = millis(); vueltas = vueltasObj = 0; eObj = 0; thAnt = th; sgSu = w * cosf(th) >= 0 ? 1 : -1;
+  cambiar(SUBIR);
+  enRescate = true;
 }
 
 // Gobernador de referencia: el cambio de xr a objetivo dura lo necesario para que el feedforward no pida más de
@@ -362,6 +378,7 @@ void control() {
       break;
 
     case BALANCE: {
+      if (rescate && (fabsf(th) > ANG_CAIDA || malo >= RESC_N) && fabsf(x) < SU_XMAX) { rescatar(); break; }
       if (fabsf(th) > ANG_CAIDA || fabsf(x) > X_SUAVE) {
         ser.println(fabsf(th) > ANG_CAIDA ? "# péndulo caído" : "# límite de software");
         tArmar = 0;
@@ -389,6 +406,7 @@ void control() {
       }
       xr = r.xr;
       float e[4] = {constrain(x - r.xr, -EX_MAX, EX_MAX), v - r.vr, th - r.thr, w - r.wr};
+      malo = (ley_lyap(P_LYAP, e) > RESC_FV * C_CAP && !golpeN && nCtl - tCap > RESC_GRACIA * CTL_HZ) ? malo + 1 : 0;
       float amax = ley_amax(v, aV0, aV1, V_MAX);
       a = ley_balance(K, PID_KIX, PID_IMAX, &iX, e, r.aff, prm[P_FCA], FC_WS, w, amax, TS, integrar);
       if (golpeN) { a = golpeA; golpeN--; }
@@ -414,7 +432,7 @@ void control() {
         if (++vueltas >= vueltasObj) { vueltasObj = 0; eObj = 0; ser.println("# looping: a atrapar"); }
       }
       thAnt = th;
-      float ec[4] = {0, v, th, w};
+      float ec[4] = {enRescate ? x : 0, v, th, w};   // en el rescate solo atrapa cerca del centro
       if (eObj == 0 && fabsf(th) < SU_ANG && ley_lyap(P_LYAP, ec) < C_CAP && fabsf(x + SU_TV * v) < prm[P_CAP]) {
         cambiar(BALANCE);
         xr = xA = xB = x;   // captura sin salto: la referencia sale de donde está el carro y va al centro
@@ -426,8 +444,12 @@ void control() {
         cambiar(LISTO);
         break;
       }
-      a = ley_energia_ctl(th, w, x, v, eObj, prm[P_ALPHA], prm[P_E0], prm[P_KE], prm[P_AMAX],
-                          prm[P_KX], prm[P_KV], SU_WMIN, &sgSu);
+      if (enRescate)   // viene de arriba: menos energía extra (la fricción de medio columpio) y el carro más amarrado al centro
+        a = ley_energia_ctl(th, w, x, v, 0, prm[P_ALPHA], prm[P_E0] * (RESC_E0 / SU_E0), prm[P_KE], prm[P_AMAX],
+                            RESC_KX, RESC_KV, SU_WMIN, &sgSu);
+      else
+        a = ley_energia_ctl(th, w, x, v, eObj, prm[P_ALPHA], prm[P_E0], prm[P_KE], prm[P_AMAX],
+                            prm[P_KX], prm[P_KV], SU_WMIN, &sgSu);
       a = constrain(a, -A_MAX, A_MAX);
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       if (nCtl % 10 == 0) {   // debug a 50 Hz: s,t_ms,x,v,th_grados,w,E,a
@@ -533,6 +555,7 @@ void ayuda() {
   ser.println(F("#  P<alpha>,<beta>,<fc_a>,<su_e0>,<su_ke>,<su_amax>,<su_kx>,<su_kv>,<su_cap>  P muestra  Pd fábrica"));
   ser.println(F("#  M<a0>,<a1> aceleración máx. del motor a v=0 y a v máx   A<a>,<v> probar el motor  [LISTO]"));
   ser.println(F("#  y identificar la varilla  m<mm> mover el carro  x descargar la caja negra"));
+  ser.println(F("#  R rescate on/off (R1/R0): si un golpe lo tumba, lo deja caer y lo vuelve a atrapar"));
   ser.println(F("#  o observador on/off (o1/o0)  t telemetría (t1/t0)  i info  p pines  ?  ayuda  B cargar firmware"));
   ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d"));
 }
@@ -608,7 +631,8 @@ void info() {
   ser.print(" lineas_perdidas="); ser.print(lineasPerdidas);
   ser.print(" ileg_th="); ser.print(nIlegTh);
   ser.print(" ileg_x="); ser.print(nIlegX);
-  ser.print(" obs="); ser.println(usarObs);
+  ser.print(" obs="); ser.print(usarObs);
+  ser.print(" rescate="); ser.print(rescate); ser.print(" rescates="); ser.println(nRescates);
   ctlUsMax = ctlUsSum = ctlN = 0;
   infoK();
 }
@@ -623,7 +647,7 @@ static const Permiso PERMISOS[] = {
     {'L', B_(INACTIVO) | B_(LISTO)}, {'y', B_(INACTIVO) | B_(LISTO)}, {'c', S_QUIETO}, {'P', S_QUIETO},
     {'M', S_QUIETO}, {'x', S_QUIETO}, {'k', S_QUIETO | S_BAL}, {'m', B_(LISTO)}, {'A', B_(LISTO)},
     {'B', B_(INACTIVO) | B_(FALLA)}, {'w', S_BAL}, {'v', S_BAL}, {'r', S_BAL}, {'f', S_BAL}, {'b', S_BAL},
-    {'g', S_BAL}, {'D', S_BAL}, {'n', S_BAL}};
+    {'g', S_BAL}, {'D', S_BAL}, {'n', S_BAL}, {'R', S_TODOS}};
 
 bool permitido(char c) {
   for (const auto &p : PERMISOS)
@@ -701,6 +725,10 @@ void comando(char *l) {
     case 't':
       telem = l[1] ? l[1] == '1' : !telem;
       if (telem) ser.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d");
+      break;
+    case 'R':
+      rescate = l[1] ? l[1] == '1' : !rescate;
+      ser.println(rescate ? "# rescate: on" : "# rescate: off");
       break;
     case 'o':
       usarObs = l[1] ? l[1] == '1' : !usarObs;

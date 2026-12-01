@@ -5,7 +5,7 @@
 \usepackage{lmodern,microtype}
 \usepackage[margin=1.2cm,top=1.0cm,bottom=1.0cm]{geometry}
 \usepackage{multicol,enumitem,tabularx,booktabs,xcolor,newunicodechar}
-\newunicodechar{θ}{$\theta$}\newunicodechar{→}{$\rightarrow$}\newunicodechar{▲}{$\blacktriangle$}\newunicodechar{▶}{$\blacktriangleright$}\newunicodechar{□}{$\square$}\newunicodechar{µ}{\textmu}
+\newunicodechar{θ}{$\theta$}\newunicodechar{→}{$\rightarrow$}\newunicodechar{▲}{$\blacktriangle$}\newunicodechar{▶}{$\blacktriangleright$}\newunicodechar{□}{$\square$}\newunicodechar{µ}{\textmu}\newunicodechar{✓}{$\checkmark$}
 \usepackage{amssymb,textcomp,xurl}
 \setlist{itemsep=0pt,topsep=1pt,leftmargin=*}
 \setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\setlength{\columnsep}{14pt}
@@ -44,7 +44,7 @@
 \small
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
-\bt{▶ Presentación} & Recorrido de 18 pasos para el profe: calibraciones, control y modos divertidos; botones y ✓ en cada uno. \\
+\bt{▶ Presentación} & Recorrido de 19 pasos para el profe: calibraciones, control y modos divertidos; botones y ✓ en cada uno. \\
 \bt{DESHABILITAR} & Apaga el motor al instante (el carro queda libre). \\
 \bt{Calibrar θ} / \bt{Homing} / \bt{x=0} & Cero del péndulo colgando / busca el switch y centra / toma esta posición como centro. Solo con el motor quieto. \\
 \bt{Habilitar / Subir} & Colgando y al centro: swing-up. Sostenido arriba: lo atrapa. \\
@@ -54,6 +54,7 @@
 \bt{Baile} & Se mece ±8° a 1.2~Hz. Otra vez el botón para terminar suave. \\
 \bt{Traslado rápido} & ±8~cm lo más rápido posible y llega derecho. \\
 \bt{Golpe programado} & El carro le da un tirón y lo recupera. \\
+\bt{Golpe fuerte} & Uno que no se puede recuperar: con \bt{Rescate} activado lo deja caer y lo vuelve a atrapar (también con un manotazo). \\
 \bt{Bajarlo} & Lo deja caer y lo frena hasta colgar quieto. \\
 \bt{Diagnóstico} & Tiempos del control, ciclos perdidos, golpes detectados y el botón \bt{Observador / Derivada}. \\
 \bt{Medir el lazo} & Bode real y margen de fase ($\sim$40~s, balanceando). \\

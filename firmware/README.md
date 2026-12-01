@@ -80,7 +80,8 @@ Cada comando solo se acepta en ciertos estados; si no, responde `# 'c' no se ace
 | `w` / `v` | BALANCE | Onda cuadrada ±`REF_AMP` / rampa ±`RAMPA_AMP` con feedforward |
 | `r0.05` / `f0.08` | BALANCE | Referencia en m (máx. ±0.10) / la misma, lo más rápido que permita el gobernador |
 | `b` / `b8,1.2` / `b0` | BALANCE | Baile: θ ±8° a 1.2 Hz / grados y Hz / terminar suave |
-| `g1` | BALANCE | Golpe programado de Δω = 1 rad/s (máx. ±2) |
+| `g1` | BALANCE | Golpe programado de Δω = 1 rad/s (máx. ±5; más de ~3.3 ya no lo recupera el balance) |
+| `R1` / `R0` | todos | Rescate on/off (de fábrica on): si V = eᵀPe > C_CAP 10 ms o |θ| > 30°, en vez de salir a LISTO pasa a SUBIR, lo deja caer y lo vuelve a atrapar del lado que llegue |
 | `D` | BALANCE | Bajarlo: cae y lo frena hasta colgar quieto (estado BAJAR) |
 | `n` | BALANCE | Mide el lazo L(jω) de 1 a 14 Hz (`# bode f=… mag=… fase=…`) |
 | `k-43.2,-22.6,-62.4,-6.63` | motor quieto o BALANCE | Ganancias; se rechazan si el lazo cerrado no es estable con α, β ±20 % |
@@ -98,7 +99,7 @@ Cada comando solo se acepta en ciertos estados; si no, responde `# 'c' no se ace
 
 ## Protecciones
 
-- BALANCE → LISTO si |θ| > 30° o |x| > `X_SUAVE`. FALLA si se pisa el switch, si encoder x y pasos difieren `X_DESVIO`, o si el homing no encuentra el switch.
+- BALANCE → LISTO si |θ| > 30° o |x| > `X_SUAVE`. Con el rescate (`R1`, de fábrica) BALANCE → SUBIR si V > C_CAP 10 ms o |θ| > 30° (y |x| < `SU_XMAX`): lo deja caer y lo vuelve a atrapar; si se sale o tarda, SUBIR aborta a LISTO como siempre. FALLA si se pisa el switch, si encoder x y pasos difieren `X_DESVIO`, o si el homing no encuentra el switch.
 - Si `control()` no corre en 10 ms, la interrupción de pasos frena sola a `A_MAX` y pasa a FALLA. Watchdog (IWDG) de 250 ms.
 - Con el motor activo, la salida serie nunca bloquea: una línea que no cabe en el búfer se descarta y se cuenta (`i`).
 
@@ -108,7 +109,8 @@ Cada comando solo se acepta en ciertos estados; si no, responde `# 'c' no se ace
 INACTIVO ──e──► LISTO ──|θ|<5° por 3 s──► BALANCE ──D──► BAJAR ──colgando quieto──► LISTO
    ▲  ▲           ▲  │  └──e / L──► SUBIR ──|θ|<20° y V<C_CAP──┘
    │  └──h──HOMING┘  ├──y──► IDENT    ▲
-   │                 └──A──► PRUEBA   └──|θ|>30° o |x|>X_SUAVE: regresa a LISTO
+   │                 └──A──► PRUEBA   ├──|θ|>30° o |x|>X_SUAVE: regresa a LISTO
+   │                                  └──rescate (V>C_CAP 10 ms o |θ|>30°) ──► SUBIR ──atrapa──► BALANCE
    └──d── (cualquiera)     switch, pasos perdidos o control detenido ──► FALLA (motor off)
 ```
 

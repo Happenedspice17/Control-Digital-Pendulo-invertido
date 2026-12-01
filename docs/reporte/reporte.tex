@@ -861,6 +861,8 @@ Las rutinas usan las mismas leyes y protecciones (figura~\ref{fig:silrut}):
 \item \textbf{Golpe programado} (\texttt{g}): un pulso de \SI{8}{m/s^2} durante $|\Delta\omega|/(8\beta)$ da el $\Delta\omega$ pedido; el balance aguanta hasta \SI{3.25}{rad/s} en simulación.
 \end{itemize}
 
+\paragraph{Rescate.} El golpe límite de \SI{3.25}{rad/s} da $V=\mathbf e^\top P\mathbf e\approx 12\,800$--$14\,800$, justo debajo de la guarda de captura $c=15\,000$: la misma frontera sirve en las dos direcciones. Balanceando, si $V>c$ durante \SI{10}{ms} (5 ciclos, para ignorar un pico de ruido) o $|\theta|>30^\circ$, el LQR ya no lo recupera: saturaría la velocidad del motor y llegaría al límite del riel. En vez de perseguirlo, el firmware pasa a SUBIR y lo deja caer. El control de energía lo regresa a $E=0$ con el carro más amarrado al centro ($k_x=40$, $k_v=8$, y solo la energía extra de medio columpio). Lo atrapa arriba del lado por el que llegue, pero solo si $V(x,v,\theta,\omega)<c$, que incluye la posición. Tras atrapar hay \SI{0.3}{s} de gracia para no oscilar entre estados. En la SIL atrapa 39 de 40 golpes de 3.5 a \SI{10}{rad/s} (cinco plantas) en unos \SI{1.2}{s} con $|x|\le\SI{124}{mm}$, y el golpe programado de \SI{4.5}{rad/s} en \SI{0.64}{s}. Si no lo atrapa, SUBIR aborta a LISTO como antes: nunca queda peor que sin rescate. Se enciende y apaga con \texttt{R1}/\texttt{R0}.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{sil_rutinas.png}
@@ -914,7 +916,7 @@ Funcionan en MATLAB (Control System Toolbox) y en GNU Octave con el paquete \tex
 \section{Ley de control del firmware}
 \label{sec:leyc}
 \texttt{firmware/src/ley.c}: la compila el firmware y la usa la simulación \texttt{python/sil.py}.
-\lstinputlisting[language=C,literate={θ}{{$\theta$}}1 {ω}{{$\omega$}}1 {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1 {≈}{{$\approx$}}1 {≤}{{$\le$}}1 {ᵀ}{{$^T$}}1 {²}{{$^2$}}1 {⁴}{{$^4$}}1 {⁵}{{$^5$}}1 {⁶}{{$^6$}}1 {⁷}{{$^7$}}1 {³}{{$^3$}}1 {±}{{$\pm$}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {″}{{''}}1 {′}{{'}}1]{../../firmware/src/ley.c}
+\lstinputlisting[language=C,literate={θ}{{$\theta$}}1 {ω}{{$\omega$}}1 {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1 {≈}{{$\approx$}}1 {≤}{{$\le$}}1 {ᵀ}{{$^T$}}1 {²}{{$^2$}}1 {⁴}{{$^4$}}1 {⁵}{{$^5$}}1 {⁶}{{$^6$}}1 {⁷}{{$^7$}}1 {³}{{$^3$}}1 {±}{{$\pm$}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {¼}{{$^{1/4}$}}1 {½}{{$^{1/2}$}}1 {−}{{-}}1 {·}{{$\cdot$}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {″}{{''}}1 {′}{{'}}1]{../../firmware/src/ley.c}
 
 \section{Salida de los programas}
 {\scriptsize\verbatiminput{salida_matlab.txt}}

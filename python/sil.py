@@ -253,6 +253,38 @@ def swingup(eObj_loops=0.0, vueltas=0, captura="nueva", pl=REAL, th0=np.pi - 0.0
     return dict(ok=False, motivo="tiempo", log=np.array(log))
 
 
+def rescate(w0, pl=REAL, tmax=15, g=0.0):
+    """Estado BALANCE con rescate (main.cpp): golpe w0; si V > C_CAP RESC_N ciclos o |θ| > 30°, pasa a SUBIR con
+    RESC_E0/RESC_KX/RESC_KV y solo atrapa con V(x, v, θ, ω) < C_CAP. Éxito: 4 s balanceando tras la última captura.
+    g: en vez del golpe instantáneo, el golpe programado del firmware (comando g): pulso de GOLPE_A por Δω/(β·GOLPE_A)."""
+    gN = round(abs(g) / (BE * G["GOLPE_A"]) / TS); gA = -np.copysign(G["GOLPE_A"], g)
+    s = Sim(w0=w0, pl=pl); P = fa(G["P_LYAP"]); est = "BAL"; malo = 0; xA = 0.0; tff = 0; xm = 0.0; n = 0; tcap = -9.0
+    for k in range(int(tmax / TS)):
+        t = k * TS; x, th, w, thf = s.medir(); a = 0.0
+        if est == "BAL":
+            r = Ref(); u = (k - tff) * TS / G["FF_T_CAPTURA"]
+            ley.ley_ff(F(u), F(G["FF_T_CAPTURA"]), F(xA), F(-xA), F(AL), F(BE), ctypes.byref(r))
+            e = [float(np.clip(x - r.xr, -G["EX_MAX"], G["EX_MAX"])), s.v - r.vr, thf - r.thr, w - r.wr]
+            if malo >= G["RESC_N"] or abs(thf) > G["ANG_CAIDA"]:
+                if abs(x) >= G["SU_XMAX"]: return dict(ok=False, motivo="riel", n=n, xmax=xm)
+                est = "SUBIR"; n += 1; s.sg = F(1 if w * np.cos(thf) >= 0 else -1)
+            else:
+                malo = malo + 1 if ley.ley_lyap(P, fa(e)) > G["RESC_FV"] * G["C_CAP"] and t - tcap > G["RESC_GRACIA"] and k >= gN else 0
+                a = s.balance(x, thf, w, r, integrar=u >= 1)
+                if k < gN: a = gA
+                if t - max(tcap, 0) > 4: return dict(ok=True, n=n, xmax=xm, tcap=max(tcap, 0))
+        if est == "SUBIR":
+            if abs(thf) < G["SU_ANG"] and ley.ley_lyap(P, fa([x, s.v, thf, w])) < G["C_CAP"] and abs(x) < G["SU_CAP"]:
+                est = "BAL"; tcap = t; xA = x; tff = k; s.iX = F(0); malo = 0
+            else:
+                a = float(np.clip(ley.ley_energia_ctl(thf, w, x, s.v, 0, AL, G["RESC_E0"], G["SU_KE"], G["SU_AMAX"],
+                                                      G["RESC_KX"], G["RESC_KV"], G["SU_WMIN"], ctypes.byref(s.sg)), -G["A_MAX"], G["A_MAX"]))
+        xm = max(xm, abs(s.x))
+        if abs(s.x) > G["SU_XMAX"]: return dict(ok=False, motivo="riel", n=n, xmax=xm)
+        s.aplicar(a)
+    return dict(ok=False, motivo="tiempo", n=n, xmax=xm)
+
+
 def bajar():
     """De arriba a colgando quieto (estado BAJAR): empujoncito, cae, y a = kd·ω·cos θ le quita la energía."""
     s = Sim(th0=0.02)
@@ -357,6 +389,16 @@ def principal(graficar=True):
 
     gol = max(w0 for w0 in np.arange(0.5, 6, 0.25) if prueba_golpe(w0)[1])
     print(f"Golpe más fuerte que aguanta: Δω = {gol:.2f} rad/s")
+    W = [3.5, 4, 5, 6, 8, 10, -4, -7]
+    for nom, pl in [("nominal", REAL), ("fricción ×1.5", {**REAL, "c": REAL["c"] * 1.5}), ("fricción ×0.7", {**REAL, "c": REAL["c"] * 0.7}),
+                    ("α −5 %", {**REAL, "al": REAL["al"] * 0.95}), ("α +5 %", {**REAL, "al": REAL["al"] * 1.05})]:
+        rs = [rescate(w0, pl) for w0 in W]
+        print(f"Rescate {nom:14}: lo vuelve a atrapar en {sum(r['ok'] for r in rs)}/{len(W)} golpes de 3.5 a 10 rad/s "
+              f"(|x| máx {1e3 * max(r['xmax'] for r in rs if r['ok']):.0f} mm); los demás terminan en LISTO como antes")
+        if nom == "nominal": ok &= all(r["ok"] for r in rs)
+    rg = [rescate(0, g=g) for g in (4.5, -4.5)]
+    print(f"Golpe programado g4.5 (el botón «Golpe fuerte»): rescate {'lo atrapa en %.2f s' % rg[0]['tcap'] if rg[0]['ok'] else 'falla'}, |x| máx {1e3 * rg[0]['xmax']:.0f} mm")
+    ok &= all(r["ok"] for r in rg)
 
     c = frontera_captura()
     print(f"Región de captura: en 40 direcciones al azar, todo estado con V ≤ {c:.0f} se recupera; "
