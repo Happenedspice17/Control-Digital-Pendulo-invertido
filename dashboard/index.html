@@ -119,6 +119,10 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
 #bguia{padding:5px 12px;font-size:13px;border-radius:999px;border-color:rgba(167,139,250,.6);color:var(--vio)}
 html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
 #bvis,#bz{padding:5px 10px;font-size:13px;border-radius:999px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.mats>div{background:#11141c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;overflow-x:auto}
+.mats b{font-size:15px}.mats small{display:block;margin-top:6px}
+.mat{display:inline-grid;gap:2px 12px;border-left:2px solid var(--sub);border-right:2px solid var(--sub);border-radius:6px;padding:3px 8px;margin-top:6px;font:13px/1.35 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;text-align:right}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:18px}.eqb{font-size:17px}#cpend{height:190px}}
 </style>
 </head>
@@ -317,6 +321,13 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
       <input id="k2" inputmode="decimal"><input id="k3" inputmode="decimal">
     </div>
     <div class="row"><button onclick="tx('i')">Leer</button><button onclick="enviarK()">Enviar K</button></div>
+  </section>
+
+  <section class="card" id="cMat">
+    <div class="ttl"><i>▦</i>Matrices del control<small id="matEst">modelo de fábrica</small></div>
+    <small>El modelo linealizado arriba (θ ≈ 0) con el estado x = [x, v, θ, ω]: <b>ẋ = A·x + B·a</b>. La placa usa la versión discreta cada 2 ms, <b>x<sub>k+1</sub> = A<sub>d</sub>·x<sub>k</sub> + B<sub>d</sub>·a<sub>k</sub></b>, y la ley <b>a = −K·x</b>. Se recalculan con los α y β que tenga la placa.</small>
+    <div class="mats" id="mats"></div>
+    <div id="polos"></div>
   </section>
 
   <section class="card" id="cRec">
@@ -827,7 +838,8 @@ function identificar(R){
   return{al:p[0],be:p[1],ga:Math.max(p[2],0),c:Math.max(p[3],0),r2:1-se/st,n:F.length};
 }
 // LQR discreto (ZOH a TS), mismo diseño que python/diseno_lqr.py
-function lqr(al,be,ga,Q=CAL.Q,R=CAL.R){
+function lqr(al,be,ga,Q=CAL.Q,R=CAL.R){return lqrM(al,be,ga,Q,R).K}
+function lqrM(al,be,ga,Q=CAL.Q,R=CAL.R){
   const T=CAL.TS,A=[[0,1,0,0],[0,0,0,0],[0,0,0,1],[0,0,al,-ga]],B=[0,1,0,-be];
   const mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0))),mv=(X,y)=>X.map(r=>r.reduce((s,v,k)=>s+v*y[k],0));
   const I=[0,1,2,3].map(i=>[0,1,2,3].map(j=>+(i===j)));let Ad=I.map(r=>[...r]),tm=I.map(r=>[...r]),tb=B.map(x=>x*T),Bd=[...tb];
@@ -840,7 +852,7 @@ function lqr(al,be,ga,Q=CAL.Q,R=CAL.R){
     for(let i=0;i<4;i++)for(let j=0;j<4;j++)d=Math.max(d,Math.abs(Pn[i][j]-P[i][j])/(Math.abs(P[i][j])+1));
     if(Pn.some(r=>r.some(isNaN)))break;P=Pn;if(d<1e-7)break;   // con float la iteración se degrada si se sigue después de converger
   }
-  return K;
+  return{K,P,A,B,Ad,Bd};
 }
 // Un paso de 2 ms de la planta (RK4 en 4 subpasos); u = aceleración real del carro
 function planta(pl,s,u,T){
@@ -947,6 +959,7 @@ const GUIA=[
  {s:1,c:'cFase',t:'Swing-up por energía',h:()=>`<p>La energía E = ½ω² + α(cos θ − 1) vale 0 arriba y −2α colgando. Como dE/dt = −β·a·ω·cos θ, empujar el carro con el signo contrario a ω·cos θ siempre la sube, como en un columpio. Un resorte virtual mantiene el carro al centro.</p>
   <p>A menos de 20°, con V = eᵀPe chico, entra el LQR. La referencia sale de donde está el carro y regresa al centro sin salto. En el plano de fase se ve la espiral.</p>`,
   a:[['▲ Subir',()=>subir()]],ok:()=>est()==='BALANCE'?'¡Balanceando!':est()==='SUBIR'?null:null},
+ {s:1,c:'cMat',t:'Las matrices del control',h:()=>`<p>El modelo linealizado arriba, con el estado x = [x, v, θ, ω], se escribe <b>ẋ = A·x + B·a</b>: A es la física sola (la gravedad α tira de la varilla), B lo que hace acelerar el carro. La placa usa su versión discreta cada 2 ms (A<sub>d</sub>, B<sub>d</sub>).</p><p><b>K</b> es la matriz de control: a = −K·x. Sale del LQR, que usa A, B y los pesos Q, R; de la misma ecuación de Riccati sale <b>P</b>, la que mide qué tan lejos está del equilibrio en el rescate. <b>L</b> es la del observador.</p><p>La tabla de polos lo resume: sin control hay uno positivo (se cae); con K todos quedan dentro del círculo unitario.</p>`,a:[['Leer K y α, β',()=>tx('i')]],ok:null},
  {s:1,c:'cLey',t:'Balance: LQR discreto',h:()=>`<p>Cada 2 ms: a = −(K₁·x + K₂·v + K₃·θ + K₄·ω) + integral de x. K sale de la ecuación de Riccati discreta con Q = diag(2000, 50, 300, 3), R = 1: <b>K = [${curK?curK.map(k=>f1(k)).join(', '):'—'}]</b>.</p>
   <p>Las barras muestran cuánto pide cada término; casi todo lo pone θ y ω: el carro corre para meterse debajo. Dale un empujoncito con el dedo.</p><p>θ rms (5 s): <b>${$('mTh').textContent}</b>, a rms: <b>${$('mA').textContent} m/s²</b>.</p>`,
   a:[],ok:()=>est()==='BALANCE'&&ventana(5).length>400?'Balanceando estable: θ rms '+$('mTh').textContent:null},
@@ -1122,6 +1135,48 @@ function dibCaja(){
 }
 function cajaCSV(){if(!caja.length){log('# caja negra vacía: toca Descargar');return}
   bajar('caja_'+fwTag()+'_'+Date.now()+'.csv','t_s,x_m,v_m_s,theta_rad,omega_rad_s,a_m_s2,x_ref_m,theta_medida_rad,estado\n'+caja.map(r=>[(r[0]*0.002).toFixed(3),r[1]*1e-4,r[2]*1e-4,r[3]*1e-4,r[4]*0.01,r[5]*0.01,r[6]*1e-4,r[7]*1e-4,r[8]].join(',')).join('\n'))}
+
+// ---------- Matrices del control ----------
+const L_OBS=[0.300,27.79,1107.1];
+function nfmt(v){if(Math.abs(v)<5e-13)return'0';const a=Math.abs(v);return a>=1000||a<0.001?v.toExponential(2).replace('e+','e'):(+v.toPrecision(4)).toString()}
+function matHTML(M){const m=M.map(r=>Array.isArray(r)?r:[r]);return'<div class="mat" style="grid-template-columns:repeat('+m[0].length+',auto)">'+m.flat().map(v=>'<span>'+nfmt(v)+'</span>').join('')+'</div>'}
+// raíces del polinomio característico (Faddeev–LeVerrier + Durand–Kerner), en complejos [re, im]
+function eig4(M){
+  const n=4,I=[0,1,2,3].map(i=>[0,1,2,3].map(j=>+(i===j))),mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0)));
+  let Mk=I.map(r=>[...r]),c=[1];
+  for(let k=1;k<=n;k++){const AM=mm(M,Mk),ck=-AM.reduce((s,r,i)=>s+r[i],0)/k;c.push(ck);Mk=AM.map((r,i)=>r.map((x,j)=>x+(i===j?ck:0)))}
+  const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+  const P=z=>c.reduce((s,ck)=>{const t=mul(s,z);return[t[0]+ck,t[1]]},[0,0]);   // Horner
+  const R=Math.max(1,...c.map(Math.abs));let r=[0,1,2,3].map(k=>[R*0.9*Math.cos(0.4+k*1.6),R*0.9*Math.sin(0.4+k*1.6)]);
+  for(let it=0;it<500;it++){let d=0;r=r.map((z,i)=>{let q=[1,0];r.forEach((w,j)=>{if(j!==i)q=mul(q,sub(z,w))});const dz=div(P(z),q);d=Math.max(d,Math.hypot(...dz));return sub(z,dz)});if(d<1e-13)break}
+  return r.map(z=>[Math.abs(z[0])<1e-9?0:z[0],Math.abs(z[1])<1e-7?0:z[1]]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+}
+let matClave='';
+function matPintar(){
+  const m=modelo(),K=m.K.some(k=>k)?m.K:[-43.1707,-22.5745,-62.4139,-6.6339],clave=[m.al,m.be,m.ga,...K].join();
+  if(clave===matClave)return;matClave=clave;
+  const d=lqrM(m.al,m.be,m.ga),T=CAL.TS,{A,Ad,Bd,P}=d,B=d.B.map(x=>[x]);
+  const Acl=Ad.map((r,i)=>r.map((x,j)=>x-Bd[i]*K[j]));
+  const mv=(X,y)=>X.map(r=>r.reduce((s,v,k)=>s+v*y[k],0)),c1=d.B,c2=mv(A,c1),c3=mv(A,c2),c4=mv(A,c3),Cm=[0,1,2,3].map(i=>[c1[i],c2[i],c3[i],c4[i]]);
+  const det=M=>M.length===1?M[0][0]:M[0].reduce((s,v,j)=>s+(j%2?-1:1)*v*det(M.slice(1).map(r=>r.filter((_,k)=>k!==j))),0),dC=det(Cm);
+  $('matEst').textContent='α '+m.al.toFixed(1)+' · β '+m.be.toFixed(2)+' · γ '+m.ga.toFixed(2)+(curP?'':' (de fábrica)');
+  const bl=(n,M,t)=>'<div><b>'+n+'</b><br>'+matHTML(M)+'<small>'+t+'</small></div>';
+  $('mats').innerHTML=bl('A',A,'La física sola: α·θ en la fila de ω es la gravedad que lo tira; −γ la fricción.')
+    +bl('B',B,'Lo que hace acelerar el carro: cambia v y, con −β, endereza la varilla.')
+    +bl('A<sub>d</sub> (2 ms)',Ad,'A discretizada con retenedor de orden cero: e<sup>A·T</sup>.')
+    +bl('B<sub>d</sub> (2 ms)',Bd.map(x=>[x]),'Cuánto cambia el estado en 2 ms por cada m/s² aplicado.')
+    +bl('K'+(curK?' (en la placa)':' (de fábrica)'),[K],'El cerebro: a = −K·x. K₁ x, K₂ v, K₃ θ, K₄ ω.')
+    +bl('P (Riccati)',P,'Mide qué tan lejos está del equilibrio: V = xᵀPx. La usan la captura y el rescate (umbral 15 000).')
+    +bl('L (observador)',L_OBS.map(x=>[x]),'Kalman de [θ, ω, d]: cuánto corrige cada estimado por cada rad de error del encoder.')
+    +bl('Controlabilidad',Cm,'[B AB A²B A³B]; det = '+nfmt(dC)+(Math.abs(dC)>1e-9?': rango 4, se puede llevar a cualquier estado con a.':': ¡no controlable!'));
+  const la=eig4(A),lz=eig4(Acl),cs=z=>{const r=Math.hypot(z[0],z[1]);return[Math.log(r)/T,Math.atan2(z[1],z[0])/T]};
+  const cx=(z,dec=3)=>z[1]?z[0].toFixed(dec)+(z[1]>0?' + ':' − ')+Math.abs(z[1]).toFixed(dec)+'j':z[0].toFixed(dec);
+  const est=lz.every(z=>Math.hypot(z[0],z[1])<1),inest=la.filter(z=>z[0]>1e-6);
+  $('polos').innerHTML='<table class="tabla" style="margin-top:10px"><tr><th>polos con K: z (|z|)</th><th>con K: s = ln z / T</th><th>ω<sub>n</sub>, ζ</th></tr>'
+    +lz.map((z,i)=>{const s_=cs(z),wn=Math.hypot(...s_),ze=-s_[0]/wn;return'<tr><td>'+cx(z,4)+' ('+Math.hypot(z[0],z[1]).toFixed(4)+')</td><td>'+cx(s_,2)+'</td><td>'+wn.toFixed(2)+' rad/s, '+ze.toFixed(2)+'</td></tr>'}).join('')+'</table>'
+    +'<small>Sin control los polos son s = '+la.map(z=>cx(z,2)).join(', ')+' rad/s: el de +'+(inest[0]?inest[0][0].toFixed(2):'?')+' hace que la varilla se aleje del equilibrio, multiplicando su error por e cada '+(inest[0]?(1000/inest[0][0]).toFixed(0):'?')+' ms. Con K todos los polos quedan dentro del círculo unitario (|z| &lt; 1): '+(est?'<b class="ok">estable</b>':'<b class="mal">inestable</b>')+'.</small>';
+}
+setInterval(()=>{try{matPintar()}catch(e){}},1000);
 
 // ---------- Reto de empujones ----------
 const envT=th=>Math.atan2(Math.sin(th),Math.cos(th));

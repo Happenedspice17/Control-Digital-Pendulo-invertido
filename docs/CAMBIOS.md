@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Matrices del control en el dashboard
+
+Tarjeta «Matrices del control»: A, B y su discretización ZOH a 2 ms, la K que tiene la placa, P de Riccati (la de V = xᵀPx del rescate), L del observador y la matriz de controlabilidad con su determinante, recalculadas con los α, β, γ actuales. Polos sin control (±√α, 0, 0) y de lazo cerrado de A_d − B_d·K como z, |z|, s = ln z / T, ω_n y ζ; coinciden con numpy (−18.11, −9.95, −3.79 ± 2.56j con el modelo de fábrica). Paso nuevo en la Presentación (21 pasos).
+
 ## Retardo en vivo
 
 Comando `T<ms>`: en BALANCE la aceleración se aplica N ms tarde (búfer circular de 40 muestras, hasta 78 ms). El observador usa la aceleración realmente aplicada, así que solo el control «llega tarde». SIL: hasta 20 ms θ rms pasa de 0.90° a 1.08°; con 36 ms, 1.48° y a rms 1.62 m/s²; se cae entre 42 y 48 ms, en línea con el margen de retardo calculado (~35 ms más el retardo propio del lazo). Al salir de BALANCE vuelve a 0 ms para que el rescate pueda atraparlo. Tarjeta «Retardo en vivo» y paso nuevo en la Presentación (20 pasos).
