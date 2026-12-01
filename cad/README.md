@@ -41,3 +41,5 @@ PETG, 4 perímetros, 40 % de relleno. La `polea_gt2` con capa de 0.12 mm.
 ```
 openscad -D 'parte="carro"' -o stl/carro.stl pendulo.scad
 ```
+
+O todos los STL y las vistas del manual de ensamble (`docs/img/ensamble/`) de una vez: `./vistas.sh` (las vistas salen de `ensamble.scad`; sin pantalla usa `xvfb-run`).

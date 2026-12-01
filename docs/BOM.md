@@ -13,7 +13,7 @@ Precios aproximados en MXN (solo lo que hay que comprar). Comparativa de alterna
 | 4 | Final de carrera | Microswitch, cableado NC a GND (el 2º es opcional) | 1 | ✅ Disponible (Chiron) | — |
 | 5 | **Encoder incremental** | **E38S6G5-600B-G24N**, 600 PPR, NPN colector abierto, 5–24 V, eje 6 mm. Uno mide θ (carro) y otro x (polea loca) | 2 | 🛒 1 comprado + 1 pedido | $246 c/u |
 | 6 | ESP32 DevKit V1 | WROOM-32, 38 pines | 1 | ✅ Disponible | — |
-| 7 | Convertidor buck *(opcional)* | LM2596, 24 V → 5 V. No hace falta: el ESP32 se alimenta del pin 10 (5 V) de EXP1 | 0 | — | — |
+| 7 | Convertidor buck *(opcional)* | LM2596, 24 V → 5 V. No hace falta: el ESP32 se alimenta con su propio cargador USB (no del pin 10 de EXP1) | 0 | — | — |
 | 8 | Tarjeta microSD | ≤ 32 GB, FAT32 (flashear la Creality) | 1 | 🛒 Si no hay | $100 |
 | 9 | ST-Link V2 *(opcional)* | Programar/depurar por SWD | 1 | 🛒 Opcional | $150 |
 

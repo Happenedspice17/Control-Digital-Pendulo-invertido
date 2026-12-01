@@ -2,7 +2,7 @@
 
 Péndulo invertido sobre carro, versión mínima. Perfil 2020, NEMA 17 (LDO 42STH48) y dos encoders E38S6G5 de 600 PPR. No lleva ejes, rodamientos ni acoples: la varilla va directo al eje del encoder θ, y el encoder x es la polea loca.
 
-En las imágenes, **naranja** es lo que se coloca en ese paso, **beige** son las piezas impresas que ya están puestas, **azul** son los encoders y **gris o negro** es el hardware. Las vistas explotadas separan las piezas para mostrar el orden.
+En las imágenes, **naranja** es lo que se coloca en ese paso, **beige** son las piezas impresas que ya están puestas, **azul** son los encoders y **gris o negro** es el hardware. Las vistas se generan del modelo CAD con `cad/vistas.sh`.
 
 Orientación usada en todo el manual:
 
@@ -30,8 +30,8 @@ Orientación usada en todo el manual:
 | `cubo` | 1 | Une el eje del encoder θ con la varilla |
 | `base_clamp` | 1 | Repisa dentada bajo el carro donde se prensa la correa |
 | `clamp_correa` | 1 | Tapa que prensa la correa |
-| `soporte_motor` | 1 | Extremo izquierdo, detrás del perfil |
-| `soporte_encoder_x` | 1 | Extremo derecho, detrás del perfil; también es el tensor |
+| `soporte_motor_home` | 1 | Extremo del motor, detrás del perfil, con base a la mesa y el respaldo del switch |
+| `soporte_encoder_pata` | 1 | Extremo del encoder x, detrás del perfil, con base a la mesa; también es el tensor |
 | `polea_gt2` | 0–1 | Solo si no usas la polea del Chiron (ver paso 5) |
 
 ### Hardware (todo del Chiron o ya comprado)
@@ -44,15 +44,17 @@ Orientación usada en todo el manual:
 | Motor LDO 42STH48 | 1 | |
 | Polea GT2 20T, barreno 5 mm | 2 | Las de los motores X y Y del Chiron: una va al motor, la otra se agranda a 6 mm para el encoder x |
 | Correa GT2 6 mm cerrada | 1 | Largo: ver paso 7 |
-| Varilla Ø8 × 400 mm | 1 | Aluminio o el husillo del eje Z |
+| Varilla Ø8 × 150 mm | 1 | Plumón (8 g) |
 
 ### Tornillería
 
 | Tornillo | Cant. | Uso |
 |---|---|---|
-| M5 × 30 cabeza botón | 4 | Ejes de las ruedas |
+| M5 × 40 cabeza botón | 4 | Ejes de las ruedas |
 | Separador 6 mm + arandela M5 + tuerca M5 | 4 c/u | Ruedas |
-| M5 × 10 + tuerca T para 2020 | 4 | Soportes de los extremos al perfil |
+| M5 × 10 + tuerca T para 2020 | 8 | Extremos al perfil (4 cada uno) |
+| M2 × 12 + tuerca | 2 | Final de carrera |
+| Tornillo para madera Ø4 o prensa | 6 | Bases de los extremos a la mesa |
 | M3 × 10 | 6 | Encoders (3 + 3) |
 | M3 × 8 | 4 | Motor |
 | M3 × 12 | 4 | Clamp de correa |
@@ -85,7 +87,7 @@ Orientación usada en todo el manual:
 
 Las ruedas van por la cara lisa (atrás). Los tornillos entran **desde atrás de la rueda** y la tuerca queda al frente.
 
-1. Para cada una de las 4 ruedas, arma la pila en este orden: tornillo M5 × 30 de cabeza botón → rueda → separador de 6 mm → arandela M5 → carro → tuerca M5 al frente.
+1. Para cada una de las 4 ruedas, arma la pila en este orden: tornillo M5 × 40 de cabeza botón, pegado a la rueda por atrás → rueda → separador de 6 mm → arandela M5 → carro → tuerca M5 al frente.
 2. **Ruedas de arriba** (agujeros redondos): aprieta firme.
 3. **Ruedas de abajo** (ranuras): deja la tuerca floja. Se ajustan en el paso 8.
 4. Revisa que cada rueda gire libre y sin cabeceo.
@@ -104,6 +106,8 @@ Las ruedas van por la cara lisa (atrás). Los tornillos entran **desde atrás de
 ## 4. Soporte del motor
 
 ![Motor en su soporte](img/ensamble/paso04.png)
+
+El `soporte_motor_home` es una sola pieza: placa del motor, base a la mesa y respaldo del final de carrera.
 
 1. El motor va por atrás del soporte, entre las costillas, con el conector hacia abajo o hacia afuera del riel. El cubo de centrado del motor entra en el agujero grande.
 2. Atornilla con 4 × M3 × 8 desde el frente. Las cabezas quedan hundidas en los avellanados: si sobresalen, pegan con el clamp del carro al final del recorrido.
@@ -129,7 +133,7 @@ Si no tienes taladro o la polea no es de 20 dientes, imprime `polea_gt2` (capa d
 
 ### Montaje
 
-1. Coloca el encoder x por **atrás** del `soporte_encoder_x`, entre las costillas. El escalón entra en el agujero grande y el eje sale al frente. Cable hacia abajo.
+1. Coloca el encoder x por **atrás** del `soporte_encoder_pata`, entre los nervios. El escalón entra en el agujero grande y el eje sale al frente. Cable hacia abajo.
 2. Atornilla 3 × M3 × 10 desde el frente.
 3. Mete la polea en el eje con el cubo hacia el soporte, dejando 0.5 mm de holgura. Sus dientes deben quedar **a 12 mm del frente del soporte**, igual que los del motor. Aprieta el prisionero sobre la parte plana del eje, con Loctite.
 4. La polea debe girar libre junto con el eje del encoder.
@@ -175,10 +179,10 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 3. **Ajuste de ruedas:** con las tuercas de abajo flojas, empuja cada rueda de abajo hacia arriba contra el perfil hasta que el carro no tenga juego. Aprieta.
    - Prueba: el carro corre todo el perfil sin trabarse ni cabecear.
    - Cada rueda debe poder girarse con el dedo, con un poco de resistencia.
-4. **Soporte del motor:** extremo izquierdo, por atrás, con 2 × M5 × 10. Escuádralo con el perfil antes de apretar.
-5. **Soporte del encoder x:** extremo derecho, con 2 × M5 × 10 en las ranuras, flojo y lo más hacia adentro posible.
+4. **Soporte del motor:** extremo izquierdo, por atrás, con 4 × M5 × 10. Escuádralo con el perfil antes de apretar.
+5. **Soporte del encoder x:** extremo derecho, con 4 × M5 × 10, flojo y lo más hacia adentro posible.
 6. **Correa:** pásala por las dos poleas, con los dientes hacia adentro, y préndela en el carro como en el paso 6.
-7. **Tensado:** jala el soporte del encoder x hacia afuera y aprieta los M5.
+7. **Tensado:** corre el soporte del encoder x entero hacia afuera por el perfil y aprieta los M5.
    - Presionando con un dedo a la mitad del tramo, la correa debe bajar **4–5 mm**: firme, pero sin sonar como cuerda de guitarra.
    - Esa tensión la carga el rodamiento del encoder x, así que no te pases.
 8. **Alineación:** la correa debe correr centrada en las dos poleas y paralela al perfil. Si se carga hacia un lado, mueve la polea de ese lado en su eje.
@@ -189,14 +193,14 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 
 ![Cubo en el eje del encoder y varilla](img/ensamble/paso08.png)
 
-1. Corta la varilla a 400 mm y quita la rebaba.
+1. La varilla es un plumón de 150 mm y 8 g.
 2. Mete las 3 tuercas M3 en los alojamientos laterales del `cubo` y pasa los 3 × M3 × 16 desde el otro lado, sin apretar.
 3. **Eje:** mete el cubo en el eje del encoder θ, hasta que el eje toque el fondo del agujero. Entre el cubo y las cabezas de los tornillos del encoder queda ~0.5 mm. Aprieta el tornillo de **abajo y atrás**: es el que cierra la ranura del eje.
 4. **Varilla:** pásala por el agujero de adelante, de arriba hacia abajo, hasta que su punta quede al ras con la base del cubo. Aprieta los 2 tornillos de adelante. El cubo es bajo a propósito (31 mm sobre el eje): así libra las tuercas de las ruedas al girar.
 5. La varilla debe quedar perpendicular al eje: revísala con una escuadra.
 6. **Revisión de giro:** dale una vuelta completa al péndulo. Debe pasar los 360° sin tocar el carro, las tuercas de las ruedas ni el perfil.
 
-> El rodamiento del encoder carga el péndulo. Con la varilla de aluminio (54 g) o el husillo (≈ 130 g) está bien; no le cuelgues masas grandes en la punta.
+> El rodamiento del encoder carga el péndulo: no le cuelgues masas grandes en la punta.
 
 ---
 
@@ -204,12 +208,12 @@ La correa cerrada fija la distancia entre poleas, y el tensor solo da ±5 mm. Cu
 
 ![Ensamble completo](img/ensamble/paso09.png)
 
-1. La punta del péndulo cuelga ~350 mm debajo del centro del perfil. Usa las patas impresas `pata` (lado encoder x) y `pata_home` (lado motor): cada una va a la ranura trasera del perfil con 2× M5×10 + tuerca T, pegada por dentro a su soporte (deja 10 mm del lado del encoder x para que el tensor pueda correrse). El perfil queda a 80 mm de la mesa. Pon la cara frontal del perfil **5–10 mm fuera del borde de la mesa** para que el péndulo cuelgue por fuera, y fija las bases con prensas o tornillos para madera (Ø4.5).
+1. Los dos extremos ya traen su base: el perfil queda a 80 mm de la mesa. (Las piezas sueltas `soporte_motor`, `soporte_encoder_x`, `pata` y `pata_home` siguen en `cad/stl/` para quien ya las imprimió.) Pon la cara frontal del perfil **5–10 mm fuera del borde de la mesa** para que el péndulo cuelgue por fuera, y fija las bases con prensas o tornillos para madera (Ø4.5).
 2. Deja libre el frente en todo el recorrido.
 3. **Final de carrera** (uno basta):
-   - **Izquierdo** (lado motor, `X-`, PA5): va en el respaldo de la `pata_home` con 2× M2×12 + tuerca, el botón hacia el centro. Lo pisa el borde de la placa del carro con el **centro del carro a ~250 mm** del centro. Mide la distancia real y ponla en `X_SWITCH_IZQ` (negativa, en metros). Para ajustarla, desliza la pata por la ranura. Con él se hace el homing.
+   - **Izquierdo** (lado motor, `X-`, PA5): va en el respaldo del `soporte_motor_home` con 2× M2×12 + tuerca, el botón hacia el centro. Mide el recorrido con el encoder x y pon la mitad en `X_SWITCH_IZQ` (negativa, en metros; con el prototipo final, 388.1 mm → −0.1941). Con él se hace el homing.
    - Cablea **C y NC**, no NO: el firmware espera el switch normalmente cerrado (cable roto = paro).
-   - **Derecho** (opcional, `BL_T` IN, PB1): si lo pones, simétrico al izquierdo y `USAR_LIM_DER 1` en `firmware/include/config.h`. Sin él, ese lado lo cuidan el límite por software (±200 mm), el encoder x y el tope de hule.
+   - **Derecho** (opcional, `BL_T` IN, PB1): si lo pones, simétrico al izquierdo y `USAR_LIM_DER 1` en `firmware/include/config.h`. Sin él, ese lado lo cuidan el límite por software (`X_SUAVE`, ±150 mm), el encoder x y el tope de hule.
    - Los dos deben activarse antes de que la base del clamp toque una polea.
 4. Topes de hule en los dos extremos: justo después del switch izquierdo y a ~255 mm del centro en el derecho.
 
@@ -229,7 +233,7 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 | Encoder θ: A / B / malla | `BL_T` OUT / `EXP1` pin 5 / `EXP1` pin 9. Con `TH_EXTI 0` (C12 y C13 quitados): `Y-` S / `Z-` S / `Z-` G |
 | Encoder x: A / B / malla | `J1` S / `BL_T` IN / `BL_T` G |
 | Switch izquierdo | `X-` |
-| ESP32: VIN / GND / RX2 / TX2 | `EXP1` pin 10 / 9 / 3 / 4 |
+| ESP32: GND / RX2 / TX2 | `EXP1` pin 9 / 3 / 4. **Alimentarlo con su propio cargador USB**, no del pin 10 |
 | 24 V | Borne de entrada, con el paro en serie en el + |
 
 1. **Antes de conectar:** identifica S y G de cada conector con el multímetro. Con la placa encendida, S da ≈ 3.3 V, G da 0 V y V da ≈ 5 V. El pin 1 de `EXP1` está marcado con ▲.
@@ -238,7 +242,7 @@ Hay un diagrama con todos los conectores de la placa (Creality V4.2.2 con **STM3
 4. **Encoder x** y **motor**: amárralos al perfil.
 5. **Malla** de los encoders a GND solo del lado de la placa.
 6. **Ningún pin de señal tolera 5 V** (PB0 menos que ninguno): antes de conectar los encoders, aliméntalos con A y B sueltos y comprueba que no haya 5 V fijos en A ni en B (salida de colector abierto).
-7. El **ESP32** se alimenta del pin 10 de `EXP1`, así que también se apaga al presionar el paro.
+7. El **ESP32** se alimenta con su propio cargador USB: del pin 10 de `EXP1` hacía que el encoder θ perdiera cuentas (ver `docs/CONEXIONES.md`).
 
 ---
 
@@ -259,7 +263,7 @@ Después sigue la **Puesta en marcha** de `firmware/README.md`: signo del encode
 Mide y actualiza `python/parametros.py`:
 
 - `m_var`: masa de la varilla en báscula.
-- `L_var`: largo total de la varilla (0.40 m). `a_var`: lo que queda debajo del eje (0.012 m con este cubo).
-- `m_tip`, `L_tip`: el cubo (~10 g) queda prácticamente en el eje y casi no influye.
+- `L_var`: largo total de la varilla (0.15 m). `a_var`: hueco entre el eje y el extremo inferior (−0.0265 m con este cubo).
+- `m_tip`, `L_tip`: el cubo con sus tornillos (17 g, centro de masa a 9.5 mm del eje).
 
-Luego corre `python python/diseno_lqr.py` para regenerar `firmware/include/gains.h`.
+Luego corre `python python/diseno_lqr.py` para regenerar `firmware/include/gains.h`. Más fácil: el botón **Calibrar** del dashboard (comando `y`) identifica la varilla y calcula las ganancias sin recompilar.

@@ -112,7 +112,7 @@ Si arranca hacia la derecha: apaga y pon `MOTOR_SIGNO -1`. Si el motor zumba sin
 ### 8.5 Recorrido
 Mídelo con el encoder x, con el motor apagado (`d`):
 1. Empuja el carro hacia el motor hasta que el switch haga clic (`i` → `limI=1`) y manda `z`.
-2. Empújalo hasta el otro tope, sin forzar, y manda `i`. `x_enc` es el recorrido útil **L** (aquí: 259.4 mm).
+2. Empújalo hasta el otro tope, sin forzar, y manda `i`. `x_enc` es el recorrido útil **L** (prototipo final: 388.1 mm; primer carro: 259.4 mm).
 3. En `config.h`: `X_SWITCH_IZQ = -L/2`, `X_SUAVE` ≈ L/2 − 40 mm (el carro frena en ~34 mm), `HOMING_MAX` un poco más que L.
 
 - [ ] Después de `h`, el carro queda a la mitad (±2 mm).

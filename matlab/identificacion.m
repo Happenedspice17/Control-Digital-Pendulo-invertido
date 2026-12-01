@@ -12,11 +12,10 @@ figdir = fullfile(aqui, '..', 'docs', 'reporte', 'fig');
 t975 = @(df) sqrt(df*(1/betaincinv(0.05, df/2, 0.5) - 1));    % cuantil t de Student 97.5 %
 
 %% Método 1: masas y geometría
-% Incertidumbres (1 sigma): báscula 0.5 g, flexómetro/calibrador 1 mm,
-% masa del cubo estimada (no pesada por separado) +-30 %
+% Incertidumbres (1 sigma): báscula 0.5 g (varilla y cubo pesados), flexómetro/calibrador 1 mm
 rng(1);  M = 1e5;
 mv = m_var + 0.0005*randn(M,1);   Lv = L_var + 0.001*randn(M,1);
-av = a_var + 0.001*randn(M,1);    mt = m_tip*(1 + 0.3*randn(M,1));
+av = a_var + 0.001*randn(M,1);    mt = m_tip + 0.0005*randn(M,1);
 lt = L_tip + 0.001*randn(M,1);
 mlM = mv.*(Lv/2 - av) + mt.*lt;
 JM  = mv.*(Lv.^2/3 - Lv.*av + av.^2) + mt.*lt.^2;
