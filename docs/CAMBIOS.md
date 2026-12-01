@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Encoders por encima del timer de pasos
+
+Prueba del motor en la placa (fw ea50693): 6 m/s² no pierde a 0.2 y 0.4 m/s; 7 m/s² salta exactamente 0.8 mm (un ciclo eléctrico, 4 pasos completos de 0.2 mm) solo al arrancar el primer tramo, y luego sigue igual. A 0.6 m/s con 5 m/s² la «pérdida» viene con +15 cuentas ilegales del encoder x: no es el motor, son flancos del encoder leídos tarde (a 0.6 m/s hay uno cada ~28 µs y la interrupción del encoder, con prioridad 6, quedaba debajo del timer de pasos de 100 kHz). Ahora los EXTI de los dos encoders tienen prioridad 0 y el timer de pasos 1. La envolvente que propone la prueba sigue siendo M4.8,4 (80 % de 6 m/s²).
+
 ## Prueba del motor: se traba a 8 m/s² desde parado
 
 Caja negra de la placa (fw bb2f01a): a 8 m/s² y 0.2 m/s el encoder sigue a los pasos 1.5 mm y se queda ahí mientras los pasos llegan a 6.9 mm, con 0 cuentas ilegales: el motor pierde sincronía arrancando (el retraso crece de 0.5 a 1.8 mm en 20 ms, más de dos pasos completos de 0.2 mm). A 6 m/s² no pierde nada. La envolvente M4.8,4 era correcta, no un error de la prueba. Ahora, en PRUEBA, más de 2 mm de diferencia se reporta como «PIERDE se trabo», se resincronizan los pasos con el encoder y la prueba sigue con la siguiente velocidad en vez de entrar en FALLA; rejilla de 5, 6, 7, 8, 10 y 12 m/s². También se corrigió que la caja negra no guardaba θ medido ni el estado (un comentario se comía la línea) y se acortó el mensaje de FALLA por desvío, que no cabía en el búfer de 128 bytes.

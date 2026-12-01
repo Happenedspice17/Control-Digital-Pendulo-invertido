@@ -867,7 +867,14 @@ void setup() {
   tStep = new HardwareTimer(TIM2);
   tStep->setOverflow(STEP_TICK_HZ, HERTZ_FORMAT);
   tStep->attachInterrupt(isrPaso);
-  tStep->setInterruptPriority(0, 0);
+  // Los encoders van por encima de los pasos: a 0.6 m/s el encoder x da un flanco cada ~28 µs y, con la prioridad
+  // de fábrica (6, debajo del timer de pasos), algunos se leían tarde y contaban como transición ilegal. Retrasar un
+  // paso 2–3 µs no le hace nada al motor; perder una cuenta sí mueve x.
+  tStep->setInterruptPriority(1, 0);
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);       // PB0  encoder x B
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);       // PA4  encoder x A
+  HAL_NVIC_SetPriority(EXTI1_IRQn, 0, 0);       // PB1  encoder θ A
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);   // PB14 encoder θ B
   tStep->resume();
 
   tCtl = new HardwareTimer(TIM4);
