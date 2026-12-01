@@ -8,10 +8,16 @@ s     = alto / 129.99;
 // Hueso atravesado en el hocico; rellena el corte cilíndrico original (eje Y)
 boca_c = [165.8, 69.3];
 boca_r = 7.2;
-module hueso(largo=46, r_bola=6) {
-    translate([boca_c[0], eje[1], boca_c[1]]) {
-        rotate([90, 0, 0]) cylinder(r=boca_r+0.3, h=largo, center=true, $fn=48);
-        for (y=[-1, 1], x=[-1, 1]) translate([x*5, y*largo/2, 0]) sphere(r=r_bola, $fn=32);
+module hueso(largo=60, r_bola=8, sep=6.5, ang=15) {
+    r = boca_r + 0.3;
+    module punta()
+        for (z=[-1, 1]) hull() {
+            translate([0, -10, 0]) rotate([90, 0, 0]) cylinder(r=r, h=0.1, $fn=48);
+            translate([0, 0, z*sep]) sphere(r=r_bola, $fn=40);
+        }
+    translate([boca_c[0], eje[1], boca_c[1]]) rotate([0, ang, 0]) {
+        rotate([90, 0, 0]) cylinder(r=r, h=largo-20, center=true, $fn=48);
+        for (m=[0, 1]) mirror([0, m, 0]) translate([0, largo/2 - r_bola, 0]) punta();
     }
 }
 
