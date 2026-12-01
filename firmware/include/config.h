@@ -121,7 +121,8 @@
 // ---- Diagnóstico ----
 #define BODE_AMP      1.0f       // m/s², seno inyectado para medir el lazo (comando n)
 #define PR_X          0.06f      // m, la prueba del motor (comando A) va y viene entre ±PR_X, dos veces
-#define PR_DESVIO_OK  0.5f       // mm, desvío encoder vs pasos que aún cuenta como «no pierde»
+#define PR_DERIVA_OK  0.3f       // mm: diferencia encoder − pasos que queda YA PARADO (en movimiento el carro va ~3 ms
+                                 // detrás de los pasos: ~3.2 mm por m/s medido, sin perder pasos)
 #define N_CAJA        1750       // muestras de la caja negra a 500 Hz (3.5 s, 28 KB de RAM)
 #define CAJA_POST     250        // muestras que sigue grabando después de la caída (0.5 s)
 #define WDT_MS        250        // watchdog independiente (IWDG)

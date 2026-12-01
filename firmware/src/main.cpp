@@ -79,7 +79,9 @@ static int8_t bodeI = -1;
 static uint32_t bodeT0 = 0, bodeN1 = 0;
 static Bode bd;
 // Prueba del motor (comando A)
-static float prA = 0, prV = 0, prObj = 0, prDev = 0;
+static float prA = 0, prV = 0, prObj = 0, prDev = 0, prD0 = 0, prX0 = 0;
+static uint16_t prQuieto = 0;
+static uint32_t prIleg0 = 0;
 static uint8_t prTramo = 0;
 // Caja negra: 500 Hz, se congela CAJA_POST muestras después de una caída o falla
 static int16_t caja[N_CAJA][8];
@@ -464,16 +466,23 @@ void control() {
       break;
     }
 
-    case PRUEBA: {   // va y viene entre ±PR_X con aceleración prA y velocidad prV; mide el desvío encoder contra pasos
-      float e = prObj - x;
-      float vObj = copysignf(fminf(prV, sqrtf(2 * prA * fabsf(e))), e);
-      v = constrain(vObj, v - prA * TS, v + prA * TS);
-      prDev = fmaxf(prDev, fabsf(xp - x) * 1000);
-      if (fabsf(e) < 0.002f) {
-        if (++prTramo < 4) prObj = -prObj;
-        else {
+    case PRUEBA: {   // va y viene ±PR_X con aceleración prA y velocidad prV, regresa, se detiene y mide si quedó corrido
+      float d = (xp - x) * 1000;
+      prDev = fmaxf(prDev, fabsf(d - prD0));   // pico en movimiento: incluye el retraso del carro (~3.2 mm por m/s)
+      if (prTramo < 4) {
+        float e = prObj - x;
+        v = constrain(copysignf(fminf(prV, sqrtf(2 * prA * fabsf(e))), e), v - prA * TS, v + prA * TS);
+        if (fabsf(e) < 0.002f && ++prTramo < 4) prObj = -prObj;
+      } else {   // regreso suave al punto de partida y 0.3 s quieto
+        float e = prX0 - x;
+        v = constrain(constrain(4 * e, -0.05f, 0.05f), v - prA * TS, v + prA * TS);
+        prQuieto = (fabsf(e) < 0.0005f && fabsf(v) < 0.005f) ? prQuieto + 1 : 0;
+        if (prQuieto > CTL_HZ * 3 / 10) {
+          float der = fabsf(d - prD0);
           ser.print("# motor a="); ser.print(prA, 1); ser.print(" v="); ser.print(prV, 2);
-          ser.print(" desvio="); ser.print(prDev, 2); ser.println(prDev < PR_DESVIO_OK ? " mm OK" : " mm PIERDE");
+          ser.print(" pico="); ser.print(prDev, 2); ser.print(" deriva="); ser.print(der, 2);
+          ser.print(" mm ileg_x=+"); ser.print(nIlegX - prIleg0); ser.println(der < PR_DERIVA_OK ? " OK" : " PIERDE");
+          v = 0;
           cambiar(LISTO);
         }
       }
@@ -721,7 +730,8 @@ void comando(char *l) {
       float pa[2];
       if (!leerN(l + 1, pa, 2) || pa[0] < 1 || pa[0] > 20 || pa[1] < 0.05f || pa[1] > V_MAX) { ser.println("# formato: A<a>,<v> (a 1–20 m/s², v 0.05–0.6 m/s)"); break; }
       if (fabsf(x) > 0.01f) { ser.println("# A: el carro debe estar al centro"); break; }
-      prA = pa[0]; prV = pa[1]; prObj = PR_X; prTramo = 0; prDev = 0; cambiar(PRUEBA);
+      prA = pa[0]; prV = pa[1]; prObj = x + PR_X; prTramo = 0; prDev = 0; prQuieto = 0;
+      prX0 = x; prD0 = (posPasos / PASOS_M - x) * 1000; prIleg0 = nIlegX; cambiar(PRUEBA);
       break;
     }
     case 'y':

@@ -475,7 +475,10 @@ function tx(c){
 // Abrir este archivo en Chrome/Edge en la PC y leer la Creality por el cable USB (Web Serial)
 let wr=null,tDato=0;
 function guarda(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}if(g)tx(g)}}   // P antes que k: la placa valida K con los α, β nuevos
+function mValida(g){const m=g.slice(1).split(',').map(Number);return m.length===2&&m[0]>=4&&m[0]<=20&&m[1]>=1&&m[1]<=m[0]}
+function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}
+  if(g&&k==='M'&&!mValida(g)){guarda('M',null);log('# se borró una envolvente guardada inválida ('+g+')');continue}
+  if(g)tx(g)}}   // P antes que k: la placa valida K con los α, β nuevos
 let lector=null,tuberia=null;
 async function desconectar(){   // suelta el puerto: así se puede cargar firmware sin cerrar la página
   try{lector&&await lector.cancel()}catch(e){}
@@ -1092,9 +1095,11 @@ function dibBode(){
 // ---------- Prueba del motor ----------
 let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6];
 function motTabla(){
-  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'">'+(r===undefined?'·':r.ok?'✓ '+r.dev.toFixed(2):'✗')+'</td>'}).join('')+'</tr>').join('')+'</table><small>✓ desvío máximo en mm (OK si &lt; 0.5 mm)</small>';
+  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'" title="'+(r&&r.pico!==undefined?'pico en movimiento '+r.pico.toFixed(2)+' mm, cuentas ilegales del encoder x +'+r.ileg:'')+'">'+(r===undefined?'·':(r.ok?'✓ ':'✗ ')+(r.dev!==undefined?r.dev.toFixed(2):''))+'</td>'}).join('')+'</tr>').join('')+'</table><small>Número: lo que quedó corrido ya parado, en mm (OK si &lt; 0.3). En movimiento el carro va ~3 ms detrás de los pasos (~3 mm por m/s) sin perder pasos: eso no cuenta. Pasa el mouse para ver el pico.</small>';
 }
-function envolvente(){const mx=v=>Math.max(1,...motA.filter(a=>motRes[a+','+v]&&motRes[a+','+v].ok));return[+(0.8*mx(motV[0])).toFixed(1),+(Math.max(1,0.8*mx(motV[motV.length-1]))).toFixed(1)]}
+function envolvente(){   // 80 % de lo que aguantó a la v más baja y a la más alta; null si no hay datos suficientes
+  const mx=v=>Math.max(0,...motA.filter(a=>motRes[a+','+v]&&motRes[a+','+v].ok)),a0=Math.min(12,0.8*mx(motV[0]));
+  if(a0<4)return null;const a1=Math.min(a0,Math.max(4,0.8*mx(motV[motV.length-1])));return[+a0.toFixed(1),+a1.toFixed(1)]}
 async function probarMotor(){
   if(!ult||EST[ult.st]!=='LISTO'){$('motEst').textContent='primero Homing (estado LISTO)';return}
   motRes={};motTabla();$('bmot').disabled=true;
@@ -1105,15 +1110,16 @@ async function probarMotor(){
       tx('A'+a+','+v);
       const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes('no se acepta'),20000);
       if(r.includes('FALLA')){motRes[a+','+v]={ok:false};motTabla();throw new Error('perdió más de 5 mm: FALLA. Haz Homing; la envolvente usa lo medido hasta aquí')}
-      const m=r.match(/desvio=([\d.]+)/);if(!m)throw new Error(r.replace('# ',''));
-      motRes[a+','+v]={ok:r.includes('OK'),dev:+m[1]};motTabla();
+      const m=r.match(/pico=([\d.]+) deriva=([\d.]+) mm ileg_x=\+(\d+)/);if(!m)throw new Error(r.replace('# ',''));
+      motRes[a+','+v]={ok:r.includes('OK'),pico:+m[1],dev:+m[2],ileg:+m[3]};motTabla();
       if(!motRes[a+','+v].ok)break;   // a esta v ya no aguanta más aceleración
     }
     $('motEst').textContent='listo';
   }catch(e){$('motEst').textContent=e.message}
-  const E=envolvente();$('bmot').disabled=false;$('bmot').textContent='Aplicar y guardar M'+E.join(',');
+  const E=envolvente();$('bmot').disabled=!E;
+  $('bmot').textContent=E?'Aplicar y guardar M'+E.join(','):'Sin datos para una envolvente (se queda la actual)';
 }
-function aplicarMotor(){const E=envolvente();tx('*M'+E.join(','))}
+function aplicarMotor(){const E=envolvente();if(E)tx('*M'+E.join(','))}
 
 // ---------- Autoajuste ----------
 let autoMejor=null;
