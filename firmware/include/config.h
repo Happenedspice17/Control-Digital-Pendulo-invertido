@@ -114,6 +114,7 @@
 #define BAILE_RAMPA   2.5f       // s para entrar y salir suave
 #define GOLPE_A       8.0f       // m/s², pulso del golpe programado (comando g)
 #define GOLPE_MAX     5.0f       // rad/s, golpe más fuerte permitido (sil.py: aguanta ~3.25; más fuerte lo atrapa el rescate)
+#define RET_MAX       40         // muestras: retardo artificial máximo de la salida (80 ms, comando T)
 #define RESCATE       1          // 1: si un golpe lo saca de la región de captura, lo deja caer y lo vuelve a subir (comando R)
 #define RESC_FV       1.0f       // rescate si V = eᵀPe > RESC_FV·C_CAP (sil.py: el golpe límite ~3.3 rad/s da V ≈ C_CAP)
 #define RESC_N        5          // ciclos seguidos con V > C_CAP para declararlo perdido (10 ms: ignora un pico de ruido)

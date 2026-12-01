@@ -81,6 +81,7 @@ Cada comando solo se acepta en ciertos estados; si no, responde `# 'c' no se ace
 | `r0.05` / `f0.08` | BALANCE | Referencia en m (máx. ±0.10) / la misma, lo más rápido que permita el gobernador |
 | `b` / `b8,1.2` / `b0` | BALANCE | Baile: θ ±8° a 1.2 Hz / grados y Hz / terminar suave |
 | `g1` | BALANCE | Golpe programado de Δω = 1 rad/s (máx. ±5; más de ~3.3 ya no lo recupera el balance) |
+| `T<ms>` | todos | Retardo artificial de la salida (0–78 ms) para demostrar el margen de retardo; vuelve a 0 si se cae |
 | `R1` / `R0` | todos | Rescate on/off (de fábrica on): si V = eᵀPe > C_CAP 10 ms o |θ| > 30°, en vez de salir a LISTO pasa a SUBIR, lo deja caer y lo vuelve a atrapar del lado que llegue |
 | `D` | BALANCE | Bajarlo: cae y lo frena hasta colgar quieto (estado BAJAR) |
 | `n` | BALANCE | Mide el lazo L(jω) de 1 a 14 Hz (`# bode f=… mag=… fase=…`) |

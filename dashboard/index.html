@@ -271,6 +271,14 @@ html.claro{filter:invert(.95) hue-rotate(180deg)}body{zoom:var(--z,1)}
     <div class="met"><div><span>cruce medido</span><b id="bC">—</b></div><div><span>margen de fase</span><b id="bPM">—</b></div><div><span>margen de retardo</span><b id="bDM">—</b></div><div><span>modelo (teórico)</span><b id="bT">—</b></div></div>
   </section>
 
+  <section class="card" id="cRet">
+    <div class="ttl"><i>⧗</i>Retardo en vivo<small id="retEst">0 ms</small></div>
+    <small>La placa aplica la aceleración que el control pidió hace N ms, como si el sensor o el motor llegaran tarde. El margen de retardo calculado es ~35 ms: hasta ~20 ms casi no se nota, de 25 a 40 ms tiembla cada vez más y alrededor de 40–45 ms se cae (simulación). Al caerse vuelve solo a 0 ms y el rescate lo levanta.</small>
+    <div class="lbl" style="margin-top:10px"><span>Retardo extra</span><b id="vRet">0 ms</b></div>
+    <input id="ret" type="range" min="0" max="60" step="2" value="0" oninput="$('vRet').textContent=this.value+' ms'" onchange="tx('T'+this.value)">
+    <div class="row"><button onclick="retPon(0)">0 ms</button><button onclick="retPon(20)">20 ms</button><button onclick="retPon(30)">30 ms</button><button onclick="retPon(40)">40 ms</button></div>
+  </section>
+
   <section class="card" id="cMot">
     <div class="ttl"><i>⚡</i>Probar el motor<small id="motEst"></small></div>
     <small>En LISTO, con el carro al centro y el péndulo colgando. Va y viene ±6 cm con distintas aceleraciones y velocidades y mide si el encoder x y los pasos se separan. Con eso se ajusta la aceleración máxima según la velocidad (el par del motor a pasos baja con la velocidad). ~1 min.</small>
@@ -948,6 +956,8 @@ const GUIA=[
  {s:1,c:'cSen',t:'Seguimiento con feedforward',h:()=>`<p>Por la fase no mínima, para ir a la derecha el carro primero va a la izquierda. Con la salida plana y = x + θ/β, una curva suave de y da la x, la θ y la aceleración exactas que el modelo puede seguir: x = y − ÿ/α, θ = (β/α)ÿ. La realimentación solo corrige lo que el modelo no predice.</p>
   <p>El gobernador alarga cada cambio lo necesario para no pedir más de 6 m/s² ni acercarse a ±15 cm.</p>`,
   a:[['Onda □ ±4 cm',()=>modo('w')],['Rampa ±8 cm',()=>modo('v')],['Centro',()=>{modo('');tx('r0')}]],ok:()=>est()==='BALANCE'&&ult&&Math.abs(ult.xr)>0.01?'Siguiendo x ref = '+f1(ult.xr*1000,0)+' mm':null},
+ {s:1,c:'cRet',t:'Retardo: el margen en vivo',h:()=>`<p>Todo lazo digital tiene un poco de retraso: medir, calcular y que el motor responda. El <b>margen de retardo</b> dice cuánto retraso extra aguanta el control antes de volverse inestable; el calculado es ~35 ms.</p><p>Aquí se demuestra: la placa aplica lo que el control pidió hace N ms. Con 20 ms casi no se nota, con 30 ms tiembla, cerca de 40–45 ms se cae y el rescate lo vuelve a subir.</p><p>Ahora: <b>${$('retEst').textContent}</b>.</p>`,
+  a:[['0 ms',()=>retPon(0)],['20 ms',()=>retPon(20)],['30 ms',()=>retPon(30)],['40 ms',()=>retPon(40)]],ok:()=>$('retEst').textContent.includes('se cayó')?'Se cayó con el retardo: ese es el margen':null},
  {s:1,c:'cBode',t:'Medir el lazo real',h:()=>`<p>La placa suma un seno de 1 m/s² a la aceleración de 1 a 14 Hz y compara lo que pide el control contra lo que se aplica: L(jω) = −U<sub>c</sub>/U. Así se mide el margen de fase de verdad, con todo lo que el modelo no tiene. Los puntos son la medición; la línea, el modelo.</p>
   <p>Margen medido: <b>${$('bPM').textContent}</b> (modelo: ${$('bT').textContent}).</p>`,
   a:[['Medir (~40 s)',()=>{modo('');tx('r0');bode=[];tx('n')}]],ok:()=>bode.length>=8?'Medido: margen de fase '+$('bPM').textContent:null},
@@ -999,12 +1009,15 @@ function metricas(){
   if(ult)$('dD').textContent=(ult.d||0).toFixed(1)+' rad/s²';
 }
 let golpes=0,nResc=0,rescAntes=0;
+function retPon(m){tx('T'+m);$('ret').value=m;$('vRet').textContent=m+' ms'}
 function rescUI(o){$('br1').classList.toggle('on',!!o);$('br0').classList.toggle('on',!o)}
 function diag(s){
   let m=s.match(/ctl_us max=(\d+) prom=(\d+) ticks_perdidos=(\d+) lineas_perdidas=(\d+) ileg_th=(\d+) ileg_x=(\d+) obs=(\d)/);
   if(m){diagUlt=[m[1],m[2],m[3]];$('dCtl').textContent=m[1]+' / '+m[2]+' µs';$('dCtl').className=+m[1]<1500?'ok':'mal';$('dTick').textContent=m[3];$('dTick').className=+m[3]?'mal':'ok';
     $('dLin').textContent=m[4];$('dIleg').textContent=m[5]+' / '+m[6];obsUI(+m[7])}
   if(s.includes('golpe detectado'))$('dGol').textContent=++golpes;
+  if((m=s.match(/retardo: (\d+) ms$/))||(m=s.match(/retardo_ms=(\d+)/))){$('retEst').textContent=m[1]+' ms';$('ret').value=m[1];$('vRet').textContent=m[1]+' ms'}
+  if(s.includes('retardo: se cayó')){$('retEst').textContent=s.replace(/^# retardo: /,'');$('ret').value=0;$('vRet').textContent='0 ms'}
   if(/^# rescate \d/.test(s))$('nResc').textContent=++nResc;
   if((m=s.match(/rescate[:=] ?(on|off|0|1)\b/)))rescUI(m[1]==='on'||m[1]==='1');
   if((m=s.match(/bode f=([\d.]+) mag=([\d.]+) fase=(-?[\d.]+)/))){bode.push([+m[1],+m[2],+m[3]]);dibBode()}

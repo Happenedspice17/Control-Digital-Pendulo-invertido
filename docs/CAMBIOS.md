@@ -2,6 +2,10 @@
 
 Lo más reciente va primero. Cada entrada dice qué cambió, por qué, y si afecta a algo ya impreso o cableado.
 
+## Retardo en vivo
+
+Comando `T<ms>`: en BALANCE la aceleración se aplica N ms tarde (búfer circular de 40 muestras, hasta 78 ms). El observador usa la aceleración realmente aplicada, así que solo el control «llega tarde». SIL: hasta 20 ms θ rms pasa de 0.90° a 1.08°; con 36 ms, 1.48° y a rms 1.62 m/s²; se cae entre 42 y 48 ms, en línea con el margen de retardo calculado (~35 ms más el retardo propio del lazo). Al salir de BALANCE vuelve a 0 ms para que el rescate pueda atraparlo. Tarjeta «Retardo en vivo» y paso nuevo en la Presentación (20 pasos).
+
 ## Reto de empujones y prueba estadística
 
 Dashboard: «Reto de empujones» detecta cada empujón en BALANCE (|ω| > 0.8 rad/s o |θ| > 3°), mide ω pico, θ máx, recorrido del carro y tiempo hasta quedar quieto (|θ| < 0.7°, |ω| < 0.2 por 0.3 s), da 100·ω puntos (+100 si lo atrapa el rescate) y guarda los 10 mejores en el navegador. «Prueba estadística» repite N veces swing-up → 3 s de balance (θ rms, a rms) → golpe g2 (tiempo de recuperación, θ y x máx) → traslado de 8 cm ida y vuelta (θ máx) → bajarlo, y da tasa de éxito, promedio ± desviación estándar y CSV.

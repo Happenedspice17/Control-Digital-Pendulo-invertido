@@ -75,6 +75,8 @@ static uint16_t golpeN = 0;
 static bool rescate = RESCATE, enRescate = false;   // rescate: si un golpe lo saca de la región de captura
 static uint16_t malo = 0, nRescates = 0;
 static uint32_t tCap = 0;
+static float aRet[RET_MAX];   // retardo artificial: la aceleración se aplica nRet ciclos tarde (demo del margen de retardo)
+static uint8_t nRet = 0, iRet = 0;
 static float golpeA = 0;
 // Medición del lazo (comando n)
 static const float BODE_F[] = {1, 1.5f, 2, 3, 4, 5, 6, 8, 10, 14};
@@ -252,6 +254,10 @@ void cambiar(Estado e) {
   baile = false;
   golpeN = 0;
   if (e == INACTIVO || e == FALLA) { v = 0; a = 0; sps = 0; motor(false); conCero = false; }
+  if (est == BALANCE && e != BALANCE && nRet) {   // se cayó con retardo: lo quita para que el rescate o el swing-up funcionen
+    ser.print("# retardo: se cayó con "); ser.print(nRet * 2); ser.println(" ms; vuelve a 0 ms");
+    nRet = 0;
+  }
   if (e != SUBIR) enRescate = false;
   if (e == BALANCE) { malo = 0; tCap = nCtl; a = 0; iX = 0; tRef0 = nCtl; xr = xRef = xA = xB = 0; tFF = nCtl; tFFdur = 0; tMinRef = FF_T; }
   ser.print("# estado: ");
@@ -423,6 +429,12 @@ void control() {
           else { bode_iniciar(&bd, BODE_F[bodeI]); bodeT0 = nCtl; bodeN1 = bodeTicks(bd.f); }
         }
       }
+      if (nRet) {   // retardo artificial: aplica lo que el control pidió hace nRet ciclos
+        uint8_t j = (iRet + RET_MAX - nRet) % RET_MAX;
+        aRet[iRet] = a;
+        a = aRet[j];
+        iRet = (iRet + 1) % RET_MAX;
+      }
       v = constrain(v + a * TS, -V_MAX, V_MAX);
       break;
     }
@@ -555,6 +567,7 @@ void ayuda() {
   ser.println(F("#  P<alpha>,<beta>,<fc_a>,<su_e0>,<su_ke>,<su_amax>,<su_kx>,<su_kv>,<su_cap>  P muestra  Pd fábrica"));
   ser.println(F("#  M<a0>,<a1> aceleración máx. del motor a v=0 y a v máx   A<a>,<v> probar el motor  [LISTO]"));
   ser.println(F("#  y identificar la varilla  m<mm> mover el carro  x descargar la caja negra"));
+  ser.println(F("#  T<ms> retardo artificial de la salida, 0–78 ms (vuelve a 0 si se cae)"));
   ser.println(F("#  R rescate on/off (R1/R0): si un golpe lo tumba, lo deja caer y lo vuelve a atrapar"));
   ser.println(F("#  o observador on/off (o1/o0)  t telemetría (t1/t0)  i info  p pines  ?  ayuda  B cargar firmware"));
   ser.println(F("# telemetría: t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d"));
@@ -632,7 +645,8 @@ void info() {
   ser.print(" ileg_th="); ser.print(nIlegTh);
   ser.print(" ileg_x="); ser.print(nIlegX);
   ser.print(" obs="); ser.print(usarObs);
-  ser.print(" rescate="); ser.print(rescate); ser.print(" rescates="); ser.println(nRescates);
+  ser.print(" rescate="); ser.print(rescate); ser.print(" rescates="); ser.print(nRescates);
+  ser.print(" retardo_ms="); ser.println(nRet * 2);
   ctlUsMax = ctlUsSum = ctlN = 0;
   infoK();
 }
@@ -647,7 +661,7 @@ static const Permiso PERMISOS[] = {
     {'L', B_(INACTIVO) | B_(LISTO)}, {'y', B_(INACTIVO) | B_(LISTO)}, {'c', S_QUIETO}, {'P', S_QUIETO},
     {'M', S_QUIETO}, {'x', S_QUIETO}, {'k', S_QUIETO | S_BAL}, {'m', B_(LISTO)}, {'A', B_(LISTO)},
     {'B', B_(INACTIVO) | B_(FALLA)}, {'w', S_BAL}, {'v', S_BAL}, {'r', S_BAL}, {'f', S_BAL}, {'b', S_BAL},
-    {'g', S_BAL}, {'D', S_BAL}, {'n', S_BAL}, {'R', S_TODOS}};
+    {'g', S_BAL}, {'D', S_BAL}, {'n', S_BAL}, {'R', S_TODOS}, {'T', S_TODOS}};
 
 bool permitido(char c) {
   for (const auto &p : PERMISOS)
@@ -725,6 +739,11 @@ void comando(char *l) {
     case 't':
       telem = l[1] ? l[1] == '1' : !telem;
       if (telem) ser.println("#t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d");
+      break;
+    case 'T':
+      nRet = constrain(lroundf(atof(l + 1) / (1000.0f / CTL_HZ)), 0, RET_MAX - 1);
+      memset(aRet, 0, sizeof(aRet)); iRet = 0;
+      ser.print("# retardo: "); ser.print(nRet * 2); ser.println(" ms");
       break;
     case 'R':
       rescate = l[1] ? l[1] == '1' : !rescate;
