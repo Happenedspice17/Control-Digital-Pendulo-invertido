@@ -30,9 +30,9 @@ main{padding:14px 16px 40px;display:grid;gap:14px;max-width:920px;margin:auto}
 #est::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
 #est.est-BALANCE::before,#est.est-SUBIR::before{animation:late 1s infinite}
 @keyframes late{50%{opacity:.25}}
-.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR,.est-IDENT{color:var(--warn)}.est-INACTIVO{color:var(--sub)}
+.est-BALANCE{color:var(--ok)}.est-FALLA{color:var(--bad)}.est-LISTO,.est-HOMING,.est-SUBIR,.est-IDENT,.est-BAJAR,.est-PRUEBA{color:var(--warn)}.est-INACTIVO{color:var(--sub)}
 #que{border-left:4px solid var(--sub);transition:border-color .3s}
-#que.est-BALANCE{border-left-color:var(--ok)}#que.est-FALLA{border-left-color:var(--bad)}#que.est-LISTO,#que.est-HOMING,#que.est-SUBIR,#que.est-IDENT{border-left-color:var(--warn)}
+#que.est-BALANCE{border-left-color:var(--ok)}#que.est-FALLA{border-left-color:var(--bad)}#que.est-LISTO,#que.est-HOMING,#que.est-SUBIR,#que.est-IDENT,#que.est-BAJAR,#que.est-PRUEBA{border-left-color:var(--warn)}
 #qtit{font-size:17px;display:block}#qtxt{display:block;margin-top:2px;color:#c9ccd6;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td{padding:4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #calpaso{display:block;margin-top:6px}.aviso{color:var(--warn)}
@@ -99,6 +99,15 @@ details.ac[open] summary::after{transform:rotate(90deg)}
 @keyframes flujo{to{stroke-dashoffset:-12}}
 .sm rect{fill:#151923;stroke:var(--line);stroke-width:1.5;transition:all .3s}.sm g.act rect{fill:rgba(62,207,142,.14);stroke:var(--ok)}.sm g.act.mal rect{fill:rgba(255,93,93,.14);stroke:var(--bad)}
 svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
+.rut{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.rut button{text-align:left;padding:10px 12px}.rut button b{display:block;font-size:15px}.rut button small{display:block;font-size:12px;margin-top:2px}
+#bshow{grid-column:1/-1;text-align:center;border-color:rgba(167,139,250,.6);color:var(--vio);background:rgba(167,139,250,.08);font-weight:700}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.met div{background:#11141c;border:1px solid var(--line);border-radius:12px;padding:8px}.met span{display:block;font-size:12px;color:var(--sub)}.met b{font-size:18px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.mal{color:var(--bad)}
+.tabla td:first-child{text-align:left}.tabla td{text-align:center}.tabla th{font-size:12px;color:var(--sub);font-weight:500;padding:4px}
+#cbode,#ccaja{height:180px}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.sw button{border:none;border-radius:0;padding:8px 14px;font-size:13px}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:18px}.eqb{font-size:17px}#cpend{height:190px}}
 </style>
 </head>
@@ -162,13 +171,31 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
       <button id="bv" onclick="modo('v')" title="La referencia va y viene ±8 cm, ida y vuelta en unos 5 s, con feedforward: el carro la sigue con el péndulo arriba">Rampa ⟋⟍</button>
       <button onclick="modo('');tx('r0');$('ref').value=0;$('vref').textContent='0 mm'" title="Regresa la referencia a x = 0">Centro</button>
     </div>
-    <div class="lbl" style="margin-top:10px"><span>Referencia x a mano</span><b id="vref">0 mm</b></div>
-    <input id="ref" type="range" min="-150" max="150" step="5" value="0">
+    <div class="lbl" style="margin-top:10px"><span>Referencia x a mano (el gobernador decide qué tan rápido)</span><b id="vref">0 mm</b></div>
+    <input id="ref" type="range" min="-100" max="100" step="5" value="0">
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>✦</i>Rutinas<small id="rutEst">elige una o el show completo</small></div>
+    <div class="rut">
+      <button id="bshow" onclick="show()">▶ Show completo<small>sube, onda, rampa, baile, traslados, golpe, lo baja y lo sube con looping (~2 min)</small></button>
+      <button onclick="tx('L2')" title="Con el péndulo colgando y el carro al centro"><b>↻ Looping</b><small>2 vueltas completas y luego lo atrapa arriba</small></button>
+      <button onclick="tx('b')" title="En BALANCE. Vuelve a tocar para terminar"><b>♪ Baile</b><small>se mece ±8° a 1.2 Hz sin caerse</small></button>
+      <button onclick="traslado()" title="En BALANCE"><b>⇆ Traslado rápido</b><small>±8 cm y se detiene en seco, derecho</small></button>
+      <button onclick="tx('g1')" title="En BALANCE"><b>⚡ Golpe programado</b><small>el carro le da un tirón de Δω = 1 rad/s y lo recupera</small></button>
+      <button onclick="tx('D')" title="En BALANCE"><b>⤓ Bajarlo</b><small>lo deja caer y lo frena hasta que cuelga quieto</small></button>
+      <button onclick="pararShow()"><b>■ Detener rutina</b><small>vuelve al centro balanceando</small></button>
+    </div>
+    <small>Todas usan las mismas protecciones: el gobernador limita la referencia, el swing-up se aborta si pasa de ±14 cm y el balance sale si pasa de 30° o ±15 cm.</small>
   </section>
 
   <section class="card">
     <div class="ttl"><i>∿</i>Señales (últimos 10 s)<small id="hz">0 Hz</small></div>
-    <div class="lbl"><span style="color:var(--th)">θ [°]</span></div>
+    <div class="met">
+      <div><span>θ rms (5 s)</span><b id="mTh">—</b></div><div><span>a rms (5 s)</span><b id="mA">—</b></div>
+      <div><span>x − x ref rms</span><b id="mX">—</b></div><div><span>gemelo: error θ</span><b id="mTw">—</b></div>
+    </div>
+    <div class="lbl"><span><span style="color:var(--th)">θ [°]</span> · <span style="color:var(--vio)">gemelo digital (modelo con la a medida)</span></span></div>
     <canvas id="cth"></canvas>
     <div class="lbl"><span><span style="color:var(--x)">x</span> / <span style="color:var(--xr)">x ref</span> [mm]</span></div>
     <canvas id="cx"></canvas>
@@ -186,6 +213,47 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
     <div class="ttl"><i>◎</i>Plano de fase θ–ω (últimos 5 s)<small id="vE"></small></div>
     <canvas id="cfase"></canvas>
     <small>Arriba (θ = 0°) está al centro; colgando está en las orillas (±180°). En el swing-up la curva es una espiral que crece hasta llegar al centro; balanceando es un puntito que tiembla en el centro. La energía es 0 % colgando quieto y 100 % justo lo necesario para llegar arriba.</small>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>◉</i>Diagnóstico en vivo<small><button onclick="tx('i')" style="padding:4px 10px;font-size:12px">Leer</button></small></div>
+    <div class="lbl"><span>ω para el control</span>
+      <span class="sw"><button id="bo1" class="on" onclick="tx('o1');obsUI(1)">Observador</button><button id="bo0" onclick="tx('o0');obsUI(0)">Derivada (antes)</button></span></div>
+    <div class="met">
+      <div><span>control() máx / prom</span><b id="dCtl">—</b></div><div><span>ciclos perdidos</span><b id="dTick">—</b></div>
+      <div><span>líneas descartadas</span><b id="dLin">—</b></div><div><span>cuentas ilegales θ / x</span><b id="dIleg">—</b></div>
+      <div><span>perturbación d̂</span><b id="dD">—</b></div><div><span>golpes detectados</span><b id="dGol">0</b></div>
+    </div>
+    <small>Cambia entre observador y derivada balanceando y mira «a rms» en Señales: es la prueba en vivo de por qué se cambió. Ciclos perdidos y líneas descartadas deben quedarse en 0; control() debe tardar mucho menos que 2000 µs.</small>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>⌇</i>Medir el lazo (Bode)<small id="bodeEst"></small></div>
+    <small>Balanceando y sin rutina: la placa suma un seno de 1 m/s² a la aceleración, de 1 a 14 Hz, y compara lo que pide el control contra lo que se aplica. Así se mide L(jω) y el margen de fase real, no el del modelo. ~40 s.</small>
+    <div class="row"><button onclick="bode=[];tx('n')">Medir</button></div>
+    <canvas id="cbode"></canvas>
+    <div class="met"><div><span>cruce medido</span><b id="bC">—</b></div><div><span>margen de fase</span><b id="bPM">—</b></div><div><span>margen de retardo</span><b id="bDM">—</b></div><div><span>modelo (teórico)</span><b id="bT">—</b></div></div>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>⚡</i>Probar el motor<small id="motEst"></small></div>
+    <small>En LISTO, con el carro al centro y el péndulo colgando. Va y viene ±6 cm con distintas aceleraciones y velocidades y mide si el encoder x y los pasos se separan. Con eso se ajusta la aceleración máxima según la velocidad (el par del motor a pasos baja con la velocidad). ~1 min.</small>
+    <div class="row"><button onclick="probarMotor()">Probar</button><button id="bmot" onclick="aplicarMotor()" disabled>Aplicar y guardar envolvente</button></div>
+    <div id="motTab"></div>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>☼</i>Autoajuste<small id="autoEst"></small></div>
+    <small>Balanceando: prueba 9 diseños LQR (pesos de θ y x) 8 s cada uno, mide θ, a y x reales y se queda con el de menor costo. La placa rechaza cualquier K que no sea estable con α, β ±20 %. ~75 s.</small>
+    <div class="row"><button onclick="autoajuste()">Empezar</button><button id="bauto" onclick="if(autoMejor)tx('*k'+autoMejor.map(k=>k.toFixed(4)).join(','))" disabled>Guardar la mejor</button></div>
+    <div id="autoTab"></div>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><i>▣</i>Caja negra (500 Hz)<small id="cajaEst">se guarda sola al caer o en FALLA</small></div>
+    <small>La placa guarda siempre los últimos 3.5 s a 500 Hz (5 veces más fino que la telemetría) y los congela medio segundo después de una caída. Descárgala con el motor quieto.</small>
+    <div class="row"><button onclick="caja=[];tx('x')">Descargar</button><button onclick="cajaCSV()">CSV</button></div>
+    <canvas id="ccaja"></canvas>
   </section>
 
   <section class="card">
@@ -246,9 +314,9 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
         <div class="tile"><span>Decide</span><b>500 /s</b><small>cada 2 ms</small></div>
         <div class="tile"><span>Resolución θ</span><b>0.15°</b><small>2400 cuentas/vuelta</small></div>
         <div class="tile"><span>Resolución x</span><b>0.017 mm</b><small>60 000 cuentas/m</small></div>
-        <div class="tile"><span>Dashboard</span><b>50 /s</b><small>solo mira y manda órdenes</small></div>
+        <div class="tile"><span>Dashboard</span><b>100 /s</b><small>460 800 baud; solo mira y manda órdenes</small></div>
       </div>
-      <p>Todo el control vive en la Creality: si cierras esta página, el péndulo sigue arriba. El encoder x además vigila que el motor no pierda pasos.</p>
+      <p>Todo el control vive en la Creality: si cierras esta página, el péndulo sigue arriba. El encoder x además vigila que el motor no pierda pasos. La ley de control está en <code>firmware/src/ley.c</code>, C puro: la misma que compila la placa la usa la simulación de Python (<code>python/sil.py</code>).</p>
     </div></details>
 
     <details class="ac"><summary><span class="ic g">θ</span><span class="st"><b>El modelo físico</b><span>Una ecuación que describe cómo se cae y cómo lo empuja el carro</span></span></summary><div class="cuerpo">
@@ -296,7 +364,7 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
       <div class="pasos">
         <div><b>Columpiar</b>El carro empuja a favor del movimiento: E sube en cada vaivén.</div>
         <div><b>No salirse</b>Un resorte virtual (KX, KV) mantiene el carro cerca del centro.</div>
-        <div><b>Atrapar</b>A menos de 20° de arriba y con el carro centrado, entra el LQR.</div>
+        <div><b>Atrapar</b>A menos de 20° de arriba, con el carro centrado y V = eᵀPe chico (no llega demasiado rápido), entra el LQR. La referencia sale de donde está el carro y regresa al centro con feedforward: sin salto.</div>
       </div>
     </div></details>
 
@@ -310,10 +378,55 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
       <p>«Probar» manda los valores; «Guardar» además los recuerda y los manda solo cada vez que te conectas.</p>
     </div></details>
 
+    <details class="ac"><summary><span class="ic b">ω̂</span><span class="st"><b>Observador: ω sin derivar</b><span>Por qué el control ahora tiembla la mitad y tiene más margen</span></span></summary><div class="cuerpo">
+      <p class="lead">Antes ω salía de restar la posición de hace 5 muestras. Cada cuenta del encoder vale 0.26 rad/s en esa resta; por K₄ son saltos de 1.7 m/s² en el carro, y el filtro que los suaviza atrasa ~6 ms.</p>
+      <div class="eqb">θ̂′ = θ̂ + T·ω̂ &nbsp; ω̂′ = ω̂ + T·(<span class="t1">α sin θ̂</span> − <span class="t2">β cos θ̂·a</span> + d̂) &nbsp; + <span class="t3">L·(θ medido − θ̂′)</span></div>
+      <div class="leyenda"><span style="color:var(--acc)">predice con el modelo</span><span style="color:var(--ok)">usa la a que el carro sí aplicó</span><span>corrige con lo que mide el encoder</span></div>
+      <div class="tiles">
+        <div class="tile"><span>Error de ω</span><b>−53 %</b><small>0.076 → 0.036 rad/s</small></div>
+        <div class="tile"><span>a rms balanceando</span><b>−52 %</b><small>1.06 → 0.51 m/s²</small></div>
+        <div class="tile"><span>Margen de fase</span><b>39° → 67°</b><small>medido por inyección (SIL)</small></div>
+        <div class="tile"><span>Margen de retardo</span><b>16 → 32 ms</b><small>el doble</small></div>
+      </div>
+      <p>El motor a pasos obedece la velocidad que se le manda, así que la aceleración que entra a la planta se conoce exacta: el observador (un Kalman estacionario de 3 estados) la usa para predecir y solo corrige con el encoder. El tercer estado, d̂, es la aceleración angular que el modelo no explica (fricción, golpes); su innovación detecta los golpes. Puedes compararlo en vivo en «Diagnóstico».</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic y">≈</span><span class="st"><b>Fricción y el ciclo de 2.6 Hz</b><span>Lo que la simulación encontró</span></span></summary><div class="cuerpo">
+      <p class="lead">Balanceando, el péndulo temblaba a 2.6–2.9 Hz. La simulación con la planta identificada da el mismo ciclo: viene de compensar de más la fricción.</p>
+      <div class="tiles">
+        <div class="tile"><span>Fricción del pivote</span><b>1.4 rad/s²</b><small>identificada</small></div>
+        <div class="tile"><span>FC_A = 1.5 m/s² equivale a</span><b>12.9 rad/s²</b><small>β·FC_A: 9 veces más</small></div>
+        <div class="tile"><span>Sin compensar</span><b>0.8 Hz</b><small>ciclo lento de ±11 mm</small></div>
+        <div class="tile"><span>FC_A 1.0 · tanh</span><b>θ −17 %</b><small>a rms −52 % con el observador</small></div>
+      </div>
+      <p>Sin compensación, la fricción seca y la integral hacen un ciclo lento y grande; compensar mucho lo cambia por uno rápido y chico. 1.0 con tanh(ω/0.1) en vez de signo (sin saltos) es el mejor punto del barrido.</p>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic r">⛨</span><span class="st"><b>Seguridad por software</b><span>Sin agregar hardware</span></span></summary><div class="cuerpo">
+      <div class="pasos">
+        <div><b>Hombre muerto</b>Si control() no corre en 10 ms, la interrupción de pasos frena sola a 10 m/s² (antes el carro seguía a la última velocidad).</div>
+        <div><b>Watchdog</b>Si el programa se cuelga 250 ms, el IWDG reinicia la placa.</div>
+        <div><b>Salida que no frena</b>Con el motor activo, una línea por el USB solo sale si cabe; si no, se descarta y se cuenta.</div>
+        <div><b>Comandos por estado</b>«Calibrar θ», «x = 0», parámetros y homing solo con el motor quieto.</div>
+        <div><b>K validada</b>Routh-Hurwitz del lazo cerrado con α y β ±20 % antes de aceptarla.</div>
+        <div><b>Gobernador</b>Cada cambio de referencia dura lo necesario para no pedir más de 6 m/s² ni acercarse a ±15 cm.</div>
+      </div>
+    </div></details>
+
+    <details class="ac"><summary><span class="ic v">✦</span><span class="st"><b>Rutinas: cómo se ven bien sin riesgo</b><span>Todas salen del mismo modelo</span></span></summary><div class="cuerpo">
+      <div class="eqb">y = x + θ/β &nbsp;⇒&nbsp; x = y − ÿ/α, &nbsp; θ = (β/α)·ÿ</div>
+      <p>Con la salida plana y, cualquier curva suave de y da la x, la θ y la aceleración exactas que el modelo puede seguir. El baile es y = A·sin(Ωt): θ se mece ±8° a 1.2 Hz. El traslado rápido es un polinomio de grado 7 lo más corto que permite el gobernador.</p>
+      <div class="pasos">
+        <div><b>Looping</b>El swing-up apunta a una energía mayor que la de arriba: da vueltas completas; luego baja la meta a 0 y lo atrapa.</div>
+        <div><b>Bajarlo</b>a = k·ω·cos θ: dE/dt = −β·k·ω²·cos²θ ≤ 0. Siempre quita energía hasta que cuelga quieto (3 s en simulación).</div>
+        <div><b>Golpe</b>Un pulso de 8 m/s² de ~15 ms da Δω = 1 rad/s; aguanta hasta ~3 rad/s.</div>
+      </div>
+    </div></details>
+
     <details class="ac"><summary><span class="ic r">!</span><span class="st"><b>Estados y seguridad</b><span>El estado actual se ilumina en el diagrama</span></span></summary><div class="cuerpo">
       <svg class="sm" viewBox="0 0 640 150" width="100%" role="img" aria-label="Máquina de estados">
         <g class="flujo" stroke="#8b90a0" stroke-width="1.5" fill="none" marker-end="url(#fl)">
-          <path d="M100 40H130"/><path d="M230 40H260"/><path d="M360 40H390"/><path d="M490 40H520"/><path d="M577 60V86H330V64"/><path d="M290 60V105"/>
+          <path d="M100 40H130"/><path d="M230 40H260"/><path d="M360 40H390"/><path d="M490 40H520"/><path d="M577 60V86H330V64"/><path d="M290 60V105"/><path d="M270 60L190 105"/><path d="M610 60V105"/>
         </g>
         <g id="sm-INACTIVO"><rect x="4" y="20" width="96" height="40" rx="10"/><text x="52" y="45" text-anchor="middle">INACTIVO</text></g>
         <g id="sm-HOMING"><rect x="132" y="20" width="96" height="40" rx="10"/><text x="180" y="45" text-anchor="middle">HOMING</text></g>
@@ -323,12 +436,18 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
         <g id="sm-IDENT"><rect x="242" y="107" width="96" height="36" rx="10"/><text x="290" y="130" text-anchor="middle">IDENT</text></g>
         <g id="sm-FALLA"><rect x="440" y="107" width="96" height="36" rx="10"/><text x="488" y="130" text-anchor="middle" style="fill:#ff5d5d">FALLA</text></g>
         <text x="455" y="80" text-anchor="middle" class="s">se cae o pasa ±15 cm</text>
+        <g id="sm-PRUEBA"><rect x="120" y="107" width="96" height="36" rx="10"/><text x="168" y="130" text-anchor="middle">PRUEBA</text></g>
+        <g id="sm-BAJAR"><rect x="548" y="107" width="88" height="36" rx="10"/><text x="592" y="130" text-anchor="middle">BAJAR</text></g>
       </svg>
       <div class="tiles">
         <div class="tile"><span>Péndulo &gt; 30°</span><b>LISTO</b><small>deja de balancear y frena</small></div>
         <div class="tile"><span>Carro &gt; ±15 cm</span><b>LISTO</b><small>límite de software</small></div>
         <div class="tile"><span>Pasos perdidos</span><b style="color:var(--bad)">FALLA</b><small>encoder y motor difieren 5 mm</small></div>
         <div class="tile"><span>Final de carrera</span><b style="color:var(--bad)">FALLA</b><small>tocó el switch</small></div>
+        <div class="tile"><span>control() no corre 10 ms</span><b style="color:var(--bad)">FALLA</b><small>la interrupción de pasos frena sola a 10 m/s²</small></div>
+        <div class="tile"><span>Programa colgado 250 ms</span><b style="color:var(--bad)">reinicio</b><small>watchdog independiente (IWDG)</small></div>
+        <div class="tile"><span>Comando fuera de lugar</span><b>rechazado</b><small>p. ej. «Calibrar θ» balanceando</small></div>
+        <div class="tile"><span>K inestable</span><b>rechazada</b><small>Routh-Hurwitz con α, β ±20 %</small></div>
       </div>
     </div></details>
   </section>
@@ -336,9 +455,9 @@ svg text{font:12px system-ui;fill:var(--txt)}svg .s{fill:var(--sub)}
   <section class="card"><div class="ttl"><i>›_</i>Registro de la placa</div><div id="log"></div></section>
 </main>
 <script>
-const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT'];
+const EST=['INACTIVO','HOMING','LISTO','BALANCE','FALLA','SUBIR','IDENT','BAJAR','PRUEBA'];
 const VENT=10000, N=1200;
-const d={t:[],x:[],xr:[],th:[],a:[],w:[]};
+const d={t:[],x:[],xr:[],th:[],a:[],w:[],tw:[],st:[]};
 let ult=null,curK=null,razon='',stAnt=-1;
 let rec=null, cuenta=0, tHz=performance.now();
 const $=id=>document.getElementById(id);
@@ -346,19 +465,19 @@ const $=id=>document.getElementById(id);
 function tx(c){
   if(!wr)return;
   if(c==='!borrar'){guarda('k',null);guarda('P',null);c='Pd';log('# calibración borrada: valores de fábrica')}
-  else if(c[0]==='*'){c=c.slice(1);if('kP'.includes(c[0]))guarda(c[0],c);log('# guardado en esta PC: '+c)}
+  else if(c[0]==='*'){c=c.slice(1);if('kPM'.includes(c[0]))guarda(c[0],c);log('# guardado en esta PC: '+c)}
   wr.write(new TextEncoder().encode(c+'\n')).catch(()=>{});
   if(c!=='i'&&c!=='t1')log('> '+c);
 }
 // Abrir este archivo en Chrome/Edge en la PC y leer la Creality por el cable USB (Web Serial)
 let wr=null,tDato=0;
 function guarda(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-function guardados(){for(const k of'kP'){let g=null;try{g=localStorage.getItem(k)}catch(e){}if(g)tx(g)}}
+function guardados(){for(const k of'PMk'){let g=null;try{g=localStorage.getItem(k)}catch(e){}if(g)tx(g)}}   // P antes que k: la placa valida K con los α, β nuevos
 async function usb(port){
   if(wr)return;
   try{
     port=port||await navigator.serial.requestPort();
-    await port.open({baudRate:115200});
+    await port.open({baudRate:460800});
     wr=port.writable.getWriter();
     $('con').textContent='conectado (USB)';$('con').className='on';
     tx('t1');tx('i');guardados();
@@ -370,6 +489,7 @@ async function usb(port){
       for(let l of L){
         l=l.replace('\r','');if(!l)continue;
         if(l[0]==='#'){if(l.includes('Creality 4.2.2'))guardados();mensaje(l)}
+        else if(l.startsWith('c,'))cajaLinea(l);
         else{tDato=performance.now();datos(l)}
       }
     }
@@ -391,9 +511,10 @@ function datos(s){
     if(f.length<8) continue;
     const v=f.map(Number);
     if(v.some(isNaN)) continue;
-    const [t,x,vv,th,w,a,xr,st]=v;ult={x,v:vv,th,w,a,xr,st};tUlt=performance.now();
+    const [t,x,vv,th,w,a,xr,st,dp,inov,dd]=v;ult={x,v:vv,th,w,a,xr,st,d:dd,inov};tUlt=performance.now();
     if(calRows&&st===6){calRows.push({t,v:vv,th});calRaw.push(l)}
-    d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);d.w.push(w);
+    const g=gemelo(t,th,w,a,st);
+    d.t.push(t);d.x.push(x*1000);d.xr.push(xr*1000);d.th.push(th*180/Math.PI);d.a.push(a);d.w.push(w);d.tw.push(g===null?NaN:g*180/Math.PI);d.st.push(st);
     if(d.t.length>N) for(const k in d) d[k].shift();
     if(rec){rec.push(l);if(st===0&&stAnt>0)grabar()}   // DESHABILITAR detiene la grabación
     stAnt=st;
@@ -407,6 +528,7 @@ function datos(s){
 function mensaje(s){
   for(const e of espera.slice()) if(e.f(s)){espera.splice(espera.indexOf(e),1);e.ok(s)}
   if(s.startsWith('#P=')) curP=s.slice(3).split(',').map(Number);
+  diag(s);
   for(const[k,txt]of RAZON)if(s.includes(k))razon=txt;
   if(s.startsWith('#K=')){
     curK=s.slice(3).split(',').map(Number);
@@ -437,7 +559,7 @@ function csv(){
   const r=rec||window._ult;if(!r||!r.length){log('# nada grabado');return}
   bajar('pendulo_'+Date.now()+'.csv',CAB+'\n'+r.join('\n'));
 }
-const CAB='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm';
+const CAB='t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm,inov_mrad,d';
 function bajar(n,txt){
   const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),A=document.createElement('a');
   A.href=u;A.download=n;A.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -450,22 +572,22 @@ function plot(id,series,minSpan){
   const n=d.t.length;if(!n)return;
   const t1=d.t[n-1],t0=t1-VENT;
   let lo=Infinity,hi=-Infinity;
-  for(const[s]of series)for(let i=0;i<n;i++){const v=d[s][i];if(v<lo)lo=v;if(v>hi)hi=v}
+  for(const[s]of series)for(let i=0;i<n;i++){const v=d[s][i];if(v<lo)lo=v;if(v>hi)hi=v}   // NaN no cuenta
   const m=(lo+hi)/2,sp=Math.max(hi-lo,minSpan)*0.55;lo=m-sp;hi=m+sp;
   const X=t=>(t-t0)/VENT*W,Y=v=>H-(v-lo)/(hi-lo)*H;
   g.strokeStyle='#2a2e38';g.lineWidth=1;g.beginPath();
   if(lo<0&&hi>0){g.moveTo(0,Y(0));g.lineTo(W,Y(0))}g.stroke();
   g.fillStyle='#8b90a0';g.font='11px system-ui';g.fillText(hi.toFixed(1),4,12);g.fillText(lo.toFixed(1),4,H-4);
   for(const[s,col,dash]of series){
-    g.strokeStyle=col;g.lineWidth=1.6;g.setLineDash(dash?[4,4]:[]);g.beginPath();
-    for(let i=0;i<n;i++){const px=X(d.t[i]),py=Y(d[s][i]);i?g.lineTo(px,py):g.moveTo(px,py)}
+    g.strokeStyle=col;g.lineWidth=1.6;g.setLineDash(dash?[4,4]:[]);g.beginPath();let pen=false;
+    for(let i=0;i<n;i++){const v=d[s][i];if(isNaN(v)){pen=false;continue}const px=X(d.t[i]),py=Y(v);pen?g.lineTo(px,py):g.moveTo(px,py);pen=true}
     g.stroke();
   }
   g.setLineDash([]);
 }
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function dibujar(){
-  plot('cth',[['th',css('--th')]],2);
+  plot('cth',[['tw',css('--vio'),1],['th',css('--th')]],2);
   plot('cx',[['xr',css('--xr'),1],['x',css('--x')]],20);
   plot('ca',[['a',css('--a')]],1);
   fase();pendulo();
@@ -480,7 +602,8 @@ const RAZON=[['pasos perdidos','el motor perdió pasos: pidió más aceleración
   ['final de carrera','el carro tocó el final de carrera'],['HOMING_MAX','el homing recorrió todo sin encontrar el switch'],
   ['péndulo caído','el péndulo pasó de 30°: ya no se podía recuperar'],['límite de software','el carro llegó a ±15 cm del centro'],
   ['se salió del riel','el swing-up se acercó demasiado a la orilla del riel'],['no subió a tiempo','el swing-up no llegó arriba en 20 s'],
-  ['ident: se salió','la calibración movió el carro de más']];
+  ['ident: se salió','la calibración movió el carro de más'],['control detenido','el lazo de control dejó de correr más de 10 ms: el carro frenó solo'],
+  ['watchdog','la placa se reinició por el watchdog'],['bajar: se abortó','al bajarlo el carro se acercó a la orilla'],['pasos perdidos o correa','el motor perdió pasos']];
 const QUE={
   INACTIVO:['Motor apagado','El carro se mueve libre con la mano. Para empezar toca Homing (o «x = 0 aquí» con el carro al centro).'],
   HOMING:['Buscando el origen','El carro va despacio al final de carrera izquierdo para saber dónde está, y regresa al centro.'],
@@ -488,7 +611,9 @@ const QUE={
   SUBIR:['Swing-up','El carro va y viene para meterle energía al péndulo, como al columpiarse. Mira la energía en el plano de fase: cuando llega a ~100 % lo atrapa el balance.'],
   BALANCE:['Balanceando','500 veces por segundo mide θ, ω, x y v y mueve el carro para mantenerlo arriba. Dale un empujoncito y mira las barras de la ley de control.'],
   FALLA:['Se detuvo por seguridad',''],
-  IDENT:['Calibrando la varilla','El carro se mece ±1 cm con una frecuencia que va subiendo, para medir cómo responde el péndulo. No lo toques.']};
+  IDENT:['Calibrando la varilla','El carro se mece ±1 cm con una frecuencia que va subiendo, para medir cómo responde el péndulo. No lo toques.'],
+  BAJAR:['Bajándolo','Lo deja caer y le quita energía con a = k·ω·cos θ hasta que cuelga quieto; luego el carro regresa al centro.'],
+  PRUEBA:['Probando el motor','Va y viene ±6 cm con la aceleración y la velocidad pedidas y mide si el encoder x y los pasos se separan.']};
 function explicar(){
   if(!ult)return;const n=EST[ult.st]||'',q=QUE[n]||[n,''];
   $('qtit').textContent=q[0];$('qtit').className='est-'+n;
@@ -506,6 +631,7 @@ function explicar(){
   const P=curP;if(P){const g=P[0]/P[1],ok=Math.abs(g-9.81)<0.5;$('mAl').textContent=P[0].toFixed(1);$('mBe').textContent=P[1].toFixed(2);$('mG').textContent=g.toFixed(2);$('mL').textContent=(9810/P[0]).toFixed(0);
     $('mGok').textContent=ok?'✓ cuadra con g = 9.81':'revisa la calibración';$('mGok').className='badge '+(ok?'ok':'mal')}
   if(K.some(k=>k))K.forEach((k,i)=>$('mK'+i).textContent=k.toFixed(1));
+  metricas();
 }
 let tUlt=0;const rastro=[];
 function pendulo(){   // carro y péndulo en vivo; sin datos recientes, una demostración colgando
@@ -769,8 +895,8 @@ function verDatos(){   // para copiar y pegar
 function aplicar(g){
   if(!calRes)return;const p=g?'*':'';
   if(g)try{localStorage.setItem('ga',calRes.id.ga)}catch(e){}
+  tx(p+'P'+calRes.P.map(v=>+v.toFixed(4)).join(','));   // primero α, β: la placa valida K contra ellos
   tx(p+'k'+calRes.K.map(k=>k.toFixed(4)).join(','));
-  tx(p+'P'+calRes.P.map(v=>+v.toFixed(4)).join(','));
 }
 /*<calib>*/
 const CAL={TS:0.002,Q:[2000,50,300,3],R:1,C_REF:1.432,B_REF:8.543,FC_REF:1.0,E0_REF:30};
@@ -892,6 +1018,151 @@ async function calcular(R,prog){
   return{id,K,gol,su:mejor,P:[id.al,id.be,fca,E0,su.KE,su.AMAX,su.KX,su.KV,su.CAP]};
 }
 /*</calib>*/
+// ---------- Métricas, gemelo digital y diagnóstico ----------
+const tw={th:0,w:0,a:0,t:0,k:0};
+function gemelo(t,th,w,a,st){   // el modelo integrado con la a medida; se resincroniza cada 0.5 s
+  const P=curP||[84.46,8.61],ga=calRes?calRes.id.ga:0.35,c=calRes?calRes.id.c:1.43,dt=(t-tw.t)/1000;
+  if(![3,5,7].includes(st)||dt<=0||dt>0.05||tw.k++%50===0){tw.th=th;tw.w=w;tw.a=a;tw.t=t;return st===3?th:null}
+  const h=dt/4;for(let i=0;i<4;i++){const acc=P[0]*Math.sin(tw.th)-P[1]*Math.cos(tw.th)*tw.a-ga*tw.w-c*Math.tanh(tw.w/0.05);tw.th+=h*tw.w;tw.w+=h*acc}
+  tw.t=t;tw.a=a;return Math.atan2(Math.sin(tw.th),Math.cos(tw.th));
+}
+function rms(a){if(!a.length)return NaN;const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)}
+function ventana(seg){const n=d.t.length,t1=d.t[n-1],I=[];for(let i=n-1;i>=0&&t1-d.t[i]<seg*1000;i--)if(d.st[i]===3)I.push(i);return I}
+function metricas(){
+  const I=ventana(5);if(I.length<50){['mTh','mA','mX','mTw'].forEach(k=>$(k).textContent='—');return}
+  $('mTh').textContent=rms(I.map(i=>d.th[i])).toFixed(2)+'°';$('mA').textContent=rms(I.map(i=>d.a[i])).toFixed(2);
+  $('mX').textContent=Math.sqrt(I.reduce((s,i)=>s+(d.x[i]-d.xr[i])**2,0)/I.length).toFixed(1)+' mm';
+  const E=I.filter(i=>!isNaN(d.tw[i])).map(i=>d.th[i]-d.tw[i]);$('mTw').textContent=E.length?Math.sqrt(E.reduce((s,v)=>s+v*v,0)/E.length).toFixed(2)+'°':'—';
+  if(ult)$('dD').textContent=(ult.d||0).toFixed(1)+' rad/s²';
+}
+let golpes=0;
+function diag(s){
+  let m=s.match(/ctl_us max=(\d+) prom=(\d+) ticks_perdidos=(\d+) lineas_perdidas=(\d+) ileg_th=(\d+) ileg_x=(\d+) obs=(\d)/);
+  if(m){$('dCtl').textContent=m[1]+' / '+m[2]+' µs';$('dCtl').className=+m[1]<1500?'ok':'mal';$('dTick').textContent=m[3];$('dTick').className=+m[3]?'mal':'ok';
+    $('dLin').textContent=m[4];$('dIleg').textContent=m[5]+' / '+m[6];obsUI(+m[7])}
+  if(s.includes('golpe detectado'))$('dGol').textContent=++golpes;
+  if((m=s.match(/bode f=([\d.]+) mag=([\d.]+) fase=(-?[\d.]+)/))){bode.push([+m[1],+m[2],+m[3]]);dibBode()}
+  if(s.includes('bode inicio')){bode=[];$('bodeEst').textContent='midiendo…'}
+  if(s.includes('bode fin'))$('bodeEst').textContent='listo';
+  if(s.startsWith('#caja fin'))dibCaja();
+}
+function obsUI(o){$('bo1').classList.toggle('on',!!o);$('bo0').classList.toggle('on',!o)}
+
+// ---------- Bode medido contra el modelo ----------
+let bode=[];
+function Lteo(f){   // L(jω) = K (jωI − A)⁻¹ B con el modelo actual
+  const P=curP||[84.46,8.61],al=P[0],be=P[1],ga=calRes?calRes.id.ga:0.35,K=curK||[-43.17,-22.57,-62.41,-6.63],w=2*Math.PI*f;
+  const div=(a,b)=>{const q=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/q,(a[1]*b[0]-a[0]*b[1])/q]},s=[0,w];
+  const X2=div([1,0],s),X1=div(X2,s),den=[-w*w-al,ga*w],X3=div([-be,0],den),X4=[-w*X3[1],w*X3[0]];
+  return[K[0]*X1[0]+K[1]*X2[0]+K[2]*X3[0]+K[3]*X4[0],K[0]*X1[1]+K[1]*X2[1]+K[2]*X3[1]+K[3]*X4[1]];
+}
+function margenDe(P){   // P: [f, |L|, fase°]; último cruce de |L| = 1
+  for(let i=P.length-2;i>=0;i--)if((P[i][1]-1)*(P[i+1][1]-1)<=0){const t=(1-P[i][1])/(P[i+1][1]-P[i][1]),fc=P[i][0]+t*(P[i+1][0]-P[i][0]),ph=P[i][2]+t*(P[i+1][2]-P[i][2]),pm=180-Math.abs(ph);return{fc,pm,dm:pm*Math.PI/180/(2*Math.PI*fc)*1000}}
+  return null;
+}
+function dibBode(){
+  const c=$('cbode'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const X=f=>(Math.log10(f)-Math.log10(0.8))/(Math.log10(16)-Math.log10(0.8))*(W-40)+34,h=H/2-6,Ym=m=>6+h/2-20*Math.log10(m)/40*h,Yp=p=>H/2+6+(-(((p%360)-360)%360)/360)*(h-4);   // fase en (−360°, 0°]
+  g.strokeStyle='#2a2e38';g.beginPath();g.moveTo(34,Ym(1));g.lineTo(W,Ym(1));g.moveTo(34,Yp(-180));g.lineTo(W,Yp(-180));g.stroke();
+  g.fillStyle='#8b90a0';g.font='11px system-ui';g.fillText('|L| (0 dB)',2,Ym(1)-3);g.fillText('−180°',2,Yp(-180)-3);g.fillText('fase',2,Yp(-1)+10);for(const f of[1,2,5,10])g.fillText(f+' Hz',X(f)-10,H-2);
+  const T=[];for(let i=0;i<=80;i++){const f=0.8*Math.pow(20,i/80),L=Lteo(f);T.push([f,Math.hypot(L[0],L[1]),Math.atan2(L[1],L[0])*180/Math.PI])}
+  g.strokeStyle='#8b90a0';g.lineWidth=1.2;g.beginPath();T.forEach((p,i)=>i?g.lineTo(X(p[0]),Ym(p[1])):g.moveTo(X(p[0]),Ym(p[1])));g.stroke();
+  g.beginPath();T.forEach((p,i)=>i&&Math.abs(Yp(p[2])-Yp(T[i-1][2]))<h/2?g.lineTo(X(p[0]),Yp(p[2])):g.moveTo(X(p[0]),Yp(p[2])));g.stroke();
+  g.fillStyle=css('--acc');for(const p of bode){g.beginPath();g.arc(X(p[0]),Ym(p[1]),3.5,0,7);g.fill();g.beginPath();g.arc(X(p[0]),Yp(p[2]),3.5,0,7);g.fill()}
+  const m=margenDe(bode),mt=margenDe(T);
+  if(m){$('bC').textContent=m.fc.toFixed(2)+' Hz';$('bPM').textContent=m.pm.toFixed(0)+'°';$('bDM').textContent=m.dm.toFixed(0)+' ms'}
+  if(mt)$('bT').textContent=mt.pm.toFixed(0)+'° en '+mt.fc.toFixed(1)+' Hz';
+}
+
+// ---------- Prueba del motor ----------
+let motRes={},motA=[6,8,10,12,14],motV=[0.2,0.4,0.6];
+function motTabla(){
+  $('motTab').innerHTML='<table class="tabla"><tr><th>v \\ a</th>'+motA.map(a=>'<th>'+a+' m/s²</th>').join('')+'</tr>'+motV.map(v=>'<tr><td>'+v+' m/s</td>'+motA.map(a=>{const r=motRes[a+','+v];return'<td class="'+(r===undefined?'':r.ok?'ok':'mal')+'">'+(r===undefined?'·':r.ok?'✓ '+r.dev.toFixed(2):'✗')+'</td>'}).join('')+'</tr>').join('')+'</table><small>✓ desvío máximo en mm (OK si &lt; 0.5 mm)</small>';
+}
+function envolvente(){const mx=v=>Math.max(1,...motA.filter(a=>motRes[a+','+v]&&motRes[a+','+v].ok));return[+(0.8*mx(motV[0])).toFixed(1),+(Math.max(1,0.8*mx(motV[motV.length-1]))).toFixed(1)]}
+async function probarMotor(){
+  if(!ult||EST[ult.st]!=='LISTO'){$('motEst').textContent='primero Homing (estado LISTO)';return}
+  motRes={};motTabla();$('bmot').disabled=true;
+  try{
+    for(const v of motV)for(const a of motA){
+      $('motEst').textContent='a = '+a+' m/s², v = '+v+' m/s…';
+      for(let i=0;i<100&&!(ult&&EST[ult.st]==='LISTO'&&Math.abs(ult.x)<0.004);i++)await dormir(100);
+      tx('A'+a+','+v);
+      const r=await esperarMsg(s=>s.includes('# motor')||s.includes('FALLA')||s.includes('A:')||s.includes('no se acepta'),20000);
+      if(r.includes('FALLA')){motRes[a+','+v]={ok:false};motTabla();throw new Error('perdió más de 5 mm: FALLA. Haz Homing; la envolvente usa lo medido hasta aquí')}
+      const m=r.match(/desvio=([\d.]+)/);if(!m)throw new Error(r.replace('# ',''));
+      motRes[a+','+v]={ok:r.includes('OK'),dev:+m[1]};motTabla();
+      if(!motRes[a+','+v].ok)break;   // a esta v ya no aguanta más aceleración
+    }
+    $('motEst').textContent='listo';
+  }catch(e){$('motEst').textContent=e.message}
+  const E=envolvente();$('bmot').disabled=false;$('bmot').textContent='Aplicar y guardar M'+E.join(',');
+}
+function aplicarMotor(){const E=envolvente();tx('*M'+E.join(','))}
+
+// ---------- Autoajuste ----------
+let autoMejor=null;
+async function medir(seg){const t0=d.t[d.t.length-1];await dormir(seg*1000);const I=[];for(let i=d.t.length-1;i>=0&&d.t[i]>t0;i--){if(d.st[i]!==3)throw new Error('salió de BALANCE');I.push(i)}
+  return{th:rms(I.map(i=>d.th[i])),a:rms(I.map(i=>d.a[i])),x:Math.sqrt(I.reduce((s,i)=>s+(d.x[i]-d.xr[i])**2,0)/I.length)}}
+async function autoajuste(){
+  if(!ult||ult.st!==3||!curK){$('autoEst').textContent='primero súbelo (BALANCE)';return}
+  const K0=curK.slice(),P=curP||[84.46,8.61],ga=calRes?calRes.id.ga:0.35,F=[];$('bauto').disabled=true;autoMejor=null;
+  const tabla=()=>{$('autoTab').innerHTML='<table class="tabla"><tr><th>Q θ</th><th>Q x</th><th>θ rms</th><th>a rms</th><th>x rms</th><th>costo</th></tr>'+F.map(f=>'<tr'+(f===mejor()?' class="ok"':'')+'><td>'+f.qt+'</td><td>'+f.qx+'</td><td>'+(f.m?f.m.th.toFixed(2)+'°':'—')+'</td><td>'+(f.m?f.m.a.toFixed(2):'—')+'</td><td>'+(f.m?f.m.x.toFixed(1):'—')+'</td><td>'+(f.J===undefined?f.nota||'':f.J.toFixed(2))+'</td></tr>').join('')+'</table>'};
+  const mejor=()=>F.filter(f=>f.J!==undefined).sort((a,b)=>a.J-b.J)[0];
+  try{
+    $('autoEst').textContent='midiendo la K actual…';const b=await medir(8);F.push({qt:'actual',qx:'',K:K0,m:b,J:3});tabla();
+    for(const qt of[150,300,600])for(const qx of[1000,2000,4000]){
+      const K=lqr(P[0],P[1],ga,[qx,50,qt,3],1),f={qt,qx,K};F.push(f);tabla();
+      $('autoEst').textContent='probando Q θ = '+qt+', Q x = '+qx+'…';
+      tx('k'+K.map(k=>k.toFixed(4)).join(','));
+      const r=await esperarMsg(s=>s.startsWith('#K=')||s.includes('rechazada'),2000);
+      if(r.includes('rechazada')){f.nota='rechazada';await esperarMsg(s=>s.startsWith('#K='),2000);continue}
+      await dormir(2000);f.m=await medir(6);f.J=(f.m.th/b.th)**2+(f.m.a/b.a)**2+(f.m.x/b.x)**2;tabla();
+    }
+    const m=mejor();autoMejor=m.K;tx('k'+m.K.map(k=>k.toFixed(4)).join(','));$('bauto').disabled=false;
+    $('autoEst').textContent=m.qt==='actual'?'la K actual ya era la mejor':'mejor: Q θ = '+m.qt+', Q x = '+m.qx+' (aplicada)';tabla();
+  }catch(e){tx('k'+K0.map(k=>k.toFixed(4)).join(','));$('autoEst').textContent=e.message+': se regresó a la K original'}
+}
+
+// ---------- Caja negra ----------
+let caja=[];
+function cajaLinea(l){const v=l.split(',').slice(1).map(Number);if(v.length===9&&!v.some(isNaN))caja.push(v);$('cajaEst').textContent=caja.length+' muestras…'}
+function dibCaja(){
+  $('cajaEst').textContent=caja.length+' muestras (3.5 s a 500 Hz)';
+  const c=$('ccaja'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);if(!caja.length)return;
+  const S=[[3,1e-4*180/Math.PI,css('--th'),'θ [°]'],[1,0.1,css('--x'),'x [mm]'],[5,0.01,css('--a'),'a [m/s²]']];
+  S.forEach(([j,k,col,nom],n)=>{const v=caja.map(r=>r[j]*k),lo=Math.min(...v),hi=Math.max(...v),sp=Math.max(hi-lo,1e-6),y0=n*H/3;
+    g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();v.forEach((y,i)=>{const px=i/(v.length-1)*W,py=y0+H/3-4-(y-lo)/sp*(H/3-8);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
+    g.fillStyle='#8b90a0';g.font='11px system-ui';g.fillText(nom+'  '+lo.toFixed(1)+' … '+hi.toFixed(1),4,y0+12)});
+}
+function cajaCSV(){if(!caja.length){log('# caja negra vacía: toca Descargar');return}
+  bajar('caja_'+Date.now()+'.csv','t_s,x_m,v_m_s,theta_rad,omega_rad_s,a_m_s2,x_ref_m,theta_medida_rad,estado\n'+caja.map(r=>[(r[0]*0.002).toFixed(3),r[1]*1e-4,r[2]*1e-4,r[3]*1e-4,r[4]*0.01,r[5]*0.01,r[6]*1e-4,r[7]*1e-4,r[8]].join(',')).join('\n'))}
+
+// ---------- Rutinas y show ----------
+let lado=1,showOn=false;
+function traslado(){tx('f'+(0.08*lado).toFixed(2));lado=-lado}
+function pararShow(){showOn=false;tx('b0');modo('');tx('r0');$('rutEst').textContent='detenido'}
+async function pausa(ms){const t=performance.now();while(performance.now()-t<ms){if(!showOn)throw new Error('detenido');if(ult&&['FALLA','INACTIVO'].includes(EST[ult.st]))throw new Error('se detuvo: '+EST[ult.st]);await dormir(100)}}
+async function hasta(f,ms,txt){const t=performance.now();while(!f()){if(performance.now()-t>ms)throw new Error('no llegó: '+txt);await pausa(100)}}
+async function show(){
+  if(!ult||EST[ult.st]!=='LISTO'){$('rutEst').textContent='primero Homing, con el péndulo colgando quieto';return}
+  showOn=true;if(!rec)grabar();const paso=t=>$('rutEst').textContent=t;
+  try{
+    paso('1/9 swing-up');tx('e');await hasta(()=>ult.st===3,25000,'BALANCE');await pausa(3000);
+    paso('2/9 onda cuadrada');modo('w');await pausa(9000);modo('w');tx('r0');await pausa(2500);
+    paso('3/9 rampa con feedforward');modo('v');await pausa(11000);modo('v');tx('r0');await pausa(3000);
+    paso('4/9 baile');tx('b');await pausa(10000);tx('b0');await pausa(3500);
+    paso('5/9 traslados rápidos');for(const x of[0.08,-0.08,0.08,0]){tx('f'+x);await pausa(2200)}
+    paso('6/9 golpe programado');tx('g1');await pausa(3000);tx('g-1.5');await pausa(3000);
+    paso('7/9 bajarlo');tx('D');await hasta(()=>EST[ult.st]==='LISTO',20000,'LISTO');
+    paso('8/9 regresa al centro');await hasta(()=>Math.abs(ult.x)<0.004&&Math.abs(Math.abs(ult.th)-Math.PI)<0.1&&Math.abs(ult.w)<0.3,15000,'quieto al centro');await pausa(1500);
+    paso('9/9 looping y atrapada');tx('L2');await hasta(()=>ult.st===3,25000,'BALANCE');await pausa(4000);
+    paso('¡listo! sigue balanceando');
+  }catch(e){paso(e.message);if(ult&&ult.st===3){tx('b0');modo('');tx('r0')}}
+  showOn=false;
+}
 usbInicio();dibujar();
 </script>
 </body>
