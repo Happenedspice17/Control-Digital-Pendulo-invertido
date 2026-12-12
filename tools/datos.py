@@ -3,11 +3,11 @@
 Cada comando hace la lectura completa en una llamada y imprime un resumen corto (o JSON con --json),
 para que Claude corra un comando en vez de cargar logs de miles de líneas.
 
-    python python/datos.py log data/device-monitor-261129-181032.log   # métricas de una corrida
-    python python/datos.py log captura.log --ventana 8                   # mejor ventana de N s balanceando
-    python python/datos.py lista                                          # qué hay en data/ (filas, duración)
-    python python/datos.py params                                         # valores vigentes de parametros.py
-    python python/datos.py check                                          # verificar_parametros + sil --check (CI)
+    python3 tools/datos.py log data/device-monitor-261129-181032.log   # métricas de una corrida
+    python3 tools/datos.py log captura.log --ventana 8                   # mejor ventana de N s balanceando
+    python3 tools/datos.py lista                                          # qué hay en data/ (filas, duración)
+    python3 tools/datos.py params                                         # valores vigentes de parametros.py
+    python3 tools/datos.py check                                          # verificar_parametros + sil --check (CI)
 
 Formatos que entiende: telemetría del firmware (t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm[,inov,d]),
 telemetria.csv de telemetria.py y los CSV viejos con encabezado (swingup_*.csv, balance_*.csv). Las líneas `#`
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-AQUI = Path(__file__).resolve().parent
-RAIZ = AQUI.parent
+RAIZ = Path(__file__).resolve().parents[1]
+AQUI = RAIZ / "python"
 DATA = RAIZ / "data"
 ESTADOS = ["INACTIVO", "HOMING", "LISTO", "BALANCE", "FALLA", "SUBIR", "IDENT", "BAJAR", "PRUEBA"]
 BALANCE, SUBIR = 3, 5
