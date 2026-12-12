@@ -81,11 +81,12 @@ El dashboard solo observa y manda comandos: el control corre completo en la plac
 |---|---|
 | `firmware/` | Firmware para la Creality 4.2.2 (PlatformIO): ley de control en C puro (`src/ley.c`), máquina de estados, comandos serie |
 | `dashboard/` | Dashboard web por USB (`index.html`, Web Serial, sin instalación) |
-| `python/` | Diseño LQR (`diseno_lqr.py`, genera `gains.h`), simulación SIL (`sil.py`), identificación, swing-up y verificación de parámetros |
+| `python/` | Diseño LQR (`diseno_lqr.py`, genera `gains.h`), simulación SIL (`sil.py`), identificación, swing-up, verificación de parámetros |
 | `matlab/` | Identificación, diseño, simulación no lineal y figuras del reporte (MATLAB / Octave) |
 | `cad/` | Piezas impresas en OpenSCAD (`pendulo.scad`) y STL listos para imprimir |
 | `docs/` | Reporte, manual, mini manual, folleto, BOM, ensamble, conexiones y puesta en marcha |
 | `data/` | Telemetría cruda de los experimentos |
+| `tools/` | `datos.py` (datos en un comando) y `mapa.py` (genera `MAPA.md`) |
 
 ## Documentación
 
@@ -105,6 +106,21 @@ El dashboard solo observa y manda comandos: el control corre completo en la plac
 - **Integración continua** (GitHub Actions, en cada push y pull request): compila el firmware con `pio run` y ejecuta `verificar_parametros.py` y `sil.py --check`.
 
 Dependencias de Python: `pip install -r python/requirements.txt`.
+
+## Datos y scripts
+
+`tools/datos.py` lee los datos sin abrir archivos a mano; `MAPA.md` (generado por `tools/mapa.py`) es el mapa del repo:
+
+| Comando | Qué da |
+|---|---|
+| `python3 tools/datos.py log <archivo>` | Tiempo por estado, tramos de balance, swing-ups y rescates atrapados, mejor ventana de 8 s (θ rms, carro ±mm, a rms, a máx) |
+| `python3 tools/datos.py lista` | Archivos de `data/` con filas y duración |
+| `python3 tools/datos.py params` | Valores vigentes de `python/parametros.py` |
+| `python3 tools/datos.py check` | `verificar_parametros.py` + `sil.py --check`, como en CI |
+
+| `python3 tools/mapa.py [carpeta]` | Regenera `MAPA.md` o da el detalle de una carpeta |
+
+Agrega `--json` a `log`, `lista` y `params` para salida de máquina.
 
 ## Seguridad
 
