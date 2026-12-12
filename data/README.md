@@ -14,3 +14,5 @@ En `swingup_*.csv` θ va en grados con 0 arriba; en `balance_*.csv` va en radian
 `python python/identificar.py` estima α, β, γ y la fricción seca con estos archivos.
 
 `python python/modelo_ml.py data/device-monitor-261129-181032.log` ajusta el modelo física + red solo con el carro nuevo (reporte en `python/modelo_ml.md`).
+
+`python python/datos.py log <archivo>` resume cualquiera de estos archivos (o un log nuevo del monitor) en unas líneas; `python python/datos.py lista` los enumera.

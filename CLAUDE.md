@@ -4,6 +4,17 @@
 - Usar graphify para preguntas sobre el código (reglas abajo). Si `graphify` no está instalado: `pip install graphifyy`.
 - Cambios por rama + PR; no empujar directo a `main`.
 
+## Datos: usar los scripts primero
+
+Para leer logs, datos o parámetros corre `python/datos.py` antes de abrir archivos (un comando gasta muchos menos tokens que leer un log de miles de líneas):
+
+- Métricas de una corrida (log del monitor, `telemetria.csv` o CSV de `data/`): `python python/datos.py log <archivo> [--ventana 8] [--json]`
+- Qué hay en `data/`: `python python/datos.py lista`
+- Parámetros vigentes: `python python/datos.py params`
+- Checks de CI antes de un PR: `python python/datos.py check`
+
+Si una lectura o escritura se repite y el script no la cubre, agrégala como subcomando de `datos.py` en vez de un script suelto.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
