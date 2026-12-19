@@ -3,7 +3,7 @@
 python/telemetria.csv
 python/respuesta.png
 __pycache__/
-graphify-out/cache/
+graphify-out/
 python/swingup.png
 docs/reporte/*.aux
 docs/reporte/*.log

@@ -7,7 +7,7 @@ para que Claude corra un comando en vez de cargar logs de miles de líneas.
     python3 tools/datos.py log captura.log --ventana 8                   # mejor ventana de N s balanceando
     python3 tools/datos.py lista                                          # qué hay en data/ (filas, duración)
     python3 tools/datos.py params                                         # valores vigentes de parametros.py
-    python3 tools/datos.py check                                          # verificar_parametros + sil --check (CI)
+    python3 tools/datos.py check                                          # verificar_parametros + sil --check (CI) + JS del dashboard
 
 Formatos que entiende: telemetría del firmware (t_ms,x,v,theta,omega,a,x_ref,estado,dpasos_mm[,inov,d]),
 telemetria.csv de telemetria.py y los CSV viejos con encabezado (swingup_*.csv, balance_*.csv). Las líneas `#`
@@ -178,7 +178,25 @@ def cmd_check(a):
         if res.returncode:
             print((res.stdout + res.stderr).strip()[-1500:])
             ok = False
+    ok = check_dashboard() and ok
     sys.exit(0 if ok else 1)
+
+
+def check_dashboard():
+    """Sintaxis del JS de dashboard/index.html con `node --check` (se salta si no hay node)."""
+    import re, shutil, tempfile
+    if not shutil.which("node"):
+        print("[--] dashboard: sin node, no se revisó")
+        return True
+    js = "\n".join(re.findall(r"<script[^>]*>(.*?)</script>", (RAIZ / "dashboard/index.html").read_text(), re.S))
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+        f.write(js)
+    res = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+    Path(f.name).unlink()
+    print(f"[{'OK' if res.returncode == 0 else 'FALLA'}] dashboard/index.html (node --check)")
+    if res.returncode:
+        print(res.stderr.strip()[-1500:])
+    return res.returncode == 0
 
 
 def main():
@@ -195,7 +213,7 @@ def main():
     s = sub.add_parser("params", help="valores numéricos vigentes de parametros.py")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_params)
-    s = sub.add_parser("check", help="verificar_parametros.py + sil.py --check")
+    s = sub.add_parser("check", help="verificar_parametros.py + sil.py --check + JS del dashboard")
     s.set_defaults(fn=cmd_check)
     a = p.parse_args()
     a.fn(a)
