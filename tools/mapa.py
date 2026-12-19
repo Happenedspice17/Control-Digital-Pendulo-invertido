@@ -132,7 +132,8 @@ def indice(p):
                 print(f"{'  ' * (len(l) - len(l.lstrip('#')) - 1)}{i}  {l.lstrip('#').strip()}")
     elif p.suffix in (".tsv", ".csv"):
         print("columnas: " + (lineas[0].replace("\t", ", ") if lineas else "(vacío)"))
-        print(f"filas: {max(len(lineas) - 1, 0)} · ver con: python3 tools/datos.py ver {p.name}")
+        print(f"filas: {max(len(lineas) - 1, 0)}")
+        print("\n".join(l[:160] for l in lineas[1:4]))
     else:
         print("\n".join(l[:160] for l in lineas[:5]))
 
