@@ -1,15 +1,14 @@
 # Mapa del repo
 
 Generado por `python3 tools/mapa.py`. No editar a mano.
-Claude: lee esto antes de explorar; detalle de una carpeta con `python3 tools/mapa.py <carpeta>`.
+Claude: lee esto antes de explorar. Carpeta: `mapa.py <carpeta>` · archivo: `mapa.py <archivo>` · `mapa.py def <nombre>` · `mapa.py usa <texto>`.
 
 | Carpeta | Archivos | Qué hay |
 |---|--:|---|
-| `./` | 120 | raíz: CLAUDE.md, README.md |
-| `.claude/` | 18 | CLAUDE.md, settings.json |
-| `.claude/skills/` | 16 |  |
-| [cad/](cad/README.md) | 15 | Piezas impresas |
-| `cad/stl/` | 11 | base_clamp.stl, carro.stl, clamp_correa.stl … |
+| `./` | 101 | raíz: CLAUDE.md, README.md |
+| [cad/](cad/README.md) | 18 | Piezas impresas |
+| `cad/doberman/` | 2 | doberman.scad, doberman_original.stl |
+| `cad/stl/` | 12 | base_clamp.stl, carro.stl, clamp_correa.stl … |
 | [dashboard/](dashboard/README.md) | 2 | Dashboard (USB) |
 | [data/](data/README.md) | 7 | Datos de los experimentos |
 | `docs/` | 37 | BOM.md, BOM_opciones.md, CAMBIOS.md … |
@@ -21,7 +20,6 @@ Claude: lee esto antes de explorar; detalle de una carpeta con `python3 tools/ma
 | [firmware/](firmware/README.md) | 9 | Firmware — Creality 4.2.2 (STM32F103RCT6) |
 | `firmware/include/` | 3 | config.h, gains.h, ley.h |
 | `firmware/src/` | 2 | ley.c, main.cpp |
-| `graphify-out/` | 4 | GRAPH_REPORT.md, graph.html, graph.json … |
 | `matlab/` | 10 | cdif.m, ciclo.m, diseno_control.m … |
 | `python/` | 11 | diseno_lqr.py, identificar.py, modelo_ml.md … |
 | `python/build/` | 1 | libley.so |

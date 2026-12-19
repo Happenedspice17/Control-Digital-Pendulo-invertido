@@ -116,7 +116,7 @@ Dependencias de Python: `pip install -r python/requirements.txt`.
 | `python3 tools/datos.py log <archivo>` | Tiempo por estado, tramos de balance, swing-ups y rescates atrapados, mejor ventana de 8 s (θ rms, carro ±mm, a rms, a máx) |
 | `python3 tools/datos.py lista` | Archivos de `data/` con filas y duración |
 | `python3 tools/datos.py params` | Valores vigentes de `python/parametros.py` |
-| `python3 tools/datos.py check` | `verificar_parametros.py` + `sil.py --check`, como en CI |
+| `python3 tools/datos.py check` | `verificar_parametros.py` + `sil.py --check` (como en CI) + sintaxis JS del dashboard |
 
 | `python3 tools/mapa.py [carpeta]` | Regenera `MAPA.md` o da el detalle de una carpeta |
 
