@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t">
+  <title id="t">Péndulo invertido con control digital</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.6" stop-color="#151a3a"/>
+      <stop offset="1" stop-color="#2a1640"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200"/>
+    <path d="M200 0V300M400 0V300M600 0V300M800 0V300M1000 0V300"/>
+  </g>
+  <g transform="translate(1010 0)">
+    <line x1="-150" y1="232" x2="150" y2="232" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-40" y="196" width="80" height="30" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="3"/>
+    <line x1="0" y1="200" x2="26" y2="62" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="200" r="6" fill="#ffffff"/>
+    <circle cx="27" cy="58" r="13" fill="#a78bfa"/>
+    <path d="M-30 40 A60 60 0 0 1 50 30" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+  <text x="80" y="128" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700">Péndulo invertido</text>
+  <text x="80" y="180" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700">con control digital</text>
+  <text x="80" y="214" fill="#a5b4cf" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20">LQR a 500 Hz · Kalman · swing-up · STM32F103 (Creality 4.2.2)</text>
+  <rect x="80" y="234" width="260" height="6" rx="3" fill="url(#accent)"/>
+</svg>

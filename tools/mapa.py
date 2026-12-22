@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-FUERA = {".git", "__pycache__", "node_modules", ".obsidian", "crudo", "respaldos", ".venv", "graphify-out"}
+FUERA = {".git", "__pycache__", "node_modules", ".obsidian", "crudo", "respaldos", ".venv", "graphify-out", "build"}
 TEXTO = {".py", ".md", ".tsv", ".csv", ".json", ".js", ".ts", ".html", ".css", ".txt", ".yml", ".yaml",
          ".toml", ".c", ".h", ".cpp", ".ino", ".sh"}
 MAX = 25
