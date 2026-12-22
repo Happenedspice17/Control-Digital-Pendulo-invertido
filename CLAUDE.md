@@ -30,7 +30,7 @@ Tras crear, mover o borrar archivos corre `python3 tools/mapa.py` y sube `MAPA.m
 Script antes que subagente. Sin `graphify`, reportes de grafo ni Repomix. Contexto fijo bajo 15 KB: `python3 tools/mapa.py costo`.
 
 ## Datos: scripts primero
-Todo dato que entra o sale (logs, parámetros, checks) va por `python3 tools/datos.py`. No leas logs grandes completos: usa `log`/`lista`. Si una operación se repite y no hay script, agrégala como subcomando de `tools/datos.py`, a la tabla y a `tools/README.md`. Estándar: `plantilla-proyectos` (ESTANDAR.md).
+Todo dato que entra o sale (logs, parámetros, checks) va por `python3 tools/datos.py`. No leas logs grandes completos: usa `log`/`lista`. Si una operación se repite y no hay script, agrégala como subcomando de `tools/datos.py`, a la tabla y a `tools/README.md`. Estándar: repo `Happenedspice17/plantilla-proyectos` (su `ESTANDAR.md`).
 
 | Pide | Haz |
 |---|---|

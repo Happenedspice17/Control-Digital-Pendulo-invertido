@@ -1,16 +1,31 @@
-# Péndulo invertido con control digital
+<div align="center">
 
-Péndulo invertido sobre un carro con motor a pasos, controlado en una placa Creality 4.2.2 (STM32F103RCT6) a 500 Hz con LQR discreto, observador de Kalman, swing-up por energía y rescate por Lyapunov. Incluye identificación, simulación, firmware, dashboard web por USB y piezas de CAD. Proyecto universitario de control digital.
+<img src="docs/assets/banner.svg" alt="Péndulo invertido con control digital" width="100%">
 
-[![CI](https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido/actions/workflows/ci.yml/badge.svg)](https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido/actions/workflows/ci.yml)
+### Péndulo sobre carro con motor a pasos, controlado a 500 Hz en una Creality 4.2.2
+
+![Estado](https://img.shields.io/badge/estado-terminado_%28dic_2026%29-2ea44f?style=for-the-badge)
+[![CI](https://img.shields.io/github/actions/workflow/status/Happenedspice17/Control-Digital-Pendulo-invertido/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Happenedspice17/Control-Digital-Pendulo-invertido/actions/workflows/ci.yml)
+![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue?style=for-the-badge)
+
 ![STM32](https://img.shields.io/badge/STM32-F103RCT6-03234B?logo=stmicroelectronics&logoColor=white)
 ![PlatformIO](https://img.shields.io/badge/PlatformIO-firmware-F5822A?logo=platformio&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![MATLAB](https://img.shields.io/badge/MATLAB%20%2F%20Octave-identificaci%C3%B3n-0076A8?logo=mathworks&logoColor=white)
 
+</div>
+
+Péndulo invertido sobre un carro con motor a pasos, controlado en una placa Creality 4.2.2 (STM32F103RCT6) a 500 Hz con LQR discreto, observador de Kalman, swing-up por energía y rescate por Lyapunov. Incluye identificación, simulación, firmware, dashboard web por USB y piezas de CAD. Proyecto universitario de control digital.
+
 ![Swing-up y balanceo medidos en la placa](docs/reporte/fig/experimental_nuevo.png)
 
 *Izquierda: swing-up desde colgando (4 de 4). Derecha: onda cuadrada de ±40 mm con feedforward por salida plana.*
+
+## 📑 Índice
+
+[Resultados](#resultados-en-la-placa) · [Qué hace](#qué-hace) · [Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) ·
+[Estructura](#estructura) · [Documentación](#documentación) · [Validación](#validación) · [Datos y scripts](#datos-y-scripts) ·
+[Seguridad](#seguridad) · [Para Claude y otras IAs](#para-claude-y-otras-ias) · [Licencia](#licencia)
 
 ## Resultados en la placa
 
@@ -117,7 +132,6 @@ Dependencias de Python: `pip install -r python/requirements.txt`.
 | `python3 tools/datos.py lista` | Archivos de `data/` con filas y duración |
 | `python3 tools/datos.py params` | Valores vigentes de `python/parametros.py` |
 | `python3 tools/datos.py check` | `verificar_parametros.py` + `sil.py --check` (como en CI) + sintaxis JS del dashboard |
-
 | `python3 tools/mapa.py [carpeta]` | Regenera `MAPA.md` o da el detalle de una carpeta |
 
 Agrega `--json` a `log`, `lista` y `params` para salida de máquina.
@@ -126,6 +140,10 @@ Agrega `--json` a `log`, `lista` y `params` para salida de máquina.
 
 > **El paro de emergencia físico es obligatorio.** El firmware tiene protecciones (watchdog, límite de aceleración, estado FALLA por switch o pasos perdidos), pero no sustituyen un paro físico al alcance de la mano y una fuente que se pueda desconectar. Mantén el carro lejos de los extremos del riel durante las pruebas.
 
+## Para Claude y otras IAs
+
+Lee [`MAPA.md`](MAPA.md) y [`CLAUDE.md`](CLAUDE.md) antes de explorar. Usa `python3 tools/mapa.py <carpeta|archivo>` para ubicar código y `python3 tools/datos.py` para leer datos y verificar (`check`) en vez de abrir archivos grandes. Las ganancias salen de `python/diseno_lqr.py`; no edites `gains.h` a mano.
+
 ## Licencia
 
-Ver [LICENSE](LICENSE).
+[GPL-3.0](LICENSE).

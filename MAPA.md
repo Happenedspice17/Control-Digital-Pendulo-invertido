@@ -11,7 +11,8 @@ Claude: lee esto antes de explorar. Carpeta: `mapa.py <carpeta>` · archivo: `ma
 | `cad/stl/` | 12 | base_clamp.stl, carro.stl, clamp_correa.stl … |
 | [dashboard/](dashboard/README.md) | 2 | Dashboard (USB) |
 | [data/](data/README.md) | 7 | Datos de los experimentos |
-| `docs/` | 37 | BOM.md, BOM_opciones.md, CAMBIOS.md … |
+| `docs/` | 38 | BOM.md, BOM_opciones.md, CAMBIOS.md … |
+| `docs/assets/` | 1 | banner.svg |
 | `docs/folleto/` | 2 | folleto.pdf, folleto.tex |
 | `docs/img/` | 9 |  |
 | `docs/manual/` | 2 | manual.pdf, manual.tex |
@@ -21,6 +22,5 @@ Claude: lee esto antes de explorar. Carpeta: `mapa.py <carpeta>` · archivo: `ma
 | `firmware/include/` | 3 | config.h, gains.h, ley.h |
 | `firmware/src/` | 2 | ley.c, main.cpp |
 | `matlab/` | 10 | cdif.m, ciclo.m, diseno_control.m … |
-| `python/` | 11 | diseno_lqr.py, identificar.py, modelo_ml.md … |
-| `python/build/` | 1 | libley.so |
+| `python/` | 10 | diseno_lqr.py, identificar.py, modelo_ml.md … |
 | [tools/](tools/README.md) | 3 | Herramientas de datos |
